@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+.env*
+.wrangler/
+.dev.vars
+*.p8
+*service-account*.json
+.claude/settings.local.json

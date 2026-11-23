@@ -1,0 +1,27 @@
+# Fact-check, 2026-11-22 (source: ai-companion-decision.md)
+
+| # | Claim | Status | Correct value / note | URL |
+|---|---|---|---|---|
+| 1 | Apple Developer fee $99 | confirmed | $99/yr (fee waiver for nonprofits, edu, gov) | https://developer.apple.com/programs/whats-included/ |
+| 2a | Small Business Program 15% | confirmed | 15% on paid apps and IAP | https://developer.apple.com/app-store/small-business-program/ |
+| 2b | 10% after year 1 | WRONG for the plan (do not assume) | Page text: 10% is for "developers on the alternative terms in the EU in the SBP and for subscriptions after their first year" (ambiguous wording). Secondary sources (RevenueCat, Adapty): US subscriptions after year 1 = 15% (SBP), 10% only EU alternative terms. Keep 15% in model. | https://developer.apple.com/app-store/small-business-program/ ; https://adapty.io/blog/app-store-small-business-program/ |
+| 3 | Apple 18+ "Dating and Relationships"; 2026-11-16 / 2027-01-12 | confirmed | Announcement itself is dated 2026-11-02 ("Upcoming: New age rating content descriptors"). Descriptor covers "virtual companion that engages a user in sexual or romantic content" -> min 18+. 2026-11-16 descriptors appear in App Store Connect; declarations required on updates; all apps by 2027-01-12. | https://developer.apple.com/news/?id=yxkh08us |
+| 4 | Tolan TechCrunch 2026-10-19: >250k active, 70% women | confirmed | TechCrunch says "250,000 active users" (not "monthly"), ~70% women, 40% parents; company-reported. $30M round. | https://techcrunch.com/2026/10/19/tolan-snags-30m-for-its-ai-companion-that-helps-users-navigate-life |
+| 5a | Kindroid $15.99/mo, $159.99/yr | confirmed | Also $42.99 (3 mo), Ultra $28.99, MAX $68.99 | https://apps.apple.com/us/app/kindroid-your-personal-ai/id6451038161 |
+| 5b | Replika $7.99-14.99/mo | confirmed | Monthly $7.99 and $14.99; annual $49.99/$69.99; Platinum $89.99 | https://apps.apple.com/us/app/replika-ai-companion-chat/id1158555867 |
+| 5c | Nomi $15.99/mo, $99.99/yr | confirmed | Also Launch Plan $9.99/mo, $59.99/yr (cheaper entry plan not in doc) | https://apps.apple.com/us/app/nomi-ai-companion-with-a-soul/id6450270929 |
+| 5d | Animates $7.99/$19.99/$39.99 | confirmed | Yearly $63.99/$159.99/$319.99; period labels not shown on page | https://apps.apple.com/us/app/animates-life-companions/id6758621319 |
+| 5e | BIMOBIMO $9.99-29.99 | confirmed | $9.99 Basic, $24.99 quarterly, $29.99 Pro | https://apps.apple.com/us/app/bimobimo/id6475955546 |
+| 5f | Age ratings in competitor table | WRONG (minor) | iTunes API (US, 2026-11-22) shows 17+ for Kindroid, Replika, Nomi, Animates, BIMOBIMO. Doc says Kindroid 18+ and Replika 18+. | https://itunes.apple.com/search?term=kindroid&country=us&entity=software |
+| 6 | zeta/PolyBuzz absent from US App Store | confirmed | Lookup id=1619030760 country=us: resultCount 0. Search "polybuzz": 0 results; "zeta": only unrelated "Swerve". | https://itunes.apple.com/lookup?id=1619030760&country=us |
+| 7 | Character.AI Chapter 11 | confirmed | Filed Delaware; sources say Oct 12 or Oct 13 2026 (TechCrunch 10-13). Disney $20M stalking-horse; sale expected close late Nov/early Dec; service up during case. | https://techcrunch.com/2026/10/13/just-5-years-in-interactive-chatbot-platform-character-ai-files-for-bankruptcy/ ; https://decrypt.co/380894 |
+| 8a | RevenueCat 2.0% download->paid | confirmed | Global median D35 2.0%; North America 2.8% (user geography) / 2.6% (dev HQ) | https://www.revenuecat.com/state-of-subscription-apps-2026/ |
+| 8b | Hard paywall 10.7% | confirmed | Hard paywall 10.7% vs freemium 2.1% (D35) | https://www.revenuecat.com/blog/growth/subscription-app-trends-benchmarks-2026 |
+| 8c | 17.3% reach $1K MRR | confirmed | 17.3% of newly launched apps (all categories) hit $1K MR within first 2 years | https://www.revenuecat.com/state-of-subscription-apps-2026/ |
+| 9 | Claude Haiku 5.5 $0.10/$0.50 per 1M | confirmed | Only for prompts <=100k tokens; >100k tokens: $0.50/$2.50. Sonnet 5.5: $2/$10. | https://platform.claude.com/docs/en/about-claude/pricing |
+| 10 | Higgsfield Plus $49/mo | confirmed (secondary) | Higgsfield blog 2026-10-24: Plus $49, 1,000 credits ($39 annual billing). Pricing page is JS-rendered, not readable; older pages show $59. | https://higgsfield.ai/blog/higgsfield-pricing-explained |
+| 11 | Midjourney Basic $10 | confirmed | $10/mo ($8/mo annual) | https://docs.midjourney.com/docs/plans |
+| 12 | Google AI Pro $19.99 | confirmed (press only) | $19.99/mo US (9to5Google 2026-01); official page did not show price in fetch. Includes 5 TB. | https://9to5google.com/2026/01/16/google-ai-pro-ultra-features/ |
+| 13 | RevenueCat free under $2.5K MTR | confirmed | No charge in months below $2.5K MTR; 1% above (Pro plan) | https://www.revenuecat.com/pricing/ |
+| 14 | Live2D SDK small business free threshold ~JPY 10M | confirmed (caveats) | Small-scale/individual (<JPY 10M annual sales) exempt from SDK Release License, except Expandable Applications; VTuber streaming: separate license above JPY 20M. Editor/model license is separate and not free. | https://www.live2d.com/en/sdk/license/ ; https://help.live2d.com/en/sdk |
+| 15 | Sora app discontinued 2026-03-24 | confirmed with caveat | OpenAI ANNOUNCED discontinuation (app and API) on 2026-03-24; actual offline date not found. Doc says "closed 2026-03-24" - say "announced". | https://www.opb.org/article/2026/03/24/openai-pulls-the-plug-on-sora-the-viral-ai-video-app-that-sparked-deepfake-concerns |
