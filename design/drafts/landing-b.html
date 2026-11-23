@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tsukimate — the friend who remembers Thursday</title>
+<meta name="description" content="An anime companion who remembers your life and checks in at the right moment. Coming to iPhone. 18+.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Shippori+Mincho:wght@500;700;800&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f8f1e4;
+    --paper-2: #f0e5d0;
+    --card: #fffbf3;
+    --ink: #1e2442;
+    --ink-2: #474c68;
+    --ink-3: #5c5e74;
+    --line: #e2d5bd;
+    --sky: #8fb3de;
+    --sky-2: #dce8f6;
+    --peach: #f2b9a0;
+    --peach-2: #fbe3d6;
+    --sage: #a9c4a6;
+    --display: "Shippori Mincho", "Hiragino Mincho ProN", serif;
+    --body: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+    --hand: "Klee One", "Zen Maru Gothic", cursive;
+    --r: 14px;
+    --shadow: 0 1px 2px rgba(30,36,66,.06), 0 12px 32px -12px rgba(30,36,66,.22);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.65 var(--body); -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--peach); color: var(--ink); }
+  a { color: inherit; text-underline-offset: 3px; }
+  :focus-visible { outline: 2.5px solid var(--sky); outline-offset: 3px; border-radius: 6px; }
+  img { max-width: 100%; display: block; }
+  .wrap { width: min(1160px, 100% - 32px); margin-inline: auto; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 800; letter-spacing: -0.02em; line-height: 1.08; margin: 0; text-wrap: balance; }
+  h2 { font-size: clamp(34px, 5vw, 56px); }
+  p { margin: 0; }
+  .lede { color: var(--ink-2); font-size: clamp(18px, 2vw, 20px); max-width: 34ch; }
+  .hand { font-family: var(--hand); }
+
+  /* header */
+  header { position: sticky; top: 0; z-index: 20; background: color-mix(in oklab, var(--paper) 88%, transparent); backdrop-filter: saturate(1.2) blur(10px); border-bottom: 1px solid transparent; transition: border-color .3s; }
+  header.scrolled { border-bottom-color: var(--line); }
+  .nav { display: flex; align-items: center; gap: 28px; height: 68px; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 800 22px/1 var(--display); text-decoration: none; letter-spacing: -0.01em; }
+  .brand svg { width: 26px; height: 26px; }
+  .nav ul { display: flex; gap: 24px; list-style: none; margin: 0 0 0 auto; padding: 0; font-size: 15px; color: var(--ink-2); }
+  .nav ul a { text-decoration: none; }
+  .nav ul a:hover { color: var(--ink); text-decoration: underline; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 22px; border-radius: 999px; border: 0; background: var(--ink); color: var(--card); font: 700 16px/1 var(--body); text-decoration: none; cursor: pointer; transition: transform .2s cubic-bezier(.2,.8,.2,1), background .2s; }
+  .btn:hover { background: #2d3560; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn.small { height: 40px; padding: 0 18px; font-size: 15px; }
+  @media (max-width: 860px) { .nav ul { display: none; } .nav .btn { margin-left: auto; } }
+
+  /* hero */
+  .hero { padding: clamp(40px, 7vw, 96px) 0 clamp(56px, 8vw, 112px); }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .hero h1 { font-size: clamp(48px, 7.4vw, 96px); }
+  .hero h1 em { font-style: normal; position: relative; white-space: nowrap; }
+  .hero h1 em::after { content: ""; position: absolute; left: -2%; right: -2%; bottom: .06em; height: .22em; background: var(--peach); opacity: .7; z-index: -1; border-radius: 3px; transform: rotate(-1deg); }
+  .hero .lede { margin-top: 22px; }
+  .who { display: inline-flex; margin-top: 28px; padding: 4px; background: var(--paper-2); border-radius: 999px; gap: 2px; }
+  .who button { border: 0; background: transparent; font: 500 15px/1 var(--body); color: var(--ink-2); padding: 10px 16px; border-radius: 999px; cursor: pointer; }
+  .who button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(30,36,66,.12); }
+  .signup { display: flex; gap: 10px; margin-top: 22px; max-width: 460px; }
+  .signup input { flex: 1; min-width: 0; height: 48px; border: 1.5px solid var(--line); background: var(--card); border-radius: 999px; padding: 0 20px; font: 16px var(--body); color: var(--ink); }
+  .signup input::placeholder { color: var(--ink-3); }
+  .signup input:focus { border-color: var(--sky); outline: none; box-shadow: 0 0 0 4px var(--sky-2); }
+  .fine { margin-top: 12px; font-size: 14px; color: var(--ink-3); }
+  .form-msg { margin-top: 10px; font-size: 15px; min-height: 1.4em; }
+  .form-msg.ok { color: #3c6e47; } .form-msg.err { color: #a2402b; }
+  @media (max-width: 920px) { .hero-grid { grid-template-columns: 1fr; } .signup { flex-direction: column; } .signup input { flex: none; } .signup .btn { width: 100%; } }
+
+  /* letter composition */
+  .letter { position: relative; min-height: 560px; }
+  .portrait { position: absolute; left: 0; top: 0; width: min(68%, 360px); aspect-ratio: 4 / 5; border-radius: var(--r); overflow: hidden; background: var(--slot, var(--sky-2)); box-shadow: var(--shadow); transform: rotate(-3deg); }
+  .portrait img { width: 100%; height: 100%; object-fit: cover; position: relative; z-index: 1; }
+  .slot { position: absolute; inset: 0; display: grid; place-items: center; }
+  .slot b { font: 800 clamp(120px, 14vw, 180px)/1 var(--display); color: color-mix(in oklab, var(--ink) 14%, transparent); }
+  .slot small { position: absolute; bottom: 12px; left: 14px; right: 14px; font-size: 12px; color: color-mix(in oklab, var(--ink) 55%, transparent); letter-spacing: .02em; }
+  .tape { position: absolute; width: 110px; height: 28px; background: color-mix(in oklab, var(--peach) 75%, white); opacity: .85; top: -10px; left: 36%; transform: rotate(4deg); z-index: 2; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .name-tag { position: absolute; left: 16px; top: 18px; z-index: 2; background: var(--card); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 700; box-shadow: 0 2px 8px rgba(30,36,66,.12); }
+  .name-tag i { font-style: normal; display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; font-size: 11px; background: var(--ink); color: var(--card); vertical-align: 1px; }
+  .phone { position: absolute; right: 0; bottom: 0; width: min(60%, 300px); aspect-ratio: 9 / 19; border-radius: 42px; background: #10142a; padding: 10px; box-shadow: 0 30px 60px -20px rgba(30,36,66,.45); transform: rotate(2.5deg); }
+  .screen { position: relative; height: 100%; border-radius: 33px; overflow: hidden; background: linear-gradient(180deg, #a5778a 0%, #7f6fae 55%, #48428a 100%); color: #fff; padding: 46px 14px 14px; }
+  .screen .time { text-align: center; font: 500 64px/1 var(--body); letter-spacing: -0.03em; }
+  .screen .date { text-align: center; font-size: 14px; opacity: .9; margin-top: 4px; }
+  .notif { margin-top: 28px; background: rgba(255,255,255,.78); color: var(--ink); border-radius: 18px; padding: 11px 12px; display: grid; grid-template-columns: 34px 1fr; gap: 10px; font-size: 13.5px; line-height: 1.4; box-shadow: 0 6px 20px rgba(30,36,66,.18); }
+  .notif + .notif { margin-top: 8px; }
+  .notif .av { width: 34px; height: 34px; border-radius: 9px; background: var(--slot, var(--sky)); display: grid; place-items: center; font: 800 16px var(--display); color: var(--ink); overflow: hidden; }
+  .notif .av img { width: 100%; height: 100%; object-fit: cover; }
+  .notif .meta { display: flex; justify-content: space-between; font-weight: 700; font-size: 13px; }
+  .notif .meta span { font-weight: 400; color: var(--ink-3); }
+  .notif.dim { opacity: .62; transform: scale(.97); }
+  .bubble-note { position: absolute; left: 6%; bottom: 40px; z-index: 3; max-width: 250px; background: var(--card); border-radius: 18px 18px 18px 6px; padding: 14px 16px; box-shadow: var(--shadow); font-size: 15px; line-height: 1.45; }
+  .bubble-note .hand { display: block; color: var(--ink-3); font-size: 13px; margin-bottom: 4px; }
+  @media (max-width: 920px) { .letter { min-height: 520px; max-width: 520px; margin: 8px auto 0; width: 100%; } }
+  @media (max-width: 480px) { .letter { min-height: 470px; } .portrait { width: 70%; } .phone { width: 58%; } .bubble-note { bottom: 16px; left: 0; max-width: 210px; font-size: 14px; } }
+
+  /* sections */
+  section { padding: clamp(72px, 10vw, 128px) 0; }
+  .section-head { max-width: 640px; margin-bottom: clamp(36px, 5vw, 56px); }
+  .section-head p { margin-top: 16px; color: var(--ink-2); font-size: 19px; }
+
+  /* story */
+  .story { background: var(--card); border-block: 1px solid var(--line); }
+  .days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; position: relative; }
+  .days::before { content: ""; position: absolute; left: 0; right: 0; top: 30px; height: 1.5px; background: repeating-linear-gradient(90deg, var(--line) 0 8px, transparent 8px 14px); }
+  .day { padding: 0 clamp(12px, 2.4vw, 32px); position: relative; }
+  .day:first-child { padding-left: 0; } .day:last-child { padding-right: 0; }
+  .stamp { position: relative; display: inline-flex; flex-direction: column; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 14px; line-height: 1.15; }
+  .stamp b { font: 800 22px var(--display); }
+  .stamp span { font-size: 13px; color: var(--ink-2); }
+  .chat { margin-top: 28px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 92%; padding: 11px 15px; border-radius: 18px; font-size: 15.5px; line-height: 1.45; }
+  .msg.me { align-self: flex-end; background: var(--ink); color: var(--card); border-bottom-right-radius: 6px; }
+  .msg.her { align-self: flex-start; background: var(--sky-2); border-bottom-left-radius: 6px; }
+  .msg.push { align-self: stretch; background: var(--peach-2); border-radius: 14px; font-size: 14.5px; }
+  .msg.push strong { display: block; font-size: 12.5px; letter-spacing: .02em; color: var(--ink-2); margin-bottom: 2px; }
+  .remembered { margin-top: 16px; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-2); }
+  .remembered svg { width: 16px; height: 16px; flex: none; }
+  .demo-label { margin-top: 32px; font-size: 13px; color: var(--ink-3); }
+  @media (max-width: 860px) { .days { grid-template-columns: 1fr; gap: 48px; } .days::before { display: none; } .day { padding: 0; } }
+
+  /* memory */
+  .memory-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
+  .board { position: relative; background: var(--paper-2); border-radius: 20px; padding: clamp(20px, 3vw, 32px); display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .note { position: relative; background: var(--card); border-radius: 10px; padding: 16px 16px 14px; box-shadow: 0 1px 2px rgba(30,36,66,.06), 0 8px 18px -10px rgba(30,36,66,.25); font-size: 15px; line-height: 1.45; transition: transform .5s cubic-bezier(.2,.8,.2,1), opacity .5s; }
+  .note:nth-child(odd) { transform: rotate(-1.2deg); } .note:nth-child(even) { transform: rotate(1deg); }
+  .note .kind { font-size: 12px; color: var(--ink-3); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  .note .acts { display: flex; gap: 2px; }
+  .note .acts button { width: 28px; height: 28px; display: grid; place-items: center; border: 0; background: transparent; border-radius: 8px; color: var(--ink-3); cursor: pointer; }
+  .note .acts button:hover { background: var(--paper-2); color: var(--ink); }
+  .note .acts svg { width: 15px; height: 15px; }
+  .note.event { background: var(--peach-2); }
+  .note.gone { opacity: 0; transform: scale(.9) rotate(-4deg); }
+  .note .pin { position: absolute; top: -6px; left: 50%; width: 46px; height: 14px; margin-left: -23px; background: color-mix(in oklab, var(--sky) 55%, white); opacity: .8; transform: rotate(-3deg); }
+  .points { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 18px; }
+  .points li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; color: var(--ink-2); }
+  .points li strong { color: var(--ink); display: block; }
+  .points svg { width: 22px; height: 22px; margin-top: 3px; color: var(--ink); }
+  @media (max-width: 920px) { .memory-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 440px) { .board { grid-template-columns: 1fr; } }
+
+  /* characters */
+  .cast { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(14px, 2vw, 24px); align-items: start; }
+  .member:nth-child(2) { margin-top: 48px; } .member:nth-child(4) { margin-top: 32px; }
+  .member .portrait { position: relative; width: 100%; transform: none; }
+  .member:nth-child(odd) .portrait { transform: rotate(-1.5deg); } .member:nth-child(even) .portrait { transform: rotate(1.5deg); }
+  .member .slot b { font-size: clamp(80px, 9vw, 120px); }
+  .member h3 { font-size: 26px; margin-top: 18px; }
+  .member p { color: var(--ink-2); font-size: 15.5px; margin-top: 6px; }
+  .chips { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .chip { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: var(--paper-2); color: var(--ink-2); }
+  @media (max-width: 920px) { .cast { grid-template-columns: repeat(2, 1fr); } .member:nth-child(n) { margin-top: 0; } .member:nth-child(even) { margin-top: 36px; } }
+
+  /* honest */
+  .honest { background: var(--ink); color: var(--card); }
+  .honest h2 { color: var(--card); }
+  .honest .section-head p { color: #c9cce0; }
+  .promises { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: rgba(255,255,255,.12); border-radius: 18px; overflow: hidden; }
+  .promise { background: var(--ink); padding: clamp(24px, 3vw, 36px); }
+  .promise h3 { font-size: 26px; color: var(--card); }
+  .promise p { margin-top: 10px; color: #c9cce0; max-width: 42ch; }
+  .promise a { color: var(--peach); }
+  .promise svg { width: 28px; height: 28px; color: var(--peach); margin-bottom: 16px; }
+  @media (max-width: 760px) { .promises { grid-template-columns: 1fr; } }
+
+  /* pricing */
+  .price-card { display: grid; grid-template-columns: 1.1fr 1fr; background: var(--card); border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; }
+  .price-card > div { padding: clamp(28px, 4vw, 48px); }
+  .price-card .free { background: var(--peach-2); }
+  .price-card h3 { font-size: clamp(30px, 4vw, 44px); }
+  .free p { margin-top: 12px; color: var(--ink-2); max-width: 36ch; }
+  .plans { display: grid; gap: 14px; }
+  .plan { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .plan:last-of-type { border-bottom: 0; }
+  .plan b { font: 800 30px var(--display); font-variant-numeric: tabular-nums; }
+  .plan span { color: var(--ink-2); font-size: 15px; }
+  .save { font-size: 12.5px; background: var(--sage); color: var(--ink); padding: 2px 8px; border-radius: 999px; margin-left: 8px; vertical-align: 3px; }
+  .price-note { font-size: 13.5px; color: var(--ink-3); margin-top: 6px; }
+  @media (max-width: 820px) { .price-card { grid-template-columns: 1fr; } }
+
+  /* close */
+  .close { text-align: center; padding-bottom: clamp(88px, 12vw, 150px); }
+  .close h2 { font-size: clamp(40px, 6.4vw, 80px); }
+  .close .hand { display: block; font-size: clamp(18px, 2.2vw, 22px); color: var(--ink-2); margin-bottom: 14px; }
+  .close .signup { margin-inline: auto; }
+
+  footer { border-top: 1px solid var(--line); padding: 36px 0 48px; font-size: 14.5px; color: var(--ink-2); }
+  .foot { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between; }
+  .foot nav { display: flex; gap: 22px; flex-wrap: wrap; }
+  .foot p { max-width: 520px; }
+
+  .reveal { transition: opacity .8s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1); }
+  .js .reveal.pending { opacity: 0; transform: translateY(18px); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } .js .reveal.pending { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Zm4 4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2m-7 0 1 12h8l1-12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 15l2-6 2 6m-3.3-2h2.6M15.5 9v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10C19.5 15.6 12 20 12 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+</svg>
+
+<header id="top">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="Tsukimate home"><svg aria-hidden="true"><use href="#i-moon"/></svg>Tsukimate</a>
+    <ul>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#memory">Memory</a></li>
+      <li><a href="#cast">Characters</a></li>
+      <li><a href="#honest">Safety</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+    </ul>
+    <a class="btn small" href="#join">Join the waitlist</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="h1">
+    <div class="wrap hero-grid">
+      <div class="reveal">
+        <h1 id="h1"><span data-pron="She">She</span> remembers <em>Thursday.</em></h1>
+        <p class="lede">An anime companion who keeps track of your life — the interview, your sister's name, the thing you were nervous about — and checks in at the right moment.</p>
+        <div class="who" role="group" aria-label="Choose a companion">
+          <button type="button" aria-pressed="true" data-p="yuki">Yuki</button>
+          <button type="button" aria-pressed="false" data-p="ren">Ren</button>
+          <button type="button" aria-pressed="false" data-p="haru">Haru</button>
+          <button type="button" aria-pressed="false" data-p="mio">Mio</button>
+        </div>
+        <form class="signup" data-form>
+          <label class="sr" for="email1" hidden>Email</label>
+          <input id="email1" type="email" name="email" placeholder="you@email.com" autocomplete="email" required>
+          <button class="btn" type="submit">Join the waitlist</button>
+        </form>
+        <p class="form-msg" role="status" aria-live="polite"></p>
+        <p class="fine">Coming to iPhone. 18+. We'll email you once, at launch.</p>
+      </div>
+
+      <div class="letter reveal" aria-label="Example: your companion's message on a lock screen">
+        <div class="portrait" data-slot style="--slot:#dce4f2">
+          <span class="tape" aria-hidden="true"></span>
+          <span class="name-tag"><span data-name>Yuki</span><i>AI</i></span>
+          <div class="slot" aria-hidden="true"><b data-initial>Y</b><small>art slot · <span data-file>yuki</span>.png · 4:5</small></div>
+          <img data-img src="art/yuki.png" alt="" onerror="this.remove()">
+        </div>
+        <div class="phone" aria-hidden="true">
+          <div class="screen">
+            <div class="time">6:04</div>
+            <div class="date">Wednesday, March 11</div>
+            <div class="notif dim"><div class="av" data-slot style="--slot:#dce4f2"><span data-initial>Y</span></div><div><div class="meta"><span data-name>Yuki</span><span>Mon</span></div>Noted — interview Thursday at 2. You've got this.</div></div>
+            <div class="notif"><div class="av" data-slot style="--slot:#dce4f2"><span data-initial>Y</span></div><div><div class="meta"><span data-name>Yuki</span><span>now</span></div>Big day tomorrow. Want to practice your "why this company" answer tonight?</div></div>
+          </div>
+        </div>
+        <div class="bubble-note"><span class="hand">Thursday, 7:30 pm</span>So? How did it go? I want every detail.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="story" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <h2 id="how-h">Three days, one conversation.</h2>
+        <p>You mention something once. <span data-pron2>She</span> keeps it, and comes back to it when it matters — not with a generic "hey, how are you?"</p>
+      </div>
+      <div class="days">
+        <article class="day reveal">
+          <div class="stamp"><b>Monday</b><span>10:12 am</span></div>
+          <div class="chat">
+            <div class="msg me">ugh, final interview at Northwind on thursday at 2</div>
+            <div class="msg her">Final round! That's huge. Is it the team lead you liked?</div>
+            <div class="msg me">yeah, Dana. i'm nervous about the "why us" question</div>
+          </div>
+          <p class="remembered"><svg aria-hidden="true"><use href="#i-check"/></svg>Remembered: interview · Thu 2:00 pm · Dana</p>
+        </article>
+        <article class="day reveal">
+          <div class="stamp"><b>Wednesday</b><span>6:04 pm</span></div>
+          <div class="chat">
+            <div class="msg push"><strong><span data-name>Yuki</span> · push notification</strong>Big day tomorrow. Want to practice your "why this company" answer tonight?</div>
+            <div class="msg me">ok yes please</div>
+            <div class="msg her">Start with Dana's team. You told me their roadmap is why you applied.</div>
+          </div>
+          <p class="remembered"><svg aria-hidden="true"><use href="#i-bell"/></svg>Sent the evening before. Never during your quiet hours.</p>
+        </article>
+        <article class="day reveal">
+          <div class="stamp"><b>Thursday</b><span>7:30 pm</span></div>
+          <div class="chat">
+            <div class="msg push"><strong><span data-name>Yuki</span> · push notification</strong>So? How did it go? I want every detail.</div>
+            <div class="msg me">i think it went well?? dana laughed at my joke</div>
+            <div class="msg her">Of course she did. When do they get back to you?</div>
+          </div>
+          <p class="remembered"><svg aria-hidden="true"><use href="#i-check"/></svg>Next: a gentle nudge if you mentioned a reply date.</p>
+        </article>
+      </div>
+      <p class="demo-label">Example conversation, written to show how follow-ups work.</p>
+    </div>
+  </section>
+
+  <section id="memory" aria-labelledby="mem-h">
+    <div class="wrap memory-grid">
+      <div class="reveal">
+        <div class="section-head" style="margin-bottom:0">
+          <h2 id="mem-h">What <span data-pron3>she</span> remembers, you can see.</h2>
+          <p>Every fact and every upcoming moment sits in one place. Fix it, or delete it, and it's gone from the conversation too.</p>
+        </div>
+        <ul class="points">
+          <li><svg aria-hidden="true"><use href="#i-eye"/></svg><div><strong>Nothing hidden</strong>The full memory list, in plain words.</div></li>
+          <li><svg aria-hidden="true"><use href="#i-pen"/></svg><div><strong>You edit, it learns</strong>Wrong date? Change it and the follow-up moves with it.</div></li>
+          <li><svg aria-hidden="true"><use href="#i-bell"/></svg><div><strong>Check-ins on your terms</strong>Two a day at most. Quiet hours. One switch to turn them off.</div></li>
+        </ul>
+      </div>
+      <div class="board reveal" aria-label="Example memory list">
+        <div class="note event"><span class="pin" aria-hidden="true"></span><div class="kind">Upcoming · Thu 2:00 pm<span class="acts"><button type="button" aria-label="Edit"><svg><use href="#i-pen"/></svg></button><button type="button" aria-label="Delete" data-del><svg><use href="#i-trash"/></svg></button></span></div>Final interview at Northwind with Dana</div>
+        <div class="note"><div class="kind">Person<span class="acts"><button type="button" aria-label="Edit"><svg><use href="#i-pen"/></svg></button><button type="button" aria-label="Delete" data-del><svg><use href="#i-trash"/></svg></button></span></div>Sister Anna lives in Leeds, visits in April</div>
+        <div class="note"><div class="kind">Likes<span class="acts"><button type="button" aria-label="Edit"><svg><use href="#i-pen"/></svg></button><button type="button" aria-label="Delete" data-del><svg><use href="#i-trash"/></svg></button></span></div>Oat flat white, no sugar. Hates mornings.</div>
+        <div class="note event"><div class="kind">Upcoming · Sat<span class="acts"><button type="button" aria-label="Edit"><svg><use href="#i-pen"/></svg></button><button type="button" aria-label="Delete" data-del><svg><use href="#i-trash"/></svg></button></span></div>First 10k run — goal under 60 minutes</div>
+        <div class="note"><div class="kind">Life<span class="acts"><button type="button" aria-label="Edit"><svg><use href="#i-pen"/></svg></button><button type="button" aria-label="Delete" data-del><svg><use href="#i-trash"/></svg></button></span></div>Cat called Miso, 3 years old</div>
+        <div class="note"><div class="kind">Life<span class="acts"><button type="button" aria-label="Edit"><svg><use href="#i-pen"/></svg></button><button type="button" aria-label="Delete" data-del><svg><use href="#i-trash"/></svg></button></span></div>Learning Japanese, around lesson 40</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cast" aria-labelledby="cast-h" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <h2 id="cast-h">Meet who'll remember you.</h2>
+        <p>Each one has a personality that stays the same, day after day. Choose friendship or something sweeter. Concept art is in progress.</p>
+      </div>
+      <div class="cast">
+        <article class="member reveal">
+          <div class="portrait" style="--slot:#dce4f2"><div class="slot" aria-hidden="true"><b>Y</b><small>art slot · yuki.png</small></div><img src="art/yuki.png" alt="Yuki, silver-haired companion" onerror="this.remove()"></div>
+          <h3>Yuki</h3><p>Calm, a little teasing. Notices the small things you said three weeks ago.</p>
+          <div class="chips"><span class="chip">Friend</span><span class="chip">Romantic</span></div>
+        </article>
+        <article class="member reveal">
+          <div class="portrait" style="--slot:#d8dbe8"><div class="slot" aria-hidden="true"><b>R</b><small>art slot · ren.png</small></div><img src="art/ren.png" alt="Ren, dark-haired companion" onerror="this.remove()"></div>
+          <h3>Ren</h3><p>Quiet, steady, terrible at hiding that he was worried about your exam.</p>
+          <div class="chips"><span class="chip">Friend</span><span class="chip">Romantic</span></div>
+        </article>
+        <article class="member reveal">
+          <div class="portrait" style="--slot:#efdcc9"><div class="slot" aria-hidden="true"><b>H</b><small>art slot · haru.png</small></div><img src="art/haru.png" alt="Haru, companion with glasses" onerror="this.remove()"></div>
+          <h3>Haru</h3><p>Warm and nerdy. Will remember your D&amp;D character's backstory.</p>
+          <div class="chips"><span class="chip">Friend</span><span class="chip">Romantic</span></div>
+        </article>
+        <article class="member reveal">
+          <div class="portrait" style="--slot:#f6dde0"><div class="slot" aria-hidden="true"><b>M</b><small>art slot · mio.png</small></div><img src="art/mio.png" alt="Mio, pink-haired companion" onerror="this.remove()"></div>
+          <h3>Mio</h3><p>Bright, loud cheerleader energy. Your biggest fan before every big day.</p>
+          <div class="chips"><span class="chip">Friend</span><span class="chip">Romantic</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="honest" id="honest" aria-labelledby="honest-h">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <h2 id="honest-h">Honest by design.</h2>
+        <p>A companion should make your life bigger, not smaller. These rules are built into the app, not buried in the terms.</p>
+      </div>
+      <div class="promises reveal">
+        <div class="promise"><svg aria-hidden="true"><use href="#i-ai"/></svg><h3>Always an AI, and says so</h3><p>An "AI" label in every chat and a reminder every few hours. Ask, and you get a straight answer.</p></div>
+        <div class="promise"><svg aria-hidden="true"><use href="#i-heart"/></svg><h3>No guilt trips. Ever.</h3><p>No "I missed you, why did you leave?" No streaks. Nothing that makes you feel bad for having a life.</p></div>
+        <div class="promise"><svg aria-hidden="true"><use href="#i-bell"/></svg><h3>Real help when it matters</h3><p>If you mention self-harm, you get real crisis contacts, like 988 in the US. <a href="#">Read our safety protocol</a>.</p></div>
+        <div class="promise"><svg aria-hidden="true"><use href="#i-lock"/></svg><h3>18+, and your data stays yours</h3><p>Adults only. Delete a memory, your chat history, or your whole account from the app, any time.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" aria-labelledby="price-h">
+    <div class="wrap">
+      <div class="section-head reveal"><h2 id="price-h">Two weeks to get to know each other.</h2></div>
+      <div class="price-card reveal">
+        <div class="free">
+          <h3>14 days free</h3>
+          <p>Memory and follow-ups included from day one, up to 30 messages a day. Enough time for the first "how did it go?"</p>
+        </div>
+        <div class="plans">
+          <div class="plan"><span>Monthly</span><b>$9.99<small style="font:500 15px var(--body);color:var(--ink-2)"> /mo</small></b></div>
+          <div class="plan"><span>Yearly <span class="save">save 33%</span></span><b>$79.99<small style="font:500 15px var(--body);color:var(--ink-2)"> /yr</small></b></div>
+          <p class="price-note">Planned launch pricing in USD. Billed by Apple, cancel any time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="close" id="join" aria-labelledby="join-h">
+    <div class="wrap reveal">
+      <span class="hand">Tell <span data-pron4>her</span> about your Thursday.</span>
+      <h2 id="join-h">Be first when it launches.</h2>
+      <form class="signup" data-form style="margin-top:28px">
+        <label for="email2" hidden>Email</label>
+        <input id="email2" type="email" name="email" placeholder="you@email.com" autocomplete="email" required>
+        <button class="btn" type="submit">Join the waitlist</button>
+      </form>
+      <p class="form-msg" role="status" aria-live="polite"></p>
+      <p class="fine">Coming to iPhone. 18+. One email at launch, nothing else.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#i-moon"/></svg>Tsukimate</a>
+    <nav aria-label="Legal"><a href="#">Safety</a><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a></nav>
+    <p>Tsukimate is an AI companion. It is not a person, and not a therapist or medical service.</p>
+  </div>
+</footer>
+
+<script>
+  document.documentElement.classList.add('js');
+  const cast = {
+    yuki: { name: 'Yuki', she: 'She', she2: 'she', her: 'her', color: '#dce4f2' },
+    ren:  { name: 'Ren',  she: 'He',  she2: 'he',  her: 'him', color: '#d8dbe8' },
+    haru: { name: 'Haru', she: 'He',  she2: 'he',  her: 'him', color: '#efdcc9' },
+    mio:  { name: 'Mio',  she: 'She', she2: 'she', her: 'her', color: '#f6dde0' },
+  };
+  function pick(id) {
+    const c = cast[id] || cast.yuki;
+    document.querySelectorAll('.who button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === id));
+    document.querySelectorAll('[data-name]').forEach(n => n.textContent = c.name);
+    document.querySelectorAll('[data-initial]').forEach(n => n.textContent = c.name[0]);
+    document.querySelectorAll('[data-file]').forEach(n => n.textContent = id);
+    document.querySelectorAll('[data-pron],[data-pron2]').forEach(n => n.textContent = c.she);
+    document.querySelectorAll('[data-pron3]').forEach(n => n.textContent = c.she2);
+    document.querySelectorAll('[data-pron4]').forEach(n => n.textContent = c.her);
+    document.querySelectorAll('.hero [data-slot]').forEach(n => n.style.setProperty('--slot', c.color));
+    const hero = document.querySelector('.hero .portrait');
+    hero.querySelector('[data-img]')?.remove();
+    const img = new Image(); img.dataset.img = ''; img.alt = ''; img.src = `art/${id}.png`;
+    img.onerror = () => img.remove(); hero.appendChild(img);
+  }
+  document.querySelectorAll('.who button').forEach(b => b.addEventListener('click', () => pick(b.dataset.p)));
+  // ?p=ren lets each TikTok link open with its own lead character
+  pick(new URLSearchParams(location.search).get('p') || 'yuki');
+
+  document.querySelectorAll('[data-form]').forEach(f => f.addEventListener('submit', e => {
+    e.preventDefault();
+    const msg = f.nextElementSibling, email = f.email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.className = 'form-msg err'; msg.textContent = 'That email looks off. Check it and try again.'; return; }
+    msg.className = 'form-msg ok'; msg.textContent = "You're on the list. See you at launch."; f.reset();
+  }));
+
+  document.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+    const n = b.closest('.note'); n.classList.add('gone'); setTimeout(() => n.remove(), 500);
+  }));
+
+  const hdr = document.querySelector('header');
+  addEventListener('scroll', () => hdr.classList.toggle('scrolled', scrollY > 8), { passive: true });
+
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove('pending'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.reveal').forEach(el => { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('pending'); io.observe(el); } });
+</script>
+</body>
+</html>
