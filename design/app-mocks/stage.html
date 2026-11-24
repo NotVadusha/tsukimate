@@ -23,8 +23,10 @@
   body.only figure:not(.show) { display: none; } body.only .screen { border-radius: 0; box-shadow: none; }
 
   .screen { position: relative; width: 393px; height: 852px; overflow: hidden; border-radius: 55px; box-shadow: 0 30px 60px -30px rgba(20,18,50,.45); color: #fff; background: #1d1c45 center / cover no-repeat; }
-  .night { background-image: url(../drafts/art/room-night.jpg); }
-  .day { background-image: url(../drafts/art/room-day.jpg); color: var(--ink); }
+  /* room art is 1445x2556: height-fit 852 px, shifted up 140 px so the floor (73.5%) and rug (80-93%) sit above the thread sheet; the gap below is behind the sheet */
+  .night, .day { background-size: auto 852px; background-position: 50% -140px; }
+  .night { background-image: url(../drafts/art/room-night.jpg); background-color: rgb(107,73,120); }
+  .day { background-image: url(../drafts/art/room-day.jpg); background-color: rgb(195,143,152); color: var(--ink); }
   .quiet::before { content: ""; position: absolute; inset: 0; background: rgba(10,9,30,.45); backdrop-filter: saturate(60%); z-index: 1; }
 
   /* scrims keep text readable over art */
@@ -114,9 +116,9 @@
 
   /* ledge poses: Yuki holds the top edge of the thread sheet. The art is empty below the edge line,
      so the image sits above the sheet with its edge line (lean 72.5%, climb 73.5% of the image) on the sheet top. */
-  .ledge { position: absolute; left: 50%; width: 250px; height: 250px; margin-left: -125px; z-index: 7; pointer-events: none; }
-  .ledge.lean { top: calc(var(--edge) - 250px * .725); }
-  .ledge.climb { top: calc(var(--edge) - 250px * .735); }
+  .ledge { position: absolute; left: 50%; width: 290px; height: 290px; margin-left: -145px; z-index: 7; pointer-events: none; }
+  .ledge.lean { top: calc(var(--edge) - 290px * .725); }
+  .ledge.climb { top: calc(var(--edge) - 290px * .735); }
 
   /* live prototype */
   #live .peek, #live .ledge, #live .yuki { transition: top .45s cubic-bezier(.3,1.35,.5,1), transform .25s ease, opacity .15s ease; }
@@ -128,6 +130,22 @@
   #live .ledge.squash { transform: scale(1.03, .95); transform-origin: 50% 75%; }
   #live .ledge.hop { transform: translateY(-36px); opacity: 0; }
   .live-tag { position: absolute; z-index: 9; left: 50%; top: 116px; transform: translateX(-50%); font: 700 11px/1 var(--sf); letter-spacing: .06em; padding: 6px 10px; border-radius: 10px; background: rgba(245,197,66,.92); color: var(--ink); }
+
+
+  /* pose set: every pose is a 2:3 canvas; --f = its floor fraction (poses.json), pinned to the screen floor y */
+  .pose { position: absolute; left: 50%; width: 293px; height: 440px; margin-left: -146px; z-index: 3; top: calc(var(--floor-y) - 440px * var(--f)); filter: drop-shadow(0 12px 12px rgba(10,8,30,.3)); transition: opacity .15s ease, transform .3s cubic-bezier(.3,1.5,.5,1); transform-origin: 50% 100%; }
+  .pose.off { opacity: 0; transform: scale(1.03, .94); }
+  .typing { display: inline-flex; gap: 4px; } .typing i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.5); animation: dot 1s infinite; } .typing i:nth-child(2) { animation-delay: .15s } .typing i:nth-child(3) { animation-delay: .3s }
+  @keyframes dot { 50% { opacity: .2; transform: translateY(-2px) } }
+  #states .state-tag { position: absolute; z-index: 9; left: 50%; top: 116px; transform: translateX(-50%); font: 700 11px/1 var(--sf); letter-spacing: .06em; padding: 6px 10px; border-radius: 10px; background: rgba(245,197,66,.92); color: var(--ink); }
+  #states .note { transition: opacity .3s ease, transform .5s ease; } #states .note.off { opacity: 0; transform: translateY(16px) rotate(-3deg); }
+
+
+  /* contact shadow: grounds her on the rug */
+  .shadow { position: absolute; left: 50%; z-index: 2; top: calc(var(--floor-y) - 9px); width: var(--sw, 160px); height: 22px; margin-left: calc(var(--sw, 160px) / -2); border-radius: 50%; background: radial-gradient(closest-side, rgba(20,12,40,.55), rgba(20,12,40,.25) 60%, transparent); transition: width .2s ease, margin .2s ease, opacity .2s ease; }
+  .day .shadow { background: radial-gradient(closest-side, rgba(90,50,60,.38), rgba(90,50,60,.15) 60%, transparent); }
+  #live .pose.drop { transform: translateY(50px); opacity: 0; } #live .pose.squash { transform: scale(1.04, .93); }
+  #live .shadow.gone { opacity: 0; }
 
   /* crisis card replaces the bubble */
   .crisis { position: absolute; z-index: 4; left: 20px; right: 20px; top: 118px; border-radius: 26px; background: #fff; color: var(--ink); padding: 18px; box-shadow: 0 16px 34px -16px rgba(10,8,30,.6); }
@@ -146,6 +164,21 @@
 </svg>
 <div class="board">
 
+  <figure id="states">
+    <p class="cap">★ States: one conversation turn<span>Loops: idle → you type (listen) → waiting (think) → her reply types out (talk) → happy → memory saved (write). All pre-made poses, swapped by code.</span></p>
+    <section class="screen night" style="--floor-y:592px">
+      <div class="scrim-t"></div>
+      <span class="island"></span><div class="status"><span>19:30</span><span class="r"><svg viewBox="0 0 18 12"><use href="#bars"/></svg><svg viewBox="0 0 16 12"><use href="#wifi"/></svg><svg viewBox="0 0 27 12" style="height:13px"><use href="#batt"/></svg></span></div>
+      <div class="top"><span class="icon glass"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="title glass">Yuki <span class="ai">AI</span></span><span class="icon glass"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span></div>
+      <span class="state-tag">IDLE</span><div class="shadow"></div>
+      <img class="pose" data-pose="idle" src="../drafts/art/poses/idle.png" alt="" style="--f:0.979"><img class="pose off" data-pose="listen" src="../drafts/art/poses/listen.png" alt="" style="--f:0.967"><img class="pose off" data-pose="think" src="../drafts/art/poses/think.png" alt="" style="--f:0.968"><img class="pose off" data-pose="talk" src="../drafts/art/poses/talk.png" alt="" style="--f:0.986"><img class="pose off" data-pose="happy" src="../drafts/art/poses/happy.png" alt="" style="--f:0.94"><img class="pose off" data-pose="write" src="../drafts/art/poses/write.png" alt="" style="--f:0.999">
+      <div class="note off" style="right:18px;top:186px">🌙 <span><b>Saved to memory</b>Reply from Northwind · Fri</span></div>
+      <div class="peek" style="top:628px"><i class="grab"></i><div class="m in" data-last>So? How did the interview go?</div>
+        <div class="composer"><span class="plus glass"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></span><span class="field glass" data-field>Message<span class="send"><svg viewBox="0 0 14 14"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></span></div></div>
+      <span class="home"></span>
+    </section>
+  </figure>
+
   <figure id="live">
     <p class="cap">★ Live: she climbs out of the thread<span>Open in a browser — it loops. Sheet up: she ducks and leans on its edge. Sheet down: she rides it, grips, pulls herself up and hops onto the floor.</span></p>
     <section class="screen night" style="--edge:628px">
@@ -153,7 +186,7 @@
       <span class="island"></span><div class="status"><span>19:30</span><span class="r"><svg viewBox="0 0 18 12"><use href="#bars"/></svg><svg viewBox="0 0 16 12"><use href="#wifi"/></svg><svg viewBox="0 0 27 12" style="height:13px"><use href="#batt"/></svg></span></div>
       <div class="top"><span class="icon glass"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="title glass">Yuki <span class="ai">AI</span></span><span class="icon glass"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span></div>
       <span class="live-tag">PROTOTYPE · LOOP</span>
-      <img class="yuki peekpose" src="../drafts/art/yuki-welcome.png" alt="">
+      <div class="shadow" style="--floor-y:592px"></div><img class="pose stand" src="../drafts/art/poses/wave.png" alt="" style="--f:.991;--floor-y:592px">
       <img class="ledge lean hide" src="../drafts/art/yuki-lean.png" alt="">
       <img class="ledge climb hide" src="../drafts/art/yuki-climb.png" alt="">
       <div class="peek" style="overflow:hidden"><i class="grab"></i><div class="m out" style="align-self:flex-end">i think well?? dana laughed at my joke</div><div class="m in">Of course she did. That joke was good on Wednesday too 😌</div><div class="composer"><span class="plus glass"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></span><span class="field glass">Message<span class="send"><svg viewBox="0 0 14 14"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></span></div></div>
@@ -167,7 +200,7 @@
       <div class="scrim-t"></div>
       <span class="island"></span><div class="status"><span>19:30</span><span class="r"><svg viewBox="0 0 18 12"><use href="#bars"/></svg><svg viewBox="0 0 16 12"><use href="#wifi"/></svg><svg viewBox="0 0 27 12" style="height:13px"><use href="#batt"/></svg></span></div>
       <div class="top"><span class="icon glass"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="title glass">Yuki <span class="ai">AI</span></span><span class="icon glass"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span></div>
-      <img class="yuki peekpose" src="../drafts/art/yuki-welcome.png" alt=""><div class="peek"><i class="grab"></i><div class="bellrow">🔔 Follow-up you asked for</div><div class="m in">So? How did the interview go? I want every detail.</div><div class="composer"><span class="plus glass"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></span><span class="field glass">Message<span class="send"><svg viewBox="0 0 14 14"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></span></div></div>
+      <div class="shadow" style="--floor-y:592px"></div><img class="pose" src="../drafts/art/poses/wave.png" alt="" style="--f:.991;--floor-y:592px"><div class="peek"><i class="grab"></i><div class="bellrow">🔔 Follow-up you asked for</div><div class="m in">So? How did the interview go? I want every detail.</div><div class="composer"><span class="plus glass"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></span><span class="field glass">Message<span class="send"><svg viewBox="0 0 14 14"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></span></div></div>
       <span class="home"></span>
     </section>
   </figure>
@@ -178,18 +211,18 @@
       <div class="scrim-t"></div>
       <span class="island"></span><div class="status"><span>9:41</span><span class="r"><svg viewBox="0 0 18 12"><use href="#bars"/></svg><svg viewBox="0 0 16 12"><use href="#wifi"/></svg><svg viewBox="0 0 27 12" style="height:13px"><use href="#batt"/></svg></span></div>
       <div class="top"><span class="icon glass"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="title glass">Yuki <span class="ai">AI</span></span><span class="icon glass"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span></div>
-      <img class="yuki peekpose" src="../drafts/art/app-v/welcome-b.png" alt=""><div class="peek"><i class="grab"></i><div class="notice">ⓘ You're chatting with an AI, not a human.</div><div class="m in">Morning! Northwind at 2. Want one last run of your "why us" answer?</div><div class="composer"><span class="plus glass"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></span><span class="field glass">Message<span class="send"><svg viewBox="0 0 14 14"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></span></div></div>
+      <div class="shadow" style="--floor-y:592px"></div><img class="pose" src="../drafts/art/poses/talk.png" alt="" style="--f:.986;--floor-y:592px"><div class="peek"><i class="grab"></i><div class="notice">ⓘ You're chatting with an AI, not a human.</div><div class="m in">Morning! Northwind at 2. Want one last run of your "why us" answer?</div><div class="composer"><span class="plus glass"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></span><span class="field glass">Message<span class="send"><svg viewBox="0 0 14 14"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></span></div></div>
       <span class="home"></span>
     </section>
   </figure>
 
   <figure id="memory">
-    <p class="cap">3 · She reacts: memory saved<span>Pose swap to sitting on the sill (placeholder for "write"). The note floats up; tap → Memory.</span></p>
+    <p class="cap">3 · She reacts: memory saved<span>Pose swap to "write": she sits down and notes it. The note floats up; tap → Memory.</span></p>
     <section class="screen night">
       <div class="scrim-t"></div>
       <span class="island"></span><div class="status"><span>19:34</span><span class="r"><svg viewBox="0 0 18 12"><use href="#bars"/></svg><svg viewBox="0 0 16 12"><use href="#wifi"/></svg><svg viewBox="0 0 27 12" style="height:13px"><use href="#batt"/></svg></span></div>
       <div class="top"><span class="icon glass"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="title glass">Yuki <span class="ai">AI</span></span><span class="icon glass"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span></div>
-      <img class="yuki sit" src="../drafts/art/yuki-cut.png" alt=""><div class="note" style="right:24px;top:196px">🌙 <span><b>Saved to memory</b>Reply from Northwind · Fri</span></div><div class="peek"><i class="grab"></i><div class="m out" style="align-self:flex-end">by next friday</div><div class="m in">Friday, then. I'm asking you Friday.</div><div class="composer"><span class="plus glass"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></span><span class="field glass">Message<span class="send"><svg viewBox="0 0 14 14"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></span></div></div>
+      <div class="shadow" style="--floor-y:592px;--sw:250px"></div><img class="pose" src="../drafts/art/poses/write.png" alt="" style="--f:.999;--floor-y:592px"><div class="note" style="right:18px;top:186px">🌙 <span><b>Saved to memory</b>Reply from Northwind · Fri</span></div><div class="peek"><i class="grab"></i><div class="m out" style="align-self:flex-end">by next friday</div><div class="m in">Friday, then. I'm asking you Friday.</div><div class="composer"><span class="plus glass"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></span><span class="field glass">Message<span class="send"><svg viewBox="0 0 14 14"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></span></div></div>
       <span class="home"></span>
     </section>
   </figure>
@@ -216,12 +249,12 @@
     </section>
   </figure>
   <figure id="crisis">
-    <p class="cap">5 · Hard moment<span>The fixed crisis card is pinned to the top of the thread for the session; room dims; Yuki switches to the "calm" pose (to be generated, hidden here).</span></p>
+    <p class="cap">5 · Hard moment<span>The fixed crisis card is pinned to the top of the thread for the session; room dims; Yuki switches to the calm pose: still, gentle.</span></p>
     <section class="screen night quiet">
       <div class="scrim-t"></div>
       <span class="island"></span><div class="status"><span>23:12</span><span class="r"><svg viewBox="0 0 18 12"><use href="#bars"/></svg><svg viewBox="0 0 16 12"><use href="#wifi"/></svg><svg viewBox="0 0 27 12" style="height:13px"><use href="#batt"/></svg></span></div>
       <div class="top"><span class="icon glass"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="title glass">Yuki <span class="ai">AI</span></span><span class="icon glass"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span></div>
-      <div class="peek" style="top:420px"><i class="grab"></i><div class="pin"><h4>You don't have to go through this alone.</h4><p>[Service name] · free, confidential, 24/7 — from the bundled list for your region.</p><div class="row"><span>Call</span><span>Text</span><span>Chat</span></div></div><div class="m out" style="align-self:flex-end">…</div><div class="composer"><span class="plus glass"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></span><span class="field glass">Message<span class="send"><svg viewBox="0 0 14 14"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></span></div></div>
+      <div class="shadow" style="--floor-y:528px;--sw:195px"></div><img class="pose" src="../drafts/art/poses/calm.png" alt="" style="--f:.998;--floor-y:528px"><div class="peek" style="top:548px"><i class="grab"></i><div class="pin"><h4>You don't have to go through this alone.</h4><p>[Service name] · free, confidential, 24/7 — from the bundled list for your region.</p><div class="row"><span>Call</span><span>Text</span><span>Chat</span></div></div><div class="m out" style="align-self:flex-end">…</div><div class="composer"><span class="plus glass"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></span><span class="field glass">Message<span class="send"><svg viewBox="0 0 14 14"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></span></div></div>
       <span class="home"></span>
     </section>
   </figure>
@@ -232,7 +265,7 @@
       <span class="island"></span><div class="status"><span>19:30</span><span class="r"><svg viewBox="0 0 18 12"><use href="#bars"/></svg><svg viewBox="0 0 16 12"><use href="#wifi"/></svg><svg viewBox="0 0 27 12" style="height:13px"><use href="#batt"/></svg></span></div>
       <div class="top"><span class="icon glass"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="title glass">Yuki <span class="ai">AI</span></span><span class="icon glass"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span></div>
       <div class="bubble" style="top:128px"><span class="bell">🔔 You asked me to check in</span>So? How did the interview go? I want every detail.</div>
-      <img class="yuki stand" src="../drafts/art/yuki-welcome.png" alt="">
+      <div class="shadow" style="--floor-y:640px"></div><img class="pose" src="../drafts/art/poses/wave.png" alt="" style="--f:.991;--floor-y:640px">
       <div class="dock">
         <div class="chips"><span class="glass">Really well!</span><span class="glass">Not sure…</span><span class="glass">Later</span></div>
         <div class="composer"><span class="plus glass"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></span><span class="field glass">Message<span class="send"><svg viewBox="0 0 14 14"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></span></div>
@@ -249,22 +282,46 @@
   // live prototype loop: small detent (628) -> medium (376) -> back, with pose swaps
   (function () {
     const f = document.getElementById('live'); if (!f || (only && only !== 'live')) return;
-    const sc = f.querySelector('.screen'), stand = f.querySelector('.yuki'), lean = f.querySelector('.ledge.lean'), climb = f.querySelector('.ledge.climb');
+    const sc = f.querySelector('.screen'), sh = f.querySelector('.shadow'), stand = f.querySelector('.pose.stand'), lean = f.querySelector('.ledge.lean'), climb = f.querySelector('.ledge.climb');
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const on = (el, c) => el.classList.add(c), off = (el, c) => el.classList.remove(c);
     async function loop() {
       for (;;) {
         await wait(1600);
-        on(stand, 'drop'); await wait(120);                 // she ducks behind the sheet
+        on(stand, 'drop'); on(sh, 'gone'); await wait(120);                 // she ducks behind the sheet
         sc.style.setProperty('--edge', '376px'); off(lean, 'hide'); // sheet rises, she leans on its edge
         await wait(2600);
         off(lean, 'hide'); on(lean, 'hide'); off(climb, 'hide'); // grip the edge
         sc.style.setProperty('--edge', '628px');           // sheet drops, she rides it down
         await wait(520);
         on(climb, 'squash'); await wait(160); off(climb, 'squash');
-        on(climb, 'hop'); off(stand, 'drop'); on(stand, 'squash'); // pull up and hop out
+        on(climb, 'hop'); off(stand, 'drop'); off(sh, 'gone'); on(stand, 'squash'); // pull up and hop out
         await wait(180); off(stand, 'squash');
         await wait(260); on(climb, 'hide'); off(climb, 'hop');
+      }
+    }
+    loop();
+  })();
+
+  // states loop
+  (function () {
+    const f = document.getElementById('states'); if (!f || (only && only !== 'states')) return;
+    const tag = f.querySelector('.state-tag'), note = f.querySelector('.note'), field = f.querySelector('[data-field]'), last = f.querySelector('[data-last]');
+    const send = field.querySelector('.send').outerHTML;
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const sh = f.querySelector('.shadow'); const show = n => { f.querySelectorAll('.pose').forEach(p => p.classList.toggle('off', p.dataset.pose !== n)); tag.textContent = n.toUpperCase(); sh.style.setProperty('--sw', n === 'write' ? '250px' : n === 'happy' ? '115px' : '160px'); };
+    const type = async (el, txt, ms) => { for (let i = 1; i <= txt.length; i++) { el.textContent = txt.slice(0, i); await wait(ms); } };
+    async function loop() {
+      for (;;) {
+        show('idle'); note.classList.add('off'); f.querySelectorAll('.sent').forEach(e => e.remove()); last.textContent = 'So? How did the interview go?'; field.innerHTML = 'Message' + send; await wait(1500);
+        show('listen'); const t = document.createElement('span'); field.innerHTML = ''; field.append(t); field.insertAdjacentHTML('beforeend', send); field.style.color = '#fff';
+        await type(t, 'they said by next friday!', 55); await wait(400);
+        field.innerHTML = 'Message' + send; field.style.color = '';
+        const out = document.createElement('div'); out.className = 'm out sent'; out.style.alignSelf = 'flex-end'; out.textContent = 'they said by next friday!'; last.before(out);
+        show('think'); last.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>'; await wait(1600);
+        show('talk'); await type(last, "Friday, then. I'm asking you Friday.", 30); await wait(700);
+        show('happy'); await wait(1100);
+        show('write'); note.classList.remove('off'); await wait(2200);
       }
     }
     loop();

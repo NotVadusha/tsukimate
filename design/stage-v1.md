@@ -72,7 +72,8 @@ Why T1: it gives the three signs of life users notice — blinking, breathing, a
 **B · Stage + peek (recommended).**
 - **Top bar (glass):** menu (`line.3.horizontal`: Memory · Settings · Yuki · Help now) left; "Yuki" + **AI** badge centre; info (`info.circle`) → C2 right. Help now stays in the menu, as in today's C1 ⋯ menu, and on every gate.
 - **Stage:** room art full-bleed; Yuki feet on the floor line (~78% of the room art), drawn so she is fully visible above the sheet.
-- **Yuki and the sheet edge (approved idea, 2026-11-24):** the top edge of the thread sheet is a physical ledge. When the sheet rises, Yuki ducks and leans on it (`lean`); when it drops, she grips it and climbs out (`climb` → hop → `idle`). Both poses are drawn empty below one horizontal line (lean 72.5%, climb 73.5% of the image), so code pins that line to the sheet's top `y`. Prototype loop: `app-mocks/stage.html` (★ Live) and `app-mocks/png/stage-climb.gif`.
+- **Yuki and the sheet edge (approved idea, 2026-11-24):** the top edge of the thread sheet is a physical ledge. When the sheet rises, Yuki ducks and leans on it (`lean`); when it drops, she grips it and climbs out (`climb` → hop → `idle`). Both poses are drawn empty below one horizontal line (lean 72.5%, climb 73.5% of the image), so code pins that line to the sheet's top `y`. Prototype loops: `app-mocks/stage.html` (★ Live, ★ States) and `app-mocks/png/stage-climb.gif`, `stage-states.gif`.
+- **Grounding (2026-11-24):** Yuki must read as physically in the room. The room art is shifted up so the floor and rug show above the sheet (floor line at 73.5% of the art, art offset −140 pt); her feet sit on the rug at y≈592 pt; her height follows the furniture (~410 pt figure, 440 pt pose canvas; the desk-based estimate was ~310, scaled up on review twice so she reads well against the room — a stylised, not literal, scale); a soft contact shadow under her feet (wider when she sits). When the sheet covers the rug (medium detent, crisis), she sits nearer the wall at the visible floor (y≈528).
 - **Thread sheet, small detent (always open):** the last 2–3 bubbles of the real thread, system rows inside the thread exactly as in C1 (counter, "Daily limit reached", "Couldn't get a reply", day-12 row), AI notice banner at the top of the thread (so "scrolled past" still works), Basic and NY banners at the top. Drag up → full thread (large detent) = today's C1 with C3 actions, Report, and search later.
 - **Composer** at the bottom of the sheet; quick-reply chips only when the reply includes them (v1: none from the model — chips appear only in C1 first-run, as approved).
 - **Keyboard open:** the sheet rises with the keyboard; the stage keeps Yuki's head and shoulders visible (she scales to ~70% and anchors to the top). Not mocked yet.
@@ -93,10 +94,10 @@ Why T1: it gives the three signs of life users notice — blinking, breathing, a
 |---|---|---|
 | Room night + day | 2 | done (12) |
 | Ledge poses: lean, climb | 2 | done (8) |
-| Full-body poses (transparent, same canvas, feet on one line) | 9 | ~36 + ~20 retries |
+| Full-body poses (transparent, 2:3, floor lines in `art/poses/poses.json`) | 8 + wave reused | done (40) |
 | Eyes-closed overlay per pose; 2–3 mouths for idle + talk; sleepy eyes | ~13 edits | ~50 |
 | Done: 9 avatars (thread header), welcome wave, sitting cut-out | — | 0 |
-| **Remaining** | | **~105 of 1,200/month** (+ ~8 for lean/climb eye overlays) |
+| **Remaining** | | **~55** (eye + mouth overlays) |
 
 Credit prices and the 1,200/month allowance are as shown in the Higgsfield UI on 2026-11-24 (Plus plan). Consistency rule: every pose uses the same three references (style `art/landing-v/meet-f.png`, turnaround, expression sheet), the same canvas, and the bible checklist; regenerate rather than patch.
 

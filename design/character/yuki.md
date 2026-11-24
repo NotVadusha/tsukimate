@@ -105,4 +105,5 @@ References for every app image: `art/landing-v/meet-f.png` (style: crisp lines, 
 ## Stage poses (home screen, approved 2026-11-24)
 
 Plan and event table: `design/stage-v1.md` §4. Done: `art/yuki-lean.png` (forearms on the sheet edge, edge line at 72.5%), `art/yuki-climb.png` (grips the edge, line at 73.5%); sources `art/app-v/lean-a.png`, `climb-a.png` (alts `-b`). Rooms: `art/room-night.jpg`, `art/room-day.jpg`.
-To do (~105 credits): idle, listen, think, talk, happy, write, asleep, calm, wave (same canvas, feet on one line) + eyes-closed and mouth overlays. Night-owl timing: sleepy after 00:30, asleep only in quiet hours.
+Done (2026-11-24, 40 credits): `art/poses/` — idle, listen, think, talk, happy, write, asleep, calm (+ wave = welcome-a, lean, climb), 2:3 canvas, transparent, ~1100 px tall. `art/poses/poses.json` gives each pose's floor line (fraction of image height) for code. Variants in `art/poses-v/`. All pass the checklist (lock + clip on the right of the image, one tail, underlayer).
+Still to do: eyes-closed overlay per pose and 2-3 mouth overlays for idle/talk (~50 credits).
