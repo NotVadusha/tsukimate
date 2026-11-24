@@ -95,9 +95,9 @@ Why T1: it gives the three signs of life users notice — blinking, breathing, a
 | Room night + day | 2 | done (12) |
 | Ledge poses: lean, climb | 2 | done (8) |
 | Full-body poses (transparent, 2:3, floor lines in `art/poses/poses.json`) | 8 + wave reused | done (40) |
-| Eyes-closed overlay per pose; 2–3 mouths for idle + talk; sleepy eyes | ~13 edits | ~50 |
+| Sleepy-eyes overlay (late night) | 1 edit | later |
 | Done: 9 avatars (thread header), welcome wave, sitting cut-out | — | 0 |
-| **Remaining** | | **~55** (eye + mouth overlays) |
+| **Remaining** | | **0** for v1 art |
 
 Credit prices and the 1,200/month allowance are as shown in the Higgsfield UI on 2026-11-24 (Plus plan). Consistency rule: every pose uses the same three references (style `art/landing-v/meet-f.png`, turnaround, expression sheet), the same canvas, and the bible checklist; regenerate rather than patch.
 

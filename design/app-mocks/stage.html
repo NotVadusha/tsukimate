@@ -147,6 +147,11 @@
   #live .pose.drop { transform: translateY(50px); opacity: 0; } #live .pose.squash { transform: scale(1.04, .93); }
   #live .shadow.gone { opacity: 0; }
 
+
+  /* face overlays (blink / mouth): drawn in the pose's own 2:3 box, same floor math as .pose */
+  .ov { position: absolute; z-index: 4; pointer-events: none; opacity: 0; left: calc(50% - 146px + 293px * var(--ox)); top: calc(var(--floor-y) - 440px * var(--f) + 440px * var(--oy)); width: calc(293px * var(--ow)); height: calc(440px * var(--oh)); }
+  .ov.on { opacity: 1; }
+
   /* crisis card replaces the bubble */
   .crisis { position: absolute; z-index: 4; left: 20px; right: 20px; top: 118px; border-radius: 26px; background: #fff; color: var(--ink); padding: 18px; box-shadow: 0 16px 34px -16px rgba(10,8,30,.6); }
   .crisis h4 { margin: 0 0 6px; font: 800 18px/1.3 var(--round); }
@@ -172,7 +177,7 @@
       <div class="top"><span class="icon glass"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="title glass">Yuki <span class="ai">AI</span></span><span class="icon glass"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span></div>
       <span class="state-tag">IDLE</span><div class="shadow"></div>
       <img class="pose" data-pose="idle" src="../drafts/art/poses/idle.png" alt="" style="--f:0.979"><img class="pose off" data-pose="listen" src="../drafts/art/poses/listen.png" alt="" style="--f:0.967"><img class="pose off" data-pose="think" src="../drafts/art/poses/think.png" alt="" style="--f:0.968"><img class="pose off" data-pose="talk" src="../drafts/art/poses/talk.png" alt="" style="--f:0.986"><img class="pose off" data-pose="happy" src="../drafts/art/poses/happy.png" alt="" style="--f:0.94"><img class="pose off" data-pose="write" src="../drafts/art/poses/write.png" alt="" style="--f:0.999">
-      <div class="note off" style="right:18px;top:186px">🌙 <span><b>Saved to memory</b>Reply from Northwind · Fri</span></div>
+      <img class="ov" data-pose="idle" data-kind="blink" src="../drafts/art/overlays/idle-blink.png" alt="" style="--f:0.979;--ox:0.3221;--oy:0.042;--ow:0.2618;--oh:0.2207"><img class="ov" data-pose="listen" data-kind="blink" src="../drafts/art/overlays/listen-blink.png" alt="" style="--f:0.967;--ox:0.2632;--oy:0.042;--ow:0.45;--oh:0.252"><img class="ov" data-pose="think" data-kind="blink" src="../drafts/art/overlays/think-blink.png" alt="" style="--f:0.968;--ox:0.3529;--oy:0.1357;--ow:0.2794;--oh:0.0713"><img class="ov" data-pose="talk" data-kind="blink" src="../drafts/art/overlays/talk-blink.png" alt="" style="--f:0.986;--ox:0.4088;--oy:0.1484;--ow:0.2206;--oh:0.0635"><img class="ov" data-pose="write" data-kind="blink" src="../drafts/art/overlays/write-blink.png" alt="" style="--f:0.999;--ox:0.2868;--oy:0.5186;--ow:0.45;--oh:0.0879"><img class="ov" data-pose="talk" data-kind="mouth-closed" src="../drafts/art/overlays/talk-mouth-closed.png" alt="" style="--f:0.986;--ox:0.1926;--oy:0.1279;--ow:0.4618;--oh:0.1738"><img class="ov" data-pose="talk" data-kind="mouth-half" src="../drafts/art/overlays/talk-mouth-half.png" alt="" style="--f:0.986;--ox:0.1456;--oy:0.1279;--ow:0.5206;--oh:0.1816"><div class="note off" style="right:18px;top:186px">🌙 <span><b>Saved to memory</b>Reply from Northwind · Fri</span></div>
       <div class="peek" style="top:628px"><i class="grab"></i><div class="m in" data-last>So? How did the interview go?</div>
         <div class="composer"><span class="plus glass"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></span><span class="field glass" data-field>Message<span class="send"><svg viewBox="0 0 14 14"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></span></div></div>
       <span class="home"></span>
@@ -187,7 +192,7 @@
       <div class="top"><span class="icon glass"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="title glass">Yuki <span class="ai">AI</span></span><span class="icon glass"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span></div>
       <span class="live-tag">PROTOTYPE · LOOP</span>
       <div class="shadow" style="--floor-y:592px"></div><img class="pose stand" src="../drafts/art/poses/wave.png" alt="" style="--f:.991;--floor-y:592px">
-      <img class="ledge lean hide" src="../drafts/art/yuki-lean.png" alt="">
+      <img class="ov live-blink" data-pose="wave" data-kind="blink" src="../drafts/art/overlays/wave-blink.png" alt="" style="--floor-y:592px;--f:0.991;--ox:0.2162;--oy:0.0107;--ow:0.3559;--oh:0.252"><img class="ledge lean hide" src="../drafts/art/yuki-lean.png" alt="">
       <img class="ledge climb hide" src="../drafts/art/yuki-climb.png" alt="">
       <div class="peek" style="overflow:hidden"><i class="grab"></i><div class="m out" style="align-self:flex-end">i think well?? dana laughed at my joke</div><div class="m in">Of course she did. That joke was good on Wednesday too 😌</div><div class="composer"><span class="plus glass"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></span><span class="field glass">Message<span class="send"><svg viewBox="0 0 14 14"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></span></div></div>
       <span class="home"></span>
@@ -311,6 +316,8 @@
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const sh = f.querySelector('.shadow'); const show = n => { f.querySelectorAll('.pose').forEach(p => p.classList.toggle('off', p.dataset.pose !== n)); tag.textContent = n.toUpperCase(); sh.style.setProperty('--sw', n === 'write' ? '250px' : n === 'happy' ? '115px' : '160px'); };
     const type = async (el, txt, ms) => { for (let i = 1; i <= txt.length; i++) { el.textContent = txt.slice(0, i); await wait(ms); } };
+    const qp = new URLSearchParams(location.search);
+    if (qp.get('pose')) { show(qp.get('pose')); f.querySelectorAll('.ov').forEach(o => o.classList.toggle('on', o.dataset.pose === qp.get('pose') && o.dataset.kind === qp.get('ov'))); return; } // debug: ?only=states&pose=think&ov=blink
     async function loop() {
       for (;;) {
         show('idle'); note.classList.add('off'); f.querySelectorAll('.sent').forEach(e => e.remove()); last.textContent = 'So? How did the interview go?'; field.innerHTML = 'Message' + send; await wait(1500);
@@ -325,6 +332,25 @@
       }
     }
     loop();
+  })();
+
+  // blink + mouth: any visible frame with .ov overlays
+  (function () {
+    if (only && only !== 'states' && only !== 'live') return;
+    if (new URLSearchParams(location.search).get('pose')) return;
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const st = document.getElementById('states');
+    if (st) {
+      const cur = () => st.querySelector('.pose:not(.off)')?.dataset.pose;
+      (async () => { for (;;) { await wait(1800 + Math.random() * 2800); const b = st.querySelector('.ov[data-kind="blink"][data-pose="' + cur() + '"]'); if (!b) continue; b.classList.add('on'); await wait(140); b.classList.remove('on'); if (Math.random() < .15) { await wait(160); b.classList.add('on'); await wait(120); b.classList.remove('on'); } } })();
+      const closed = st.querySelector('.ov[data-kind="mouth-closed"]'), half = st.querySelector('.ov[data-kind="mouth-half"]');
+      const last = st.querySelector('[data-last]'); let prev = '';
+      (async () => { let i = 0; for (;;) { await wait(115); const typing = cur() === 'talk' && last.textContent !== prev; prev = last.textContent; const ch = last.textContent.slice(-1);
+        const frame = !typing || /[.,!?]/.test(ch) ? 0 : [1, 2, 1, 0][i++ % 4]; closed.classList.toggle('on', frame === 0 && cur() === 'talk'); half.classList.toggle('on', frame === 1); } })();
+    }
+    const lv = document.getElementById('live');
+    if (lv) { const b = lv.querySelector('.live-blink'), stand = lv.querySelector('.pose.stand');
+      (async () => { for (;;) { await wait(1500 + Math.random() * 2500); if (stand.classList.contains('drop')) continue; b.classList.add('on'); await wait(140); b.classList.remove('on'); } })(); }
   })();
 </script>
 </body>
