@@ -73,10 +73,13 @@
   @media (max-width: 860px) { .nav ul { display: none; } .nav .btn { margin-left: auto; } }
 
   .hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 110px 0 90px; }
-  .mark-wrap { position: relative; width: fit-content; margin: clamp(70px, 9vw, 120px) auto 0; font-size: clamp(52px, 16.5vw, 236px); }
+  .mark-wrap { position: relative; width: fit-content; margin: clamp(120px, 14vw, 200px) auto .22em; font-size: clamp(52px, 16.5vw, 236px); }
   .mark { font: 900 1em/.86 var(--display); letter-spacing: -0.04em; color: var(--ink); white-space: nowrap; user-select: none; display: flex; }
   .mark span { display: inline-block; }
   .perch { --w: clamp(40px, 7.4vw, 108px); position: absolute; bottom: calc(100% - var(--seat, .28em)); width: var(--w); margin-left: calc(var(--w) / -2); aspect-ratio: 3 / 4; }
+  .perch.solo { --w: 1.48em; --hang: .39; bottom: calc(100% - var(--seat, .28em) - var(--w) * 4 / 3 * var(--hang)); }
+  /* the cut-out sits on the "m": --w is in em so her hand span (57% of the image) matches the m width at any size; hips at 61% */
+  .perch:has(img) .plate { display: none; }
   .perch .plate { position: absolute; inset: 0; border-radius: 40% 40% 14px 14px; background: var(--slot); display: grid; place-items: center; overflow: hidden; box-shadow: 0 12px 24px -12px rgba(29,28,56,.4); }
   .perch .plate b { font: 900 calc(var(--w) * .45)/1 var(--display); color: rgba(29,28,56,.25); }
   .perch img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; z-index: 1; }
@@ -209,15 +212,22 @@
   .demo { margin-top: 14px; font-size: 13.5px; color: var(--n-3); }
   @media (max-width: 900px) { .mem-grid { grid-template-columns: 1fr; } .row { grid-template-columns: 20px 1fr auto auto; gap: 10px; padding-left: 16px; } .row .src { display: none; } .row .acts { opacity: 1; } }
 
-  .cast { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(14px, 2vw, 22px); }
-  .member .pic { position: relative; aspect-ratio: 3 / 4; border-radius: 120px 120px 18px 18px; background: var(--slot); overflow: hidden; display: grid; place-items: center; }
-  .member .pic b { font: 900 clamp(64px, 8vw, 110px)/1 var(--display); color: rgba(29,28,56,.18); }
-  .member .pic small { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 12px; color: rgba(29,28,56,.55); }
-  .member .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
-  .member h3 { margin-top: 16px; font-size: 26px; font-weight: 800; }
-  .member p { margin-top: 6px; color: var(--n-2); font-size: 15.5px; }
-  .member .modes { margin-top: 10px; font-size: 13px; color: var(--n-3); }
-  @media (max-width: 900px) { .cast { grid-template-columns: 1fr 1fr; } }
+  .meet { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(32px, 6vw, 88px); align-items: center; }
+  .meet .pic { position: relative; aspect-ratio: 4 / 5; border-radius: 240px 240px 22px 22px; background: var(--slot, #dbe3f3); overflow: hidden; display: grid; place-items: center; box-shadow: 0 50px 90px -50px rgba(0,0,0,.7); }
+  .meet .pic b { font: 900 clamp(120px, 16vw, 220px)/1 var(--display); color: rgba(29,28,56,.16); }
+  .meet .pic small { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 12.5px; color: rgba(29,28,56,.55); }
+  .meet .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+  .meet .lead { margin-top: 18px; font-size: 19px; color: var(--n-2); max-width: 44ch; }
+  .traits { list-style: none; margin: 30px 0 0; padding: 0; display: grid; gap: 0; }
+  .traits li { display: grid; grid-template-columns: 34px 1fr; gap: 14px; padding: 18px 0; border-top: 1px solid var(--line-n); }
+  .traits li:last-child { border-bottom: 1px solid var(--line-n); }
+  .traits svg { width: 24px; height: 24px; color: var(--moon); margin-top: 2px; }
+  .traits b { display: block; font: 800 19px/1.3 var(--display); color: var(--n-ink); }
+  .traits span { color: var(--n-2); }
+  .meet .modes { margin-top: 22px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .meet .modes span { font-size: 14px; padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,.08); color: var(--n-ink); }
+  .meet .art-note { margin-top: 14px; font-size: 13.5px; color: var(--n-3); }
+  @media (max-width: 900px) { .meet { grid-template-columns: 1fr; } .meet .pic { max-width: 420px; } }
 
   .rules { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(32px, 6vw, 80px); align-items: start; }
   .rules ul { list-style: none; margin: 0; padding: 0; }
@@ -298,14 +308,11 @@
     <div class="wrap">
       <div class="mark-wrap">
         <div class="mark" aria-hidden="true"><span>t</span><span>s</span><span>u</span><span>k</span><span>i</span><span>m</span><span>a</span><span>t</span><span>e</span></div>
-        <div class="perch" style="left:13%;--slot:#dbe3f3"><span class="tag">Yuki</span><div class="plate"><b>Y</b></div><img src="art/yuki-cut.png" alt="" onerror="this.remove()"></div>
-        <div class="perch" style="left:39.5%;--seat:.06em;--slot:#d6d9ea"><span class="tag">Ren</span><div class="plate"><b>R</b></div><img src="art/ren-cut.png" alt="" onerror="this.remove()"></div>
-        <div class="perch" style="left:63%;--slot:#efdcc9"><span class="tag">Haru</span><div class="plate"><b>H</b></div><img src="art/haru-cut.png" alt="" onerror="this.remove()"></div>
-        <div class="perch" style="left:91%;--slot:#f6dde0"><span class="tag">Mio</span><div class="plate"><b>M</b></div><img src="art/mio-cut.png" alt="" onerror="this.remove()"></div>
+        <div class="perch solo" style="left:59%;--seat:.27em;--slot:#dbe3f3"><span class="tag">Yuki</span><div class="plate"><b>Y</b></div><img src="art/yuki-cut.png" alt="" onerror="this.remove()"></div>
       </div>
       <div class="hero-copy">
         <h1 id="h1">The friend who remembers Thursday.</h1>
-        <p>Tell them about your week once. They keep track of the interview, the date, the exam — and check in before and after.</p>
+        <p>Tell Yuki about your week once. She keeps track of the interview, the date, the exam — and checks in before and after.</p>
         <form class="signup" data-form>
           <label for="e1" class="sr">Email</label>
           <input id="e1" type="email" name="email" placeholder="you@email.com" autocomplete="email" required>
@@ -329,7 +336,7 @@
           <div class="scr">
             <span class="island"></span>
             <div class="status"><span>10:12</span><span class="icons"><svg viewBox="0 0 18 12"><use href="#i-bars"/></svg><svg viewBox="0 0 16 12"><use href="#i-wifi"/></svg><svg viewBox="0 0 27 12"><use href="#i-batt"/></svg></span></div>
-            <div class="chat-top"><svg class="back" viewBox="0 0 12 20"><use href="#i-back"/></svg><span class="av">Y<img src="art/yuki.png" alt="" onerror="this.remove()"></span><span class="who">Yuki <span class="ai">AI</span></span></div>
+            <div class="chat-top"><svg class="back" viewBox="0 0 12 20"><use href="#i-back"/></svg><span class="av">Y<img src="art/avatars/neutral.png" alt="" onerror="this.remove()"></span><span class="who">Yuki <span class="ai">AI</span></span></div>
             <div class="thread" data-thread>
               <div class="tstamp"><b>Today</b> 10:12</div>
               <div class="b out tail">final interview at northwind on thursday at 2 😭</div>
@@ -384,7 +391,7 @@
           <div class="scr dark">
             <span class="island"></span>
             <div class="status"><span>7:30</span><span class="icons"><svg viewBox="0 0 18 12"><use href="#i-bars"/></svg><svg viewBox="0 0 16 12"><use href="#i-wifi"/></svg><svg viewBox="0 0 27 12"><use href="#i-batt"/></svg></span></div>
-            <div class="chat-top"><svg class="back" viewBox="0 0 12 20"><use href="#i-back"/></svg><span class="av">Y<img src="art/yuki.png" alt="" onerror="this.remove()"></span><span class="who">Yuki <span class="ai">AI</span></span></div>
+            <div class="chat-top"><svg class="back" viewBox="0 0 12 20"><use href="#i-back"/></svg><span class="av">Y<img src="art/avatars/teasing.png" alt="" onerror="this.remove()"></span><span class="who">Yuki <span class="ai">AI</span></span></div>
             <div class="thread" data-thread>
               <div class="tstamp"><b>Today</b> 19:30</div>
               <div class="b in">So?</div>
@@ -440,13 +447,18 @@
   </section>
 
   <section class="night night-sec" id="cast" data-time="Thu 10:15 pm" aria-labelledby="cast-h">
-    <div class="wrap">
-      <div class="head"><h2 id="cast-h" data-split>Pick who stays up with you.</h2><p>Each keeps the same personality, every day. Friendship or something sweeter, always SFW. Concept art is in progress.</p></div>
-      <div class="cast">
-        <article class="member"><div class="pic" style="--slot:#dbe3f3"><b>Y</b><small>art slot · yuki.png</small><img src="art/yuki.png" alt="Yuki" onerror="this.remove()"></div><h3>Yuki</h3><p>Calm, a little teasing. Remembers what you said three weeks ago.</p><div class="modes">Friend · Romantic</div></article>
-        <article class="member"><div class="pic" style="--slot:#d6d9ea"><b>R</b><small>art slot · ren.png</small><img src="art/ren.png" alt="Ren" onerror="this.remove()"></div><h3>Ren</h3><p>Quiet and steady. Bad at hiding he was worried about your exam.</p><div class="modes">Friend · Romantic</div></article>
-        <article class="member"><div class="pic" style="--slot:#efdcc9"><b>H</b><small>art slot · haru.png</small><img src="art/haru.png" alt="Haru" onerror="this.remove()"></div><h3>Haru</h3><p>Warm and nerdy. Knows your D&amp;D character's whole backstory.</p><div class="modes">Friend · Romantic</div></article>
-        <article class="member"><div class="pic" style="--slot:#f6dde0"><b>M</b><small>art slot · mio.png</small><img src="art/mio.png" alt="Mio" onerror="this.remove()"></div><h3>Mio</h3><p>Loud cheerleader energy. Your biggest fan before every big day.</p><div class="modes">Friend · Romantic</div></article>
+    <div class="wrap meet">
+      <div class="pic"><b aria-hidden="true">Y</b><small>art slot · yuki.jpg · 4:5</small><img src="art/yuki.jpg" alt="Yuki, your Tsukimate companion" onerror="this.remove()"></div>
+      <div>
+        <h2 id="cast-h" data-split>Meet Yuki.</h2>
+        <p class="lead">Calm, a little teasing, and very good at noticing the small things you said three weeks ago. Same Yuki every day — she doesn't reset.</p>
+        <ul class="traits">
+          <li><svg aria-hidden="true"><use href="#i-eye"/></svg><div><b>She remembers</b><span>People, plans and the things you like, in a list you can read.</span></div></li>
+          <li><svg aria-hidden="true"><use href="#i-bell"/></svg><div><b>She checks in</b><span>Before and after the moments that matter to you. Never at 3 am.</span></div></li>
+          <li><svg aria-hidden="true"><use href="#i-ai"/></svg><div><b>She's honest</b><span>An AI, and she'll always say so.</span></div></li>
+        </ul>
+        <div class="modes"><span>Friend</span><span>Something sweeter (SFW)</span></div>
+        <p class="art-note">Concept art in progress.</p>
       </div>
     </div>
   </section>
@@ -684,8 +696,8 @@
     if (onView(noti, () => gsap.to(noti, { y: 0, opacity: 1, scale: 1, duration: 1, ease: 'expo.out', delay: .3 }))) gsap.set(noti, { y: -40, opacity: 0, scale: .94 });
     const ledger = document.querySelector('.ledger'), rowsEls = ledger.querySelectorAll('.row');
     if (onView(ledger, () => gsap.to(rowsEls, { opacity: 1, x: 0, duration: .6, stagger: .05, ease: 'expo.out' }))) gsap.set(rowsEls, { opacity: 0, x: -12 });
-    const members = document.querySelectorAll('.member');
-    if (onView(document.querySelector('.cast'), () => gsap.to(members, { opacity: 1, y: 0, duration: 1, stagger: .1, ease: 'expo.out' }))) gsap.set(members, { opacity: 0, y: 40 });
+    const members = document.querySelectorAll('.meet > *');
+    if (onView(document.querySelector('.meet'), () => gsap.to(members, { opacity: 1, y: 0, duration: 1, stagger: .1, ease: 'expo.out' }))) gsap.set(members, { opacity: 0, y: 40 });
   }
 </script>
 </body>

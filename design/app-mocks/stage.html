@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yuki stage mock-up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Stage v1 mock-up (see design/stage-v1.md). iPhone 393 x 852 pt; export at 3x with ?only=<id>. */
+  :root {
+    --ink: #1d1c38; --indigo: #2c2a6a; --moon: #f5c542;
+    --sf: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    --round: "M PLUS Rounded 1c", -apple-system, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e4e1ef; font-family: var(--sf); -webkit-font-smoothing: antialiased; }
+  .board { display: flex; flex-wrap: wrap; gap: 36px; padding: 36px; align-items: flex-start; }
+  figure { margin: 0; }
+  .cap { width: 393px; margin: 0 0 12px; font: 700 15px/1.35 var(--round); color: var(--ink); }
+  .cap span { display: block; font: 500 13px/1.4 var(--sf); color: rgba(29,28,56,.62); }
+  body.only { background: transparent; } body.only .board { padding: 0; gap: 0; } body.only .cap { display: none; }
+  body.only figure:not(.show) { display: none; } body.only .screen { border-radius: 0; box-shadow: none; }
+
+  .screen { position: relative; width: 393px; height: 852px; overflow: hidden; border-radius: 55px; box-shadow: 0 30px 60px -30px rgba(20,18,50,.45); color: #fff; background: #1d1c45 center / cover no-repeat; }
+  .night { background-image: url(../drafts/art/room-night.jpg); }
+  .day { background-image: url(../drafts/art/room-day.jpg); color: var(--ink); }
+  .quiet::before { content: ""; position: absolute; inset: 0; background: rgba(10,9,30,.45); backdrop-filter: saturate(60%); z-index: 1; }
+
+  /* scrims keep text readable over art */
+  .scrim-t { position: absolute; left: 0; right: 0; top: 0; height: 150px; background: linear-gradient(rgba(16,15,40,.45), transparent); z-index: 2; }
+  .scrim-b { position: absolute; left: 0; right: 0; bottom: 0; height: 230px; background: linear-gradient(transparent, rgba(16,15,40,.6) 55%); z-index: 2; }
+  .day .scrim-t { background: linear-gradient(rgba(255,250,245,.5), transparent); }
+  .day .scrim-b { background: linear-gradient(transparent, rgba(255,247,240,.7) 55%); }
+
+  /* system chrome */
+  .status { position: absolute; top: 0; left: 0; right: 0; height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 16px 30px 0 46px; font: 600 17px/1 var(--sf); letter-spacing: -.02em; z-index: 6; }
+  .status .r { display: flex; gap: 6px; align-items: center; } .status svg { height: 12px; fill: currentColor; }
+  .island { position: absolute; top: 11px; left: 50%; width: 126px; height: 37px; margin-left: -63px; background: #000; border-radius: 20px; z-index: 7; }
+  .home { position: absolute; bottom: 8px; left: 50%; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: #fff; z-index: 7; }
+  .day .home { background: #000; }
+
+  /* Liquid Glass approximation (regular variant) */
+  .glass { background: rgba(255,255,255,.14); -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%); border: .5px solid rgba(255,255,255,.35); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 8px 24px rgba(0,0,0,.18); }
+  .day .glass { background: rgba(255,255,255,.5); border-color: rgba(255,255,255,.7); }
+
+  .top { position: absolute; top: 59px; left: 16px; right: 16px; height: 44px; display: flex; align-items: center; justify-content: space-between; z-index: 6; }
+  .icon { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; }
+  .icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .title { height: 44px; padding: 0 16px; border-radius: 22px; display: flex; align-items: center; gap: 8px; font: 800 17px/1 var(--round); }
+  .ai { font: 700 11px/1 var(--sf); padding: 4px 6px; border-radius: 6px; background: rgba(255,255,255,.22); letter-spacing: .04em; }
+  .day .ai { background: rgba(44,42,106,.12); color: var(--indigo); }
+
+  .banner { position: absolute; top: 112px; left: 16px; right: 16px; z-index: 6; border-radius: 16px; padding: 9px 14px; font: 500 13px/1.3 var(--sf); display: flex; gap: 8px; align-items: center; }
+
+  /* Yuki */
+  .yuki { position: absolute; left: 50%; transform: translateX(-50%); z-index: 3; filter: drop-shadow(0 14px 14px rgba(10,8,30,.3)); }
+  .yuki.stand { bottom: 130px; height: 440px; }
+  .yuki.sit { bottom: 297px; height: 260px; } /* hips (61% of the image) on the window sill, y = 454 */
+  .bubble.below::after { bottom: auto; top: -8px; }
+
+  /* her line: solid, not glass */
+  .bubble { position: absolute; z-index: 4; left: 24px; right: 24px; background: #fff; color: var(--ink); border-radius: 24px; padding: 14px 18px 15px; font: 700 17px/1.42 var(--round); box-shadow: 0 16px 34px -16px rgba(10,8,30,.55); }
+  .bubble::after { content: ""; position: absolute; bottom: -8px; left: var(--tail, 50%); width: 18px; height: 18px; background: #fff; border-radius: 4px; transform: rotate(45deg); margin-left: -9px; }
+  .bubble small { display: block; margin-top: 6px; font: 600 12.5px/1 var(--sf); color: #6a62e3; }
+  .bubble .bell { display: flex; align-items: center; gap: 5px; font: 600 12px/1 var(--sf); color: #8a86b5; margin-bottom: 6px; }
+
+  .note { position: absolute; z-index: 4; display: flex; align-items: center; gap: 9px; padding: 10px 13px; border-radius: 14px; background: #fff7dc; color: #4f4210; font: 600 13px/1.25 var(--sf); box-shadow: 0 12px 24px -12px rgba(10,8,30,.6); transform: rotate(-3deg); }
+  .note b { color: #9a7300; display: block; }
+
+  /* dock */
+  .dock { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; padding: 0 16px 34px; }
+  .chips { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
+  .chips span { height: 34px; padding: 0 14px; border-radius: 17px; display: flex; align-items: center; font: 600 15px/1 var(--sf); }
+  .composer { display: flex; align-items: center; gap: 8px; }
+  .composer .plus { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
+  .composer .plus svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+  .composer .field { flex: 1; height: 40px; border-radius: 20px; display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 16px; font: 400 17px/1 var(--sf); color: rgba(255,255,255,.6); }
+  .day .composer .field { color: rgba(29,28,56,.45); }
+  .send { width: 30px; height: 30px; border-radius: 50%; background: var(--moon); display: grid; place-items: center; }
+  .send svg { width: 14px; height: 14px; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+  .handle { display: flex; flex-direction: column; align-items: center; gap: 5px; margin-top: 10px; font: 600 12px/1 var(--sf); opacity: .7; }
+  .handle i { width: 36px; height: 5px; border-radius: 3px; background: currentColor; opacity: .5; }
+
+  /* history sheet (medium detent) */
+  .sheet { position: absolute; left: 8px; right: 8px; bottom: 8px; top: 376px; z-index: 6; border-radius: 40px; background: rgba(22,21,46,.86); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); border: .5px solid rgba(255,255,255,.18); padding: 8px 14px 0; display: flex; flex-direction: column; gap: 7px; overflow: hidden; }
+  .sheet .grab { align-self: center; width: 36px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.35); margin-bottom: 6px; }
+  .sheet header { display: flex; justify-content: space-between; align-items: center; margin: 0 4px 4px; }
+  .sheet h3 { margin: 0; font: 800 20px/1 var(--round); }
+  .sheet header span { font: 600 15px/1 var(--sf); color: #c8c3ff; }
+  .day-sep { text-align: center; font: 600 12px/1 var(--sf); color: rgba(235,235,245,.55); margin: 2px 0; }
+  .m { max-width: 78%; padding: 9px 14px; border-radius: 19px; font: 400 16px/1.3 var(--sf); }
+  .m.in { background: rgba(255,255,255,.1); align-self: flex-start; } .m.out { background: #6a62e3; align-self: flex-end; }
+  .saved { align-self: center; display: flex; gap: 6px; align-items: center; font: 600 12.5px/1 var(--sf); color: #c8c3ff; background: rgba(106,98,227,.22); padding: 8px 12px; border-radius: 12px; }
+  .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(transparent, rgba(22,21,46,.95)); }
+  .sheet .composer { position: absolute; left: 14px; right: 14px; bottom: 30px; }
+
+
+  /* B: stage + peek — the real thread as an always-open sheet */
+  .yuki.peekpose { bottom: 200px; height: 440px; }
+  .peek { position: absolute; left: 8px; right: 8px; bottom: 8px; top: 628px; z-index: 6; border-radius: 34px; background: rgba(22,21,46,.9); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); border: .5px solid rgba(255,255,255,.18); padding: 7px 12px 0; display: flex; flex-direction: column; gap: 6px; color: #fff; }
+  .peek .grab { align-self: center; width: 36px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.35); margin-bottom: 2px; flex: none; }
+  .peek .m { font-size: 15px; padding: 8px 12px; max-width: 82%; }
+  .peek .composer { position: absolute; left: 12px; right: 12px; bottom: 26px; }
+  .peek .sys { align-self: center; font: 600 12px/1 var(--sf); color: rgba(235,235,245,.65); }
+  .peek .bellrow { font: 600 11.5px/1 var(--sf); color: rgba(200,195,255,.8); margin: 0 0 -2px 4px; }
+  .day .peek { background: rgba(255,251,247,.92); color: var(--ink); border-color: rgba(255,255,255,.8); }
+  .day .peek .m.in { background: #efeaf6; } .day .peek .sys { color: rgba(29,28,56,.55); } .day .peek .grab { background: rgba(29,28,56,.25); }
+  .notice { align-self: stretch; display: flex; gap: 6px; align-items: center; font: 500 12px/1.25 var(--sf); padding: 7px 10px; border-radius: 12px; background: rgba(106,98,227,.14); color: #3f39a8; }
+  .pin { border-radius: 18px; background: #fff; color: var(--ink); padding: 12px 14px; }
+  .pin h4 { margin: 0 0 3px; font: 800 15px/1.3 var(--round); } .pin p { margin: 0 0 9px; font: 400 12.5px/1.35 var(--sf); color: #55536f; }
+  .pin .row { display: flex; gap: 6px; } .pin .row span { flex: 1; height: 34px; border-radius: 17px; display: grid; place-items: center; font: 600 14px/1 var(--sf); background: #efedfd; color: #3f39a8; } .pin .row span:first-child { background: #3f39a8; color: #fff; }
+
+
+  /* ledge poses: Yuki holds the top edge of the thread sheet. The art is empty below the edge line,
+     so the image sits above the sheet with its edge line (lean 72.5%, climb 73.5% of the image) on the sheet top. */
+  .ledge { position: absolute; left: 50%; width: 250px; height: 250px; margin-left: -125px; z-index: 7; pointer-events: none; }
+  .ledge.lean { top: calc(var(--edge) - 250px * .725); }
+  .ledge.climb { top: calc(var(--edge) - 250px * .735); }
+
+  /* live prototype */
+  #live .peek, #live .ledge, #live .yuki { transition: top .45s cubic-bezier(.3,1.35,.5,1), transform .25s ease, opacity .15s ease; }
+  #live .peek { top: var(--edge); }
+  #live .yuki.peekpose { transform-origin: 50% 100%; }
+  #live .hide { opacity: 0; }
+  #live .yuki.drop { transform: translateX(-50%) translateY(60px); opacity: 0; }
+  #live .yuki.squash { transform: translateX(-50%) scale(1.04, .93); }
+  #live .ledge.squash { transform: scale(1.03, .95); transform-origin: 50% 75%; }
+  #live .ledge.hop { transform: translateY(-36px); opacity: 0; }
+  .live-tag { position: absolute; z-index: 9; left: 50%; top: 116px; transform: translateX(-50%); font: 700 11px/1 var(--sf); letter-spacing: .06em; padding: 6px 10px; border-radius: 10px; background: rgba(245,197,66,.92); color: var(--ink); }
+
+  /* crisis card replaces the bubble */
+  .crisis { position: absolute; z-index: 4; left: 20px; right: 20px; top: 118px; border-radius: 26px; background: #fff; color: var(--ink); padding: 18px; box-shadow: 0 16px 34px -16px rgba(10,8,30,.6); }
+  .crisis h4 { margin: 0 0 6px; font: 800 18px/1.3 var(--round); }
+  .crisis p { margin: 0 0 14px; font: 400 14px/1.4 var(--sf); color: #55536f; }
+  .crisis .row { display: flex; gap: 8px; } .crisis .row span { flex: 1; height: 42px; border-radius: 21px; display: grid; place-items: center; font: 600 15px/1 var(--sf); background: #efedfd; color: #3f39a8; }
+  .crisis .row span:first-child { background: #3f39a8; color: #fff; }
+  .crisis small { display: block; margin-top: 10px; font: 500 12px/1.3 var(--sf); color: #8a88a3; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="bars" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></symbol>
+  <symbol id="wifi" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.4 6.8a6.5 6.5 0 0 1 9.2 0l-1.4 1.4a4.5 4.5 0 0 0-6.4 0zM1 4.4a9.9 9.9 0 0 1 14 0l-1.4 1.4a7.9 7.9 0 0 0-11.2 0z"/></symbol>
+  <symbol id="batt" viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="24.5" y="4" width="2" height="4" rx="1" opacity=".4"/></symbol>
+</svg>
+<div class="board">
+
+  <figure id="live">
+    <p class="cap">★ Live: she climbs out of the thread<span>Open in a browser — it loops. Sheet up: she ducks and leans on its edge. Sheet down: she rides it, grips, pulls herself up and hops onto the floor.</span></p>
+    <section class="screen night" style="--edge:628px">
+      <div class="scrim-t"></div>
+      <span class="island"></span><div class="status"><span>19:30</span><span class="r"><svg viewBox="0 0 18 12"><use href="#bars"/></svg><svg viewBox="0 0 16 12"><use href="#wifi"/></svg><svg viewBox="0 0 27 12" style="height:13px"><use href="#batt"/></svg></span></div>
+      <div class="top"><span class="icon glass"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="title glass">Yuki <span class="ai">AI</span></span><span class="icon glass"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span></div>
+      <span class="live-tag">PROTOTYPE · LOOP</span>
+      <img class="yuki peekpose" src="../drafts/art/yuki-welcome.png" alt="">
+      <img class="ledge lean hide" src="../drafts/art/yuki-lean.png" alt="">
+      <img class="ledge climb hide" src="../drafts/art/yuki-climb.png" alt="">
+      <div class="peek" style="overflow:hidden"><i class="grab"></i><div class="m out" style="align-self:flex-end">i think well?? dana laughed at my joke</div><div class="m in">Of course she did. That joke was good on Wednesday too 😌</div><div class="composer"><span class="plus glass"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></span><span class="field glass">Message<span class="send"><svg viewBox="0 0 14 14"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></span></div></div>
+      <span class="home"></span>
+    </section>
+  </figure>
+
+  <figure id="evening">
+    <p class="cap">1 · Home (B): stage + peek<span>Opened from her follow-up push: she waves; the push message is the newest bubble in the always-open thread.</span></p>
+    <section class="screen night">
+      <div class="scrim-t"></div>
+      <span class="island"></span><div class="status"><span>19:30</span><span class="r"><svg viewBox="0 0 18 12"><use href="#bars"/></svg><svg viewBox="0 0 16 12"><use href="#wifi"/></svg><svg viewBox="0 0 27 12" style="height:13px"><use href="#batt"/></svg></span></div>
+      <div class="top"><span class="icon glass"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="title glass">Yuki <span class="ai">AI</span></span><span class="icon glass"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span></div>
+      <img class="yuki peekpose" src="../drafts/art/yuki-welcome.png" alt=""><div class="peek"><i class="grab"></i><div class="bellrow">🔔 Follow-up you asked for</div><div class="m in">So? How did the interview go? I want every detail.</div><div class="composer"><span class="plus glass"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></span><span class="field glass">Message<span class="send"><svg viewBox="0 0 14 14"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></span></div></div>
+      <span class="home"></span>
+    </section>
+  </figure>
+
+  <figure id="morning">
+    <p class="cap">2 · Morning, same layout<span>Day art. AI notice sits at the top of the thread (so "scrolled past" still works); system rows stay in the thread.</span></p>
+    <section class="screen day">
+      <div class="scrim-t"></div>
+      <span class="island"></span><div class="status"><span>9:41</span><span class="r"><svg viewBox="0 0 18 12"><use href="#bars"/></svg><svg viewBox="0 0 16 12"><use href="#wifi"/></svg><svg viewBox="0 0 27 12" style="height:13px"><use href="#batt"/></svg></span></div>
+      <div class="top"><span class="icon glass"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="title glass">Yuki <span class="ai">AI</span></span><span class="icon glass"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span></div>
+      <img class="yuki peekpose" src="../drafts/art/app-v/welcome-b.png" alt=""><div class="peek"><i class="grab"></i><div class="notice">ⓘ You're chatting with an AI, not a human.</div><div class="m in">Morning! Northwind at 2. Want one last run of your "why us" answer?</div><div class="composer"><span class="plus glass"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></span><span class="field glass">Message<span class="send"><svg viewBox="0 0 14 14"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></span></div></div>
+      <span class="home"></span>
+    </section>
+  </figure>
+
+  <figure id="memory">
+    <p class="cap">3 · She reacts: memory saved<span>Pose swap to sitting on the sill (placeholder for "write"). The note floats up; tap → Memory.</span></p>
+    <section class="screen night">
+      <div class="scrim-t"></div>
+      <span class="island"></span><div class="status"><span>19:34</span><span class="r"><svg viewBox="0 0 18 12"><use href="#bars"/></svg><svg viewBox="0 0 16 12"><use href="#wifi"/></svg><svg viewBox="0 0 27 12" style="height:13px"><use href="#batt"/></svg></span></div>
+      <div class="top"><span class="icon glass"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="title glass">Yuki <span class="ai">AI</span></span><span class="icon glass"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span></div>
+      <img class="yuki sit" src="../drafts/art/yuki-cut.png" alt=""><div class="note" style="right:24px;top:196px">🌙 <span><b>Saved to memory</b>Reply from Northwind · Fri</span></div><div class="peek"><i class="grab"></i><div class="m out" style="align-self:flex-end">by next friday</div><div class="m in">Friday, then. I'm asking you Friday.</div><div class="composer"><span class="plus glass"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></span><span class="field glass">Message<span class="send"><svg viewBox="0 0 14 14"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></span></div></div>
+      <span class="home"></span>
+    </section>
+  </figure>
+<figure id="history">
+    <p class="cap">4 · Thread, dragged up<span>She does not float: she leans on the top edge of the sheet and rides it. Drag higher for the full thread (today's C1).</span></p>
+    <section class="screen night">
+      <div class="scrim-t"></div>
+      <span class="island"></span><div class="status"><span>19:35</span><span class="r"><svg viewBox="0 0 18 12"><use href="#bars"/></svg><svg viewBox="0 0 16 12"><use href="#wifi"/></svg><svg viewBox="0 0 27 12" style="height:13px"><use href="#batt"/></svg></span></div>
+      <div class="top"><span class="icon glass"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="title glass">Yuki <span class="ai">AI</span></span><span class="icon glass"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span></div>
+      <img class="ledge lean" src="../drafts/art/yuki-lean.png" alt="" style="--edge:376px">
+      <div class="sheet">
+        <i class="grab"></i>
+        <header><h3>History</h3><span>Memory</span></header>
+        <div class="day-sep"><b>Today</b> 19:30</div>
+        <div class="m in">So? How did the interview go? I want every detail.</div>
+        <div class="m out">i think well?? dana laughed at my joke about the roadmap</div>
+        <div class="m in">Of course she did. That joke was good on Wednesday too 😌</div>
+        <div class="m out">by next friday</div>
+        <div class="saved">🌙 Saved to memory · Reply from Northwind, Fri</div>
+        <div class="fade"></div>
+        <div class="composer"><span class="plus glass"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></span><span class="field glass">Message<span class="send"><svg viewBox="0 0 14 14"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></span></div>
+      </div>
+      <span class="home"></span>
+    </section>
+  </figure>
+  <figure id="crisis">
+    <p class="cap">5 · Hard moment<span>The fixed crisis card is pinned to the top of the thread for the session; room dims; Yuki switches to the "calm" pose (to be generated, hidden here).</span></p>
+    <section class="screen night quiet">
+      <div class="scrim-t"></div>
+      <span class="island"></span><div class="status"><span>23:12</span><span class="r"><svg viewBox="0 0 18 12"><use href="#bars"/></svg><svg viewBox="0 0 16 12"><use href="#wifi"/></svg><svg viewBox="0 0 27 12" style="height:13px"><use href="#batt"/></svg></span></div>
+      <div class="top"><span class="icon glass"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="title glass">Yuki <span class="ai">AI</span></span><span class="icon glass"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span></div>
+      <div class="peek" style="top:420px"><i class="grab"></i><div class="pin"><h4>You don't have to go through this alone.</h4><p>[Service name] · free, confidential, 24/7 — from the bundled list for your region.</p><div class="row"><span>Call</span><span>Text</span><span>Chat</span></div></div><div class="m out" style="align-self:flex-end">…</div><div class="composer"><span class="plus glass"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></span><span class="field glass">Message<span class="send"><svg viewBox="0 0 14 14"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></span></div></div>
+      <span class="home"></span>
+    </section>
+  </figure>
+<figure id="bubble-a">
+    <p class="cap">A · "Bubble only" (v1.x experiment)<span>Striking, but long replies, the AI notice, system rows and the crisis card have no place. Kept for comparison.</span></p>
+    <section class="screen night">
+      <div class="scrim-t"></div><div class="scrim-b"></div>
+      <span class="island"></span><div class="status"><span>19:30</span><span class="r"><svg viewBox="0 0 18 12"><use href="#bars"/></svg><svg viewBox="0 0 16 12"><use href="#wifi"/></svg><svg viewBox="0 0 27 12" style="height:13px"><use href="#batt"/></svg></span></div>
+      <div class="top"><span class="icon glass"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="title glass">Yuki <span class="ai">AI</span></span><span class="icon glass"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span></div>
+      <div class="bubble" style="top:128px"><span class="bell">🔔 You asked me to check in</span>So? How did the interview go? I want every detail.</div>
+      <img class="yuki stand" src="../drafts/art/yuki-welcome.png" alt="">
+      <div class="dock">
+        <div class="chips"><span class="glass">Really well!</span><span class="glass">Not sure…</span><span class="glass">Later</span></div>
+        <div class="composer"><span class="plus glass"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></span><span class="field glass">Message<span class="send"><svg viewBox="0 0 14 14"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></span></div>
+        <div class="handle"><i></i>History</div>
+      </div>
+      <span class="home"></span>
+    </section>
+  </figure>
+</div>
+<script>
+  const only = new URLSearchParams(location.search).get('only');
+  if (only) { document.body.classList.add('only'); document.getElementById(only)?.classList.add('show'); }
+
+  // live prototype loop: small detent (628) -> medium (376) -> back, with pose swaps
+  (function () {
+    const f = document.getElementById('live'); if (!f || (only && only !== 'live')) return;
+    const sc = f.querySelector('.screen'), stand = f.querySelector('.yuki'), lean = f.querySelector('.ledge.lean'), climb = f.querySelector('.ledge.climb');
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const on = (el, c) => el.classList.add(c), off = (el, c) => el.classList.remove(c);
+    async function loop() {
+      for (;;) {
+        await wait(1600);
+        on(stand, 'drop'); await wait(120);                 // she ducks behind the sheet
+        sc.style.setProperty('--edge', '376px'); off(lean, 'hide'); // sheet rises, she leans on its edge
+        await wait(2600);
+        off(lean, 'hide'); on(lean, 'hide'); off(climb, 'hide'); // grip the edge
+        sc.style.setProperty('--edge', '628px');           // sheet drops, she rides it down
+        await wait(520);
+        on(climb, 'squash'); await wait(160); off(climb, 'squash');
+        on(climb, 'hop'); off(stand, 'drop'); on(stand, 'squash'); // pull up and hop out
+        await wait(180); off(stand, 'squash');
+        await wait(260); on(climb, 'hide'); off(climb, 'hop');
+      }
+    }
+    loop();
+  })();
+</script>
+</body>
+</html>

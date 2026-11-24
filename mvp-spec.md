@@ -8,7 +8,7 @@ Language: English, because AI coding agents implement from this file.
 ## 0. Assumptions (correct these before Task 1)
 
 1. Working name and domain: **Tsukimate**, `tsukimate.com`. Not yet bought. Trademark not checked.
-2. **One** character ships. Gender comes from the TikTok persona test (weeks 1–3). The code supports a persona config file, but the app shows one persona.
+2. **One** character ships: **Yuki** (approved 2026-11-24). The code supports a persona config file, but the app shows one persona. Screen inventory: `design/app-screens.md` (approved 2026-11-24) is the source for all screens and states.
 3. Two modes, **Friend** and **Romantic**, differ only in the system prompt. Romantic is SFW.
 4. App age rating is **18+**. The user self-declares age at onboarding. On iOS 26.0+ the app also calls Apple's Declared Age Range API (needs the entitlement). It returns `.declinedSharing` or `.sharing(range:)` with lower/upper bound. Onboarding passes only when `lowerBound >= 18`. Any range with an `upperBound` of 18 or less blocks onboarding (safe under either reading of Apple's bound semantics). The result is used only for the age check. **From 2027-01-01 (NY GBL Art. 48) self-declaration is not enough for memory and companion features. See §19.**
 5. No sign-in for MVP. The app creates an anonymous account. The device secret lives in the Keychain (it survives app reinstall on the same device). Sign in with Apple comes later.
@@ -36,7 +36,7 @@ An English-speaking adult (US, CA, UK, AU) talks to one anime character. The cha
 | U1 | As a new user, I see who the character is and what data goes to an AI provider before I chat. | Consent screen names Anthropic and lists data sent. Chat is locked until the user taps "Agree". Consent timestamp is stored server side. |
 | U2 | As a new user, I confirm I am 18+. | Age gate before consent. "Under 18" ends onboarding with a polite message. |
 | U3 | I chat in text with a character who keeps one personality. | Reply arrives in < 6 s at p90. The character reply never says it is human. |
-| U4 | The avatar reacts to the conversation. | Each reply carries one `expression` value. The avatar shows it for 4 s, then returns to `neutral`. The avatar blinks and breathes with no network calls. |
+| U4 | Yuki reacts to the conversation. | App events (typing, waiting, reply, memory saved, sheet up/down, time of day) swap pre-made poses on the home stage; each reply's `expression` sets her face for 4 s, then `neutral`. She blinks and breathes with no network calls. |
 | U5 | The character remembers facts about me across sessions. | After I say "my sister Anna lives in Leeds", a new session 3 days later can answer "where does my sister live?" correctly. |
 | U6 | The character follows up on dated events. | I say on Monday "interview on Thursday at 2pm". The system stores an event. I get a push on Wednesday evening ("ready for tomorrow?") and on Thursday after 6pm ("how did it go?"), both in my local time zone. |
 | U7 | I control memory. | "Memories" screen lists facts and events. I can edit text or delete each item. Delete removes it from the DB and from future prompts. |
@@ -53,7 +53,7 @@ An English-speaking adult (US, CA, UK, AU) talks to one anime character. The cha
 
 | Layer | Choice | Version / note |
 |---|---|---|
-| iOS app | Swift 6, SwiftUI, Observation (`@Observable`) | Xcode 26.x, iOS 18.0 minimum (assumption, check analytics share) |
+| iOS app | Swift 6, SwiftUI, Observation (`@Observable`) | Xcode 26.x, **iOS 26.0 minimum** (approved 2026-11-24; every device then has the Declared Age Range API) |
 | iOS deps (SPM) | `purchases-ios` (RevenueCat), `posthog-ios`, `firebase-ios-sdk` (FirebaseMessaging only) | Pin exact versions in `Package.resolved` |
 | Avatar | Layered PNG sprites + SwiftUI animation. No animation dependency. | Rive or Live2D later, after $500 revenue |
 | Backend | Cloudflare Workers (Paid plan), TypeScript, Hono | `wrangler` 4.x, compatibility flag `temporal` (default from compatibility date 2026-12-01) |
@@ -149,6 +149,7 @@ CREATE TABLE users (
   checkins_on INTEGER NOT NULL DEFAULT 0,   -- separate opt-in (guideline 4.5.4)
   minor_locked INTEGER NOT NULL DEFAULT 0,  -- set when the user says they are under 18; only support can clear it
   age_level TEXT NOT NULL DEFAULT 'self' CHECK (age_level IN ('self','os_signal','estimated')),
+  free_days_started_at INTEGER,        -- set at the first Companion session; free days end at local end of day TRIAL_DAYS
   sensitive_consent_at INTEGER,        -- GDPR Art. 9(2)(a) explicit consent
   memory_rev INTEGER NOT NULL DEFAULT 0, -- bumps on any memory delete; summary writes with an old rev are dropped
   last_active_at INTEGER,              -- last user message
@@ -253,7 +254,7 @@ D1 enforces foreign keys and `ON DELETE CASCADE` by default, and `batch()` runs 
 | Method | Path | Body → Response | Notes |
 |---|---|---|---|
 | POST | `/v1/register` | `{tz, persona_id}` → `{user_id, secret}` | Secret shown once, app saves it to Keychain |
-| POST | `/v1/onboarding` | `{age_confirmed: true, age_signal?, ai_consent: true, sensitive_consent: true, mode, user_name?}` → `204` | Chat returns `403 consent_required` until all three consents are set. `minor_locked` users get `403 minor_locked`. |
+| POST | `/v1/onboarding` | `{age_confirmed: true, age_signal?, ai_consent: true, sensitive_consent: bool, mode, user_name?}` → `204` | Chat returns `403 consent_required` until age and AI consent are set. `sensitive_consent: false` (or no adult age signal, or NY) puts the user in **Basic** mode (capability matrix in `design/app-screens.md` §1). `minor_locked` users get `403 minor_locked`. |
 | PATCH | `/v1/me` | `{tz?, mode?, followups_on?, checkins_on?, quiet_start?, quiet_end?, fcm_token?}` → `204` | App sends tz on every launch |
 | POST | `/v1/billing/sync` | → `{premium, premium_until}` | App calls it right after purchase/restore. Worker asks the RevenueCat REST API, so unlock does not wait for the webhook. |
 | DELETE | `/v1/me` | → `204` | Deletes every row for the user |
@@ -275,7 +276,7 @@ Error format: `{error: "<code>", message: "<human text>"}`. Codes: `unauthorized
 1. Authenticate. Load user. Reject if no consent (`403 consent_required`).
 2. Validate `text`: 1–2,000 chars after trim.
 3. **Safety pre-check first** (`safety.ts`): regex list for self-harm, suicide, eating-disorder and harm-to-others phrases. On match → store user message, store the fixed crisis reply, return it. No LLM call. This runs **before** paywall, cap and budget checks, so a user who is out of messages still gets crisis help (SB 243).
-4. **Entitlement.** `premium = premium_until > now`. Free and `created_at` older than `TRIAL_DAYS` days → `402 premium_required`.
+4. **Entitlement.** `premium = premium_until > now`. Free and past the local end of day `TRIAL_DAYS` counted from `free_days_started_at` → `402 premium_required` (the crisis check in step 3 already ran). Each chat response also returns `remaining` (messages left today) and `mode` (`companion`|`basic`); memory rows return `followup_state` (`scheduled`|`needs_notifications`|`needs_premium`|`off`).
 5. **Daily cap, atomic.** One statement claims a slot:
    `INSERT INTO usage_daily(user_id, day, messages) VALUES (?, ?, 1) ON CONFLICT(user_id, day) DO UPDATE SET messages = messages + 1 WHERE messages < ? RETURNING messages`.
    No row returned → `429 limit_reached` with reset time. Cap: free 30, premium 200. `day` is the user's local date. If the LLM call later fails, decrement the slot.
@@ -348,7 +349,7 @@ Rules that hold always: max 2 proactive pushes/day/user; never **sent** inside q
 ### Screens
 
 1. **Onboarding:** intro (character + "AI companion" + "may not be suitable for some minors") → age gate (+ Declared Age Range on iOS 26+) → AI data consent (names Anthropic) → separate explicit consent for sensitive topics in chats and memory (GDPR Art. 9, WA health data) → analytics consent → name + mode (Friend / Romantic) → notification permission (ask after the first event is stored, not here, if possible) → chat.
-2. **Chat:** avatar top 40% of the screen, messages below, input bar. Typing indicator while waiting. AI banner on session start and from `notice`.
+2. **Home (stage + thread sheet):** Yuki full-body in her room on top, thread sheet below with the composer (see *Stage and Yuki*). Typing indicator while waiting. AI banner at the top of the thread on session start and from `notice`. Crisis card pinned to the top of the sheet for the session.
 3. **Memories:** two sections, Facts and Upcoming events. Swipe to delete. Tap to edit.
 4. **Settings:** mode, follow-ups toggle, check-ins toggle, quiet hours, restore purchases, privacy, safety, terms, contact/support email, delete account. Delete account also wipes the Keychain secret and local caches, then returns to onboarding.
 5. **Paywall:** shown on `402` / `429` (free), and from Settings. Guideline 3.1.2 needs on the paywall: price and period for each plan, auto-renew statement, links to Terms (EULA) and Privacy, Restore button. After purchase/restore the app calls `/v1/billing/sync`.
@@ -357,18 +358,21 @@ Rules that hold always: max 2 proactive pushes/day/user; never **sent** inside q
 
 Distribution territories: US, CA, UK, AU only. Privacy nutrition label (user content, identifiers, usage data; linked to user; not used for tracking); `PrivacyInfo.xcprivacy` manifest for the app and SDKs; support URL and contact email on the site (guideline 1.2); review notes that explain the follow-up feature and give a demo account path; 18+ "Dating and Relationships" declaration.
 
-### Avatar (`Avatar/`)
+### Stage and Yuki (`Stage/`) — approved 2026-11-24, details in `design/stage-v1.md`
 
-- Layers: `body`, `eyes_open`, `eyes_closed`, `mouth_<expr>`, `brows_<expr>`, `blush`.
-- Blink: random interval 2.5–6 s, closed for 120 ms.
-- Breathing: `scaleEffect(y:)` 1.0 ↔ 1.012, 4 s ease-in-out loop on the body layer.
-- Expression change: cross-fade 200 ms. Hold 4 s, back to `neutral`.
-- Respect Reduce Motion: no breathing, blink only.
-- Art: AI-generated base (Niji) cleaned up so layers align. 6 expressions × mouth + brows.
+- Home = stage (room art + full-body Yuki, top ~60%) + thread sheet (small detent: last 2–3 messages; large: full thread). No tab bar; menu holds Memory · Settings · Yuki · Help now.
+- Animation tier T1: pre-made transparent poses swapped by code, never generated at runtime. One `YukiState` enum fed by app events; one `YukiView` (replaceable by a Rive view in v2). Event → pose table: `stage-v1.md` §4 (11 poses incl. `lean` / `climb` on the sheet's top edge).
+- Ledge poses are empty below one horizontal line (lean 72.5%, climb 73.5% of the image); code pins that line to the sheet's top `y`.
+- Reply reveal: the full validated reply is revealed by a client typewriter (~35 chars/s, tap shows all); mouth overlays cycle ~8 fps during the reveal. No streaming (§2.8).
+- Blink: random interval 2–6 s, closed 120–150 ms, one eyes-closed overlay per pose. Breathing: `scaleEffect(y:)` 1.0 ↔ 1.012, ~3.5 s, anchor bottom. Pose change: 150 ms cross-fade + short squash spring.
+- `expression` (unchanged enum) → face overlay on idle/talk; `happy` → `happy` pose. The 9 avatar heads (`design/drafts/art/avatars/`) are used in the full-thread header and notifications.
+- Time: day / night room art; dusk and quiet hours are colour grades. Yuki is a night owl: sleepy eyes after 00:30 local; `asleep` pose only inside the user's quiet hours; a new message wakes her. Crisis card → `calm` pose, overrides `asleep`.
+- Reduce Motion: pose changes as plain cross-fades, blink kept, no bob/sway/particles. Pause timers when hidden or in Low Power Mode.
+- Art: GPT Image 2.6 (Higgsfield) from the three bible references; checklist in `design/character/yuki.md`.
 
 ### Push
 
-- FCM token → `PATCH /v1/me`. Tap on push opens chat scrolled to `message_id`.
+- FCM token → `PATCH /v1/me`. Tap on push opens Home with the thread at `message_id`; Yuki plays the `wave` pose.
 
 ### Analytics events (PostHog, no message text)
 
@@ -510,6 +514,7 @@ Parallel: art (avatar layers) and site can run any time. Everything else is most
 3. **Under-18 statement in chat** (`risk = minor`): ~~block until re-confirm~~ → **account locked, only support can unlock**. Changed after legal research (CA §22602(c), WA): a known minor must not be able to unblock themselves.
 4. **Sign in with Apple:** not in MVP. Known risk: a user who changes device loses history.
 5. **Crisis numbers:** static list by locale. US 988, CA 988, UK Samaritans 116 123, AU Lifeline 13 11 14, plus a generic "call your local emergency number" line. Verify each number before release.
+6. **Home screen (2026-11-24):** stage + thread sheet, T1 pose animation, no tab bar. Bubble-only layout is a v1.x experiment; Rive rig is v2. Doc: `design/stage-v1.md`.
 
 ---
 
