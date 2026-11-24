@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tsukimate moodboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f6f3ee; --ink:#1d1b26; --muted:#6b6676; --line:#e2ddd4; --card:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 Inter, system-ui, sans-serif; }
+  main { max-width:1180px; margin:0 auto; padding:56px 16px 96px; }
+  h1 { font:600 clamp(36px,6vw,64px)/1.05 Fraunces, serif; margin:0 0 12px; letter-spacing:-.02em; }
+  h2 { font:600 30px/1.2 Fraunces, serif; margin:72px 0 8px; }
+  h3 { margin:0 0 4px; font-size:18px; }
+  .lead { color:var(--muted); max-width:720px; font-size:18px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:20px; margin-top:24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .card img { width:100%; aspect-ratio:16/10; object-fit:cover; object-position:top; display:block; border-bottom:1px solid var(--line); }
+  .card .b { padding:16px 18px 18px; }
+  .tag { display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border-radius:99px; background:#efeae2; color:var(--muted); margin-right:6px; }
+  .card p { margin:8px 0 0; font-size:14.5px; color:#3b3846; }
+  .steal { color:#2f6b4f; } .avoid { color:#9b3b3b; }
+  table { width:100%; border-collapse:collapse; margin-top:16px; font-size:15px; background:var(--card); border-radius:12px; overflow:hidden; }
+  th, td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#efeae2; font-weight:600; }
+  .dirs { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:20px; margin-top:24px; }
+  .dir { border-radius:16px; padding:28px; min-height:340px; display:flex; flex-direction:column; gap:12px; }
+  .dir h3 { font:600 28px/1.1 Fraunces, serif; }
+  .dir .sw { display:flex; gap:8px; margin-top:auto; }
+  .dir .sw span { width:44px; height:44px; border-radius:10px; border:1px solid rgba(0,0,0,.08); }
+  .dir small { opacity:.75; }
+  .a { background:radial-gradient(circle at 90% 8%, #fff7d6 0 22px, rgba(255,247,214,.18) 23px 46px, transparent 47px), linear-gradient(180deg,#151632,#2a2557 70%,#3d2f6b); color:#f3eefc; }
+  .b2 { background:#fbf6ec; color:#1f2340; border:1px solid var(--line); }
+  .c { background:linear-gradient(180deg,#fde4cf 0%,#f6c9d6 35%,#b9a7e6 70%,#4b4592 100%); color:#1d1b33; }
+  .rec { border:2px solid var(--ink); }
+  .bubble { background:rgba(255,255,255,.85); color:#1d1b26; border-radius:16px 16px 16px 4px; padding:10px 14px; font-size:14px; max-width:270px; box-shadow:0 6px 20px rgba(0,0,0,.08); }
+  .a .bubble { background:rgba(255,255,255,.12); color:#f3eefc; }
+  @media (max-width:520px){ .grid{grid-template-columns:1fr;} th,td{padding:10px;} }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tsukimate — moodboard конкурентів</h1>
+  <p class="lead">Головні сторінки 7 найближчих конкурентів, знято 2026-11-23. Character.AI блокує автоматичний доступ, а сайт BIMOBIMO не відкрився.</p>
+
+  <h2>Що роблять конкуренти</h2>
+  <div class="grid">
+    <div class="card"><img src="inspiration/tolan-full.png" alt="Tolan homepage">
+      <div class="b"><span class="tag">Тепле · м'яке</span><span class="tag">3D-мультяшне</span>
+      <h3>Tolan</h3>
+      <p>Кремовий фон, величезний гротеск-логотип, персонажі сидять на літерах. Спокійно, «wellbeing». Соціальний доказ: 250k юзерів, 4.8★.</p>
+      <p class="steal">Взяти: персонаж взаємодіє з типографікою; тепла кремова палітра; цифри довіри одразу під hero.</p>
+      <p class="avoid">Уникати: дитячий, іграшковий настрій.</p></div></div>
+
+    <div class="card"><img src="inspiration/kindroid.png" alt="Kindroid homepage">
+      <div class="b"><span class="tag">Персиковий градієнт</span><span class="tag">Фотореалізм</span>
+      <h3>Kindroid</h3>
+      <p>Персиковий фон з м'яким радіальним світлом, відеодзвінок як головне фото. Слоган: «listens, remembers, and grows».</p>
+      <p class="steal">Взяти: мокап дзвінка чи телефону як hero; коротке обіцяння про пам'ять.</p>
+      <p class="avoid">Уникати: реалістичні люди (наш персонаж — аніме).</p></div></div>
+
+    <div class="card"><img src="inspiration/replika.png" alt="Replika homepage">
+      <div class="b"><span class="tag">Небо · яскраво</span><span class="tag">Fashion-фото</span>
+      <h3>Replika</h3>
+      <p>Блакитне небо, жирний білий заголовок, «скляна» картка з людиною і бульбашкою повідомлення. 42M юзерів як лічильник.</p>
+      <p class="steal">Взяти: бульбашка проактивного повідомлення поверх персонажа («sunset's at 5:55»).</p>
+      <p class="avoid">Уникати: агресивний помаранчевий CTA і хаос на першому екрані.</p></div></div>
+
+    <div class="card"><img src="inspiration/nomi.png" alt="Nomi homepage">
+      <div class="b"><span class="tag">Фіолетовий · темно</span><span class="tag">Стіна аватарів</span>
+      <h3>Nomi</h3>
+      <p>Фіолетова заливка поверх сітки персонажів. «Memory and a Soul». Виглядає як типовий SaaS-шаблон.</p>
+      <p class="avoid">Уникати: фіолетовий AI-градієнт (найбільш заїжджений вигляд у категорії).</p></div></div>
+
+    <div class="card"><img src="inspiration/animates.jpg" alt="Animates homepage">
+      <div class="b"><span class="tag">Нічне · драматичне</span><span class="tag">Аніме-силует</span>
+      <h3>Animates (студія Grok Ani)</h3>
+      <p>Чорний фон, світний силует дівчини, частинки. Серифний курсив «life» у гротеск-заголовку. Найближчий конкурент за ідеєю.</p>
+      <p class="steal">Взяти: мікс серифного курсиву і гротеску; світло як емоція.</p>
+      <p class="avoid">Уникати: повністю чорний нічний стиль — він уже їхній.</p></div></div>
+
+    <div class="card"><img src="inspiration/miraimind-full.png" alt="MiraiMind homepage">
+      <div class="b"><span class="tag">Аніме full-bleed</span><span class="tag">Gacha-естетика</span>
+      <h3>MiraiMind</h3>
+      <p>Велика аніме-ілюстрація на весь екран, слайдер персонажів, градієнтний текст. Схоже на сайт мобільної гри.</p>
+      <p class="steal">Взяти: якість аніме-арту — головний актив, його треба показувати великим.</p>
+      <p class="avoid">Уникати: gacha-слайдер і відчуття «каталогу дівчат».</p></div></div>
+
+    <div class="card"><img src="inspiration/talkie.png" alt="Talkie homepage">
+      <div class="b"><span class="tag">Темний каталог</span><span class="tag">Фільтри за статтю</span>
+      <h3>Talkie</h3>
+      <p>Темна стрічка карток з фільтрами Male/Female. Це сам продукт, а не маркетинг.</p>
+      <p class="avoid">Уникати: каталог. У нас один персонаж, а не тисячі.</p></div></div>
+  </div>
+
+  <h2>Карта категорії</h2>
+  <table>
+    <tr><th>Кластер</th><th>Хто</th><th>Настрій</th><th>Що звідси випливає</th></tr>
+    <tr><td>Тепле, денне, «wellbeing»</td><td>Tolan, Kindroid, Replika</td><td>Безпечно, турботливо, але не аніме</td><td>Довіра і спокій. Ніхто з них не робить аніме.</td></tr>
+    <tr><td>Темне, нічне, драматичне</td><td>Animates, MiraiMind, Nomi, Talkie</td><td>Аніме / фантазія, ближче до ігор і NSFW-асоціацій</td><td>Переповнено. Темний аніме-сайт зливається з усіма.</td></tr>
+    <tr><td><strong>Порожньо</strong></td><td>—</td><td><strong>Аніме-персонаж + тепла, денна, «доросла» подача</strong></td><td>Наш простір. Він же безпечніший для App Review, реклами і законів.</td></tr>
+  </table>
+
+  <h2>Три напрямки для Tsukimate</h2>
+  <p class="lead">«Tsuki» — це місяць. Кожен напрямок по-своєму грає з цим. Головна історія сторінки — пам'ять у часі: «згадав у понеділок → нагадала в середу → запитала в четвер».</p>
+  <div class="dirs">
+    <div class="dir a">
+      <small>A</small><h3>Moonlit Diary</h3>
+      <p>Глибокий індиго, м'яке місячне світло, серифний заголовок, рукописні нотатки пам'яті. Інтимно і поетично.</p>
+      <div class="bubble">Thursday's the big day. Want to rehearse your intro tonight? 🌙</div>
+      <p><small>Ризик: близько до Animates і темного кластера.</small></p>
+      <div class="sw"><span style="background:#151632"></span><span style="background:#2a2557"></span><span style="background:#fff7d6"></span><span style="background:#c9b8ff"></span></div>
+    </div>
+    <div class="dir b2">
+      <small>B</small><h3>Afternoon Letter</h3>
+      <p>Тепла паперова палітра, чорнильний navy, аніме в стилі cel shading, стікери-нотатки і бульбашки чату. Як щоденник або лист від друга.</p>
+      <div class="bubble">How did the interview go? I kept thinking about your answer to "why us" 💭</div>
+      <p><small>Ризик: може бути «надто тихо» для TikTok-трафіку.</small></p>
+      <div class="sw"><span style="background:#fbf6ec"></span><span style="background:#1f2340"></span><span style="background:#f2b8a2"></span><span style="background:#9fb7d9"></span></div>
+    </div>
+    <div class="dir c rec">
+      <small>C · рекомендую</small><h3>Day → Night</h3>
+      <p>Сторінка при скролі переходить від персикового дня через лавандові сутінки до місячної ночі. Кожен екран — момент follow-up у часі. Поєднує тепло B і місяць A.</p>
+      <div class="bubble">Mon: "interview Thursday" → Wed 6pm: "ready for tomorrow?" → Thu 7pm: "how did it go?"</div>
+      <p><small>Ризик: складніше зробити гарно, бо потрібен моушн.</small></p>
+      <div class="sw"><span style="background:#fde4cf"></span><span style="background:#f6c9d6"></span><span style="background:#b9a7e6"></span><span style="background:#4b4592"></span></div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

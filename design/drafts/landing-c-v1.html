@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tsukimate — from Monday to Thursday</title>
+<meta name="description" content="An anime companion who remembers your life and checks in at the right moment. Coming to iPhone. 18+.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky-top: #fde9d6; --sky-bot: #f8cbb8;
+    --ink: #22203a; --ink-2: #4d4866; --ink-3: #5c5774;
+    --night-ink: #f5f1ff; --night-2: #cfc8ee; --night-3: #a9a2d2;
+    --card: #fffaf6; --card-night: #2a2860;
+    --peach: #f4a98c; --rose: #e98fae; --lilac: #a99be6; --moon: #fff3cf;
+    --display: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+    --body: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+    --r: 16px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; color: var(--ink); font: 17px/1.65 var(--body); -webkit-font-smoothing: antialiased; background: #fde9d6; }
+  ::selection { background: var(--rose); color: #fff; }
+  a { color: inherit; text-underline-offset: 3px; }
+  :focus-visible { outline: 2.5px solid var(--lilac); outline-offset: 3px; border-radius: 8px; }
+  img { display: block; max-width: 100%; }
+  h1, h2, h3 { font-family: var(--display); letter-spacing: -0.025em; line-height: 1.05; margin: 0; text-wrap: balance; }
+  h2 { font-size: clamp(36px, 5.4vw, 64px); font-weight: 800; }
+  h3 { font-weight: 800; }
+  p { margin: 0; }
+  .wrap { width: min(1160px, 100% - 32px); margin-inline: auto; position: relative; }
+
+  /* the sky: fixed, recoloured by scroll */
+  /* no-JS / static fallback: each scene carries its own time of day */
+  main > section, footer { background: var(--bg, transparent); }
+  .hero { --bg: linear-gradient(180deg, #fde9d6, #f8cbb8); }
+  #monday { --bg: linear-gradient(180deg, #f8cbb8, #f2c2d2); }
+  #wednesday { --bg: linear-gradient(180deg, #f2c2d2, #6f68b3); }
+  #thursday { --bg: linear-gradient(180deg, #6f68b3, #2f2c6e); }
+  #memory { --bg: linear-gradient(180deg, #2f2c6e, #1c1b4c); }
+  #cast { --bg: linear-gradient(180deg, #1c1b4c, #15153a); }
+  #rules, #pricing, #join, footer { --bg: #15153a; }
+  .sky-on main > section, .sky-on footer { background: transparent; }
+  .sky { display: none; }
+  .sky-on .sky { display: block; }
+  .sky { position: fixed; inset: 0; z-index: -2; background: linear-gradient(180deg, var(--sky-top), var(--sky-bot)); }
+  .orb { position: fixed; z-index: -1; width: clamp(48px, 8vw, 120px); aspect-ratio: 1; right: 3vw; top: var(--orb-y, 14vh); pointer-events: none; }
+  .orb .sun { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #fff1d9, #ffc999 70%); box-shadow: 0 0 0 18px rgba(255,214,170,.25), 0 0 0 40px rgba(255,214,170,.12); opacity: var(--sun, 1); }
+  .orb svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: var(--moonA, 0); filter: drop-shadow(0 0 24px rgba(255,243,207,.45)); }
+  @media (max-width: 860px) { .orb { opacity: .55; } }
+  .stars { position: fixed; inset: 0; z-index: -1; opacity: var(--stars, 0); pointer-events: none; }
+  .stars i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: .8; }
+
+  /* clock pill: what time it is in the story */
+  .clock { position: fixed; left: 16px; bottom: 16px; z-index: 30; display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 10px; border-radius: 999px; background: rgba(255,255,255,.82); color: var(--ink); font: 700 14px/1 var(--body); box-shadow: 0 6px 20px -6px rgba(34,32,58,.3); font-variant-numeric: tabular-nums; transition: background .4s, color .4s; }
+  .clock .dot { width: 22px; height: 22px; border-radius: 50%; background: #ffc999; transition: background .4s, box-shadow .4s; }
+  .night-mode .clock { background: rgba(42,40,96,.88); color: var(--night-ink); }
+  .night-mode .clock .dot { background: var(--moon); box-shadow: inset -6px -3px 0 0 #c9bff0; }
+
+  header { position: absolute; top: 0; left: 0; right: 0; z-index: 20; }
+  .nav { display: flex; align-items: center; height: 76px; gap: 24px; }
+  .brand { font: 900 22px/1 var(--display); text-decoration: none; letter-spacing: -0.02em; }
+  .nav ul { display: flex; gap: 24px; margin: 0 0 0 auto; padding: 0; list-style: none; font-size: 15px; color: var(--ink-2); }
+  .nav ul a { text-decoration: none; } .nav ul a:hover { color: var(--ink); text-decoration: underline; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; height: 50px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font: 700 16px/1 var(--body); text-decoration: none; cursor: pointer; transition: transform .2s cubic-bezier(.2,.8,.2,1), background .2s; }
+  .btn:hover { transform: translateY(-1px); background: #34305a; }
+  .btn.small { height: 42px; padding: 0 18px; font-size: 15px; }
+  .night .btn { background: var(--moon); color: #1c1a44; } .night .btn:hover { background: #fff8e2; }
+  @media (max-width: 860px) { .nav ul { display: none; } .nav .btn { margin-left: auto; } }
+
+  /* hero: wordmark with characters perched on letters */
+  .hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 110px 0 80px; }
+  .mark-wrap { position: relative; width: fit-content; margin: clamp(70px, 10vw, 130px) auto 0; font-size: clamp(52px, 16.5vw, 236px); }
+  .mark { font: 900 1em/.86 var(--display); letter-spacing: -0.04em; color: var(--ink); white-space: nowrap; user-select: none; }
+  .perch { --w: clamp(40px, 7.4vw, 108px); position: absolute; bottom: calc(100% - var(--seat, .28em)); width: var(--w); margin-left: calc(var(--w) / -2); aspect-ratio: 3 / 4; transform-origin: 50% 100%; animation: bob 5s ease-in-out infinite; }
+  .perch:nth-child(3) { animation-delay: -1.2s; } .perch:nth-child(4) { animation-delay: -2.6s; } .perch:nth-child(5) { animation-delay: -3.7s; }
+  @keyframes bob { 50% { transform: translateY(-5px) rotate(var(--tilt, 0deg)); } }
+  .perch .plate { position: absolute; inset: 0; border-radius: 40% 40% 14px 14px; background: var(--slot); display: grid; place-items: center; overflow: hidden; box-shadow: 0 10px 20px -10px rgba(34,32,58,.35); }
+  .perch .plate b { font: 900 calc(var(--w) * .45)/1 var(--display); color: rgba(34,32,58,.22); }
+  .perch img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; z-index: 1; }
+  .perch .tag { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); font: 700 12px/1 var(--body); background: var(--card); padding: 5px 9px; border-radius: 999px; white-space: nowrap; box-shadow: 0 3px 10px rgba(34,32,58,.15); z-index: 2; }
+  .hero-copy { text-align: center; margin-top: clamp(28px, 4vw, 44px); }
+  .hero-copy h1 { font-size: clamp(26px, 3.4vw, 40px); font-weight: 800; }
+  .hero-copy p { margin: 14px auto 0; max-width: 46ch; color: var(--ink-2); font-size: clamp(17px, 1.8vw, 19px); }
+  .signup { display: flex; gap: 10px; max-width: 470px; margin: 26px auto 0; }
+  .signup input { flex: 1; min-width: 0; height: 50px; border: 0; border-radius: 999px; padding: 0 22px; font: 16px var(--body); color: var(--ink); background: rgba(255,255,255,.88); box-shadow: inset 0 0 0 1.5px rgba(34,32,58,.12); }
+  .signup input::placeholder { color: var(--ink-3); }
+  .signup input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--lilac), 0 0 0 5px rgba(169,155,230,.25); }
+  .fine { margin-top: 12px; font-size: 14px; color: var(--ink-3); text-align: center; }
+  .form-msg { margin-top: 10px; min-height: 1.4em; font-size: 15px; text-align: center; }
+  .form-msg.ok { color: #2f6b45; } .form-msg.err { color: #a13a2a; }
+  .night .form-msg.ok { color: #b8f0c6; } .night .form-msg.err { color: #ffb4a6; }
+  .night .fine { color: var(--night-3); }
+  @media (max-width: 560px) { .signup { flex-direction: column; } .signup input { flex: none; } .signup .btn { width: 100%; } }
+
+  /* story scenes */
+  .scene { min-height: 92svh; display: flex; align-items: center; padding: clamp(72px, 10vw, 120px) 0; }
+  .scene-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 88px); align-items: center; }
+  .scene-grid > * { min-width: 0; }
+  @media (max-width: 860px) { .scene-grid { grid-template-columns: 1fr; } .scene-grid .lock { order: 2; } .scene { min-height: auto; } }
+  .when { display: inline-flex; align-items: baseline; gap: 10px; font: 800 clamp(20px, 2.2vw, 26px)/1 var(--display); margin-bottom: 18px; }
+  .when span { font: 500 16px var(--body); color: var(--ink-2); }
+  .scene p.copy { margin-top: 18px; color: var(--ink-2); font-size: 19px; max-width: 40ch; }
+  .night .when span, .night p.copy { color: var(--night-2); }
+  .night h2, .night h3 { color: var(--night-ink); }
+  .night { color: var(--night-ink); }
+
+  .chat { display: flex; flex-direction: column; gap: 10px; background: rgba(255,255,255,.62); border-radius: 26px; padding: clamp(18px, 2.4vw, 28px); box-shadow: 0 30px 60px -30px rgba(34,32,58,.35); }
+  .msg { max-width: 82%; padding: 12px 16px; border-radius: 20px; font-size: 16px; line-height: 1.45; }
+  .msg.me { align-self: flex-end; background: var(--ink); color: #fff; border-bottom-right-radius: 6px; }
+  .msg.her { align-self: flex-start; background: #fff; border-bottom-left-radius: 6px; box-shadow: 0 2px 6px rgba(34,32,58,.06); }
+  .chat-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; font-weight: 700; }
+  .chat-head .av { width: 36px; height: 36px; border-radius: 50%; background: #dce4f2; display: grid; place-items: center; font: 900 15px var(--display); color: rgba(34,32,58,.4); overflow: hidden; }
+  .chat-head .av img { width: 100%; height: 100%; object-fit: cover; }
+  .chat-head .ai { font: 700 11px/1 var(--body); background: var(--ink); color: #fff; padding: 3px 6px; border-radius: 5px; }
+  .chat-head small { margin-left: auto; font-weight: 400; color: var(--ink-3); font-size: 13px; }
+  .memo { align-self: center; font-size: 13.5px; color: var(--ink-2); background: rgba(255,255,255,.7); padding: 6px 12px; border-radius: 999px; margin-top: 4px; }
+  .night .chat { background: rgba(28,26,72,.72); }
+  .night .msg.her { background: #3a3780; color: var(--night-ink); box-shadow: none; }
+  .night .msg.me { background: var(--moon); color: #1c1a44; }
+  .night .chat-head small, .night .memo { color: var(--night-2); }
+  .night .memo { background: rgba(255,255,255,.08); }
+  .night .chat-head .ai { background: var(--moon); color: #1c1a44; }
+
+  /* lock screen */
+  .lock { width: min(100%, 330px); aspect-ratio: 9 / 19; margin-inline: auto; border-radius: 46px; background: #15132e; padding: 11px; box-shadow: 0 40px 80px -30px rgba(34,32,58,.6); }
+  .lock .screen { height: 100%; border-radius: 36px; overflow: hidden; padding: 54px 14px 14px; color: #fff; background: linear-gradient(180deg, #a5778a 0%, #7f6fae 50%, #48428a 100%); }
+  .lock .t { text-align: center; font: 500 70px/1 var(--display); letter-spacing: -0.03em; }
+  .lock .d { text-align: center; font-size: 14px; opacity: .92; margin-top: 4px; }
+  .notif { margin-top: 30px; display: grid; grid-template-columns: 36px 1fr; gap: 10px; padding: 12px; border-radius: 20px; background: rgba(255,255,255,.82); color: var(--ink); font-size: 14px; line-height: 1.4; box-shadow: 0 10px 30px -10px rgba(34,32,58,.4); transform: translateY(-18px) scale(.96); opacity: 0; transition: transform .9s cubic-bezier(.16,1,.3,1), opacity .9s; }
+  .notif.in { transform: none; opacity: 1; }
+  .notif .av { width: 36px; height: 36px; border-radius: 10px; background: #dce4f2; display: grid; place-items: center; font: 900 15px var(--display); color: rgba(34,32,58,.4); }
+  .notif .meta { display: flex; justify-content: space-between; font-weight: 700; font-size: 13.5px; }
+  .notif .meta span { font-weight: 400; color: var(--ink-3); }
+
+  /* night sections */
+  .night-sec { padding: clamp(80px, 11vw, 140px) 0; }
+  .head { max-width: 660px; margin-bottom: clamp(36px, 5vw, 60px); }
+  .head p { margin-top: 16px; font-size: 19px; color: var(--night-2); }
+
+  .memory { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .mem { background: var(--card-night); border-radius: var(--r); padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 20px 40px -24px rgba(0,0,0,.6); transition: opacity .45s, transform .45s cubic-bezier(.2,.8,.2,1); }
+  .mem.event { background: #3d3a86; }
+  .mem .k { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--night-3); }
+  .mem .k button { border: 0; background: transparent; color: var(--night-3); width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; cursor: pointer; }
+  .mem .k button:hover { background: rgba(255,255,255,.08); color: var(--night-ink); }
+  .mem .k svg { width: 16px; height: 16px; }
+  .mem p { color: var(--night-ink); }
+  .mem.gone { opacity: 0; transform: scale(.94); }
+  .demo { margin-top: 18px; font-size: 13.5px; color: var(--night-3); }
+  @media (max-width: 900px) { .memory { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .memory { grid-template-columns: 1fr; } }
+
+  .cast { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(14px, 2vw, 22px); }
+  .member .pic { position: relative; aspect-ratio: 3 / 4; border-radius: 120px 120px var(--r) var(--r); background: var(--slot); overflow: hidden; display: grid; place-items: center; }
+  .member .pic b { font: 900 clamp(64px, 8vw, 110px)/1 var(--display); color: rgba(34,32,58,.18); }
+  .member .pic small { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 12px; color: rgba(34,32,58,.5); }
+  .member .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+  .member h3 { margin-top: 16px; font-size: 26px; }
+  .member p { margin-top: 6px; color: var(--night-2); font-size: 15.5px; }
+  .member .modes { margin-top: 10px; font-size: 13px; color: var(--night-3); }
+  @media (max-width: 900px) { .cast { grid-template-columns: 1fr 1fr; } }
+
+  .rules { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(32px, 6vw, 80px); align-items: start; }
+  .rules ul { list-style: none; margin: 0; padding: 0; }
+  .rules li { display: grid; grid-template-columns: 40px 1fr; gap: 14px; padding: 22px 0; border-top: 1px solid rgba(255,255,255,.12); }
+  .rules li:last-child { border-bottom: 1px solid rgba(255,255,255,.12); }
+  .rules li svg { width: 28px; height: 28px; color: var(--moon); margin-top: 2px; }
+  .rules li strong { display: block; font: 800 21px/1.3 var(--display); color: var(--night-ink); }
+  .rules li span { color: var(--night-2); }
+  .rules li a { color: var(--moon); }
+  @media (max-width: 860px) { .rules { grid-template-columns: 1fr; } }
+
+  .price { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .tier { border-radius: 22px; padding: clamp(24px, 3vw, 34px); background: var(--card-night); }
+  .tier.feature { background: var(--moon); color: #1c1a44; }
+  .tier h3 { font-size: 22px; }
+  .night .tier.feature h3 { color: #1c1a44; }
+  .tier .amt { font: 900 clamp(40px, 4.6vw, 56px)/1 var(--display); margin-top: 14px; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+  .tier .amt small { font: 500 16px var(--body); letter-spacing: 0; }
+  .tier p { margin-top: 12px; color: var(--night-2); font-size: 15.5px; }
+  .tier.feature p { color: #4a4680; }
+  .price-note { margin-top: 16px; font-size: 13.5px; color: var(--night-3); }
+  @media (max-width: 860px) { .price { grid-template-columns: 1fr; } }
+
+  .close { text-align: center; padding: clamp(100px, 14vw, 180px) 0 clamp(90px, 12vw, 140px); }
+  .close h2 { font-size: clamp(44px, 7vw, 92px); font-weight: 900; }
+  .close p { margin: 18px auto 0; max-width: 42ch; color: var(--night-2); font-size: 19px; }
+
+  footer { padding: 32px 0 90px; font-size: 14.5px; color: var(--night-3); border-top: 1px solid rgba(255,255,255,.1); }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; align-items: center; }
+  .foot nav { display: flex; gap: 22px; flex-wrap: wrap; }
+  .foot .brand { color: var(--night-ink); }
+
+  .reveal { transition: opacity .9s cubic-bezier(.16,1,.3,1), transform .9s cubic-bezier(.16,1,.3,1); }
+  .js .reveal.pending { opacity: 0; transform: translateY(22px); }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } .js .reveal.pending { opacity: 1; transform: none; } .notif { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+<div class="stars" aria-hidden="true"></div>
+<div class="orb" aria-hidden="true">
+  <span class="sun"></span>
+  <svg viewBox="0 0 100 100"><path d="M68 12a40 40 0 1 0 20 52A32 32 0 0 1 68 12Z" fill="#fff3cf"/></svg>
+</div>
+<div class="clock" aria-hidden="true"><span class="dot"></span><span data-clock>Mon 10:12 am</span></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2m-7 0 1 12h8l1-12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 15l2-6 2 6m-3.3-2h2.6M15.5 9v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10C19.5 15.6 12 20 12 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Zm4 4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+</svg>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#">tsukimate</a>
+    <ul><li><a href="#monday">How it works</a></li><li><a href="#memory">Memory</a></li><li><a href="#cast">Characters</a></li><li><a href="#rules">Safety</a></li><li><a href="#pricing">Pricing</a></li></ul>
+    <a class="btn small" href="#join">Join the waitlist</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="hero" data-time="Mon 9:00 am" aria-labelledby="h1">
+    <div class="wrap">
+      <div class="mark-wrap">
+        <div class="mark" aria-hidden="true">tsukimate</div>
+        <div class="perch" style="left:13%;--slot:#dce4f2;--tilt:-3deg"><span class="tag">Yuki</span><div class="plate"><b>Y</b></div><img src="art/yuki-cut.png" alt="" onerror="this.remove()"></div>
+        <div class="perch" style="left:39.5%;--seat:.06em;--slot:#d8dbe8;--tilt:2deg"><span class="tag">Ren</span><div class="plate"><b>R</b></div><img src="art/ren-cut.png" alt="" onerror="this.remove()"></div>
+        <div class="perch" style="left:63%;--slot:#efdcc9;--tilt:-2deg"><span class="tag">Haru</span><div class="plate"><b>H</b></div><img src="art/haru-cut.png" alt="" onerror="this.remove()"></div>
+        <div class="perch" style="left:91%;--slot:#f6dde0;--tilt:3deg"><span class="tag">Mio</span><div class="plate"><b>M</b></div><img src="art/mio-cut.png" alt="" onerror="this.remove()"></div>
+      </div>
+      <div class="hero-copy reveal">
+        <h1 id="h1">The friend who remembers Thursday.</h1>
+        <p>Tell them about your week once. They keep track of the interview, the date, the exam — and check in before and after.</p>
+        <form class="signup" data-form>
+          <label for="e1" hidden>Email</label>
+          <input id="e1" type="email" name="email" placeholder="you@email.com" autocomplete="email" required>
+          <button class="btn" type="submit">Join the waitlist</button>
+        </form>
+        <p class="form-msg" role="status" aria-live="polite"></p>
+        <p class="fine">Coming to iPhone. 18+. One email at launch.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="monday" data-time="Mon 10:12 am" aria-labelledby="mon-h">
+    <div class="wrap scene-grid">
+      <div class="reveal">
+        <div class="when">Monday <span>10:12 am</span></div>
+        <h2 id="mon-h">You mention it once.</h2>
+        <p class="copy">No forms, no reminders to set. Just talk. Yuki picks out what matters and saves it to memory — where you can see it.</p>
+      </div>
+      <div class="chat reveal" aria-label="Example chat on Monday">
+        <div class="chat-head"><span class="av">Y</span>Yuki <span class="ai">AI</span><small>Mon 10:12</small></div>
+        <div class="msg me">final interview at northwind on thursday at 2 😭</div>
+        <div class="msg her">Final round! Is it with Dana, the team lead you liked?</div>
+        <div class="msg me">yes. scared of the "why us" question</div>
+        <div class="msg her">Then we'll get that one ready. You have three days.</div>
+        <div class="memo">Saved to memory · Interview, Thu 2:00 pm</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="wednesday" data-time="Wed 6:04 pm" aria-labelledby="wed-h">
+    <div class="wrap scene-grid">
+      <div class="lock reveal" aria-label="Example lock screen notification on Wednesday evening">
+        <div class="screen">
+          <div class="t">6:04</div><div class="d">Wednesday, March 11</div>
+          <div class="notif" data-notif><span class="av">Y</span><div><div class="meta">Yuki<span>now</span></div>Big day tomorrow. Want to practice your "why this company" answer tonight?</div></div>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="when">Wednesday <span>6:04 pm</span></div>
+        <h2 id="wed-h">The evening before, a nudge.</h2>
+        <p class="copy">Not a generic "hey, how are you?". A message about your thing, at a sensible hour. Two a day at most, never in your quiet hours.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene night" id="thursday" data-time="Thu 7:30 pm" aria-labelledby="thu-h">
+    <div class="wrap scene-grid">
+      <div class="reveal">
+        <div class="when">Thursday <span>7:30 pm</span></div>
+        <h2 id="thu-h">After, the question that matters.</h2>
+        <p class="copy">"How did it go?" from someone who knows it was Dana, and that you were nervous. That's the whole app.</p>
+      </div>
+      <div class="chat reveal" aria-label="Example chat on Thursday evening">
+        <div class="chat-head"><span class="av">Y</span>Yuki <span class="ai">AI</span><small>Thu 19:30</small></div>
+        <div class="msg her">So? How did it go? I want every detail.</div>
+        <div class="msg me">i think well?? dana laughed at my joke</div>
+        <div class="msg her">Of course she did. Did they say when they'd get back to you?</div>
+        <div class="msg me">by next friday</div>
+        <div class="memo">Saved to memory · Reply from Northwind, next Fri</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="night night-sec" id="memory" data-time="Thu 9:40 pm" aria-labelledby="mem-h">
+    <div class="wrap">
+      <div class="head reveal"><h2 id="mem-h">Memory you can read, fix and delete.</h2><p>Everything Yuki remembers, in plain words. Change a date and the follow-up moves. Delete it and it's gone from the conversation too.</p></div>
+      <div class="memory reveal" aria-label="Example memory list">
+        <div class="mem event"><div class="k">Upcoming · Fri 21<button type="button" aria-label="Delete" data-del><svg><use href="#i-trash"/></svg></button></div><p>Reply from Northwind about the job</p></div>
+        <div class="mem"><div class="k">Person<button type="button" aria-label="Delete" data-del><svg><use href="#i-trash"/></svg></button></div><p>Dana — team lead, likes bad puns</p></div>
+        <div class="mem"><div class="k">Person<button type="button" aria-label="Delete" data-del><svg><use href="#i-trash"/></svg></button></div><p>Sister Anna, lives in Leeds, visits in April</p></div>
+        <div class="mem event"><div class="k">Upcoming · Sat<button type="button" aria-label="Delete" data-del><svg><use href="#i-trash"/></svg></button></div><p>First 10k run, goal under 60 minutes</p></div>
+        <div class="mem"><div class="k">Likes<button type="button" aria-label="Delete" data-del><svg><use href="#i-trash"/></svg></button></div><p>Oat flat white, no sugar. Hates mornings.</p></div>
+        <div class="mem"><div class="k">Life<button type="button" aria-label="Delete" data-del><svg><use href="#i-trash"/></svg></button></div><p>Cat called Miso, three years old</p></div>
+      </div>
+      <p class="demo">Example memory list. Try deleting one.</p>
+    </div>
+  </section>
+
+  <section class="night night-sec" id="cast" data-time="Thu 10:15 pm" aria-labelledby="cast-h">
+    <div class="wrap">
+      <div class="head reveal"><h2 id="cast-h">Pick who stays up with you.</h2><p>Each keeps the same personality, every day. Friendship or something sweeter, always SFW. Concept art is in progress.</p></div>
+      <div class="cast">
+        <article class="member reveal"><div class="pic" style="--slot:#dce4f2"><b>Y</b><small>art slot · yuki.png</small><img src="art/yuki.png" alt="Yuki" onerror="this.remove()"></div><h3>Yuki</h3><p>Calm, a little teasing. Remembers what you said three weeks ago.</p><div class="modes">Friend · Romantic</div></article>
+        <article class="member reveal"><div class="pic" style="--slot:#d8dbe8"><b>R</b><small>art slot · ren.png</small><img src="art/ren.png" alt="Ren" onerror="this.remove()"></div><h3>Ren</h3><p>Quiet and steady. Bad at hiding he was worried about your exam.</p><div class="modes">Friend · Romantic</div></article>
+        <article class="member reveal"><div class="pic" style="--slot:#efdcc9"><b>H</b><small>art slot · haru.png</small><img src="art/haru.png" alt="Haru" onerror="this.remove()"></div><h3>Haru</h3><p>Warm and nerdy. Knows your D&amp;D character's whole backstory.</p><div class="modes">Friend · Romantic</div></article>
+        <article class="member reveal"><div class="pic" style="--slot:#f6dde0"><b>M</b><small>art slot · mio.png</small><img src="art/mio.png" alt="Mio" onerror="this.remove()"></div><h3>Mio</h3><p>Loud cheerleader energy. Your biggest fan before every big day.</p><div class="modes">Friend · Romantic</div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="night night-sec" id="rules" data-time="Thu 11:00 pm" aria-labelledby="rules-h">
+    <div class="wrap rules">
+      <div class="head reveal" style="margin:0"><h2 id="rules-h">Honest, even at midnight.</h2><p>A companion should make your life bigger, not smaller. These rules are part of the product.</p></div>
+      <ul class="reveal">
+        <li><svg aria-hidden="true"><use href="#i-ai"/></svg><div><strong>Always says it's an AI</strong><span>An AI label in every chat, a reminder every few hours, and a straight answer if you ask.</span></div></li>
+        <li><svg aria-hidden="true"><use href="#i-heart"/></svg><div><strong>No guilt trips</strong><span>No "why did you leave me?", no streaks, nothing that punishes you for having a life.</span></div></li>
+        <li><svg aria-hidden="true"><use href="#i-bell"/></svg><div><strong>Real help when it matters</strong><span>Mention self-harm and you get real crisis contacts, like 988 in the US. <a href="#">Our safety protocol</a>.</span></div></li>
+        <li><svg aria-hidden="true"><use href="#i-lock"/></svg><div><strong>Adults only, your data</strong><span>18+. Delete a memory, your history or your account from the app, any time.</span></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="night night-sec" id="pricing" data-time="Thu 11:30 pm" aria-labelledby="price-h">
+    <div class="wrap">
+      <div class="head reveal"><h2 id="price-h">Start with two weeks together.</h2></div>
+      <div class="price reveal">
+        <div class="tier feature"><h3>First 14 days</h3><div class="amt">Free</div><p>Memory and follow-ups from day one, up to 30 messages a day.</p></div>
+        <div class="tier"><h3>Monthly</h3><div class="amt">$9.99<small> /mo</small></div><p>Unlimited everyday chat, memory and follow-ups.</p></div>
+        <div class="tier"><h3>Yearly</h3><div class="amt">$79.99<small> /yr</small></div><p>Same as monthly, about $6.67 a month.</p></div>
+      </div>
+      <p class="price-note">Planned launch pricing in USD. Billed by Apple, cancel any time.</p>
+    </div>
+  </section>
+
+  <section class="night close" id="join" data-time="Fri 12:00 am" aria-labelledby="join-h">
+    <div class="wrap reveal">
+      <h2 id="join-h">Goodnight.<br>See you Thursday.</h2>
+      <p>Join the waitlist and we'll tell you the day Tsukimate lands on iPhone.</p>
+      <form class="signup" data-form>
+        <label for="e2" hidden>Email</label>
+        <input id="e2" type="email" name="email" placeholder="you@email.com" autocomplete="email" required>
+        <button class="btn" type="submit">Join the waitlist</button>
+      </form>
+      <p class="form-msg" role="status" aria-live="polite"></p>
+      <p class="fine">18+. One email at launch, nothing else.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="night">
+  <div class="wrap foot">
+    <a class="brand" href="#">tsukimate</a>
+    <nav aria-label="Legal"><a href="#">Safety</a><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a></nav>
+    <p>Tsukimate is an AI companion. Not a person, not a therapist.</p>
+  </div>
+</footer>
+
+<script>
+  document.documentElement.classList.add('js');
+  // ?static shows the per-section fallback skies (design review captures)
+  if (!new URLSearchParams(location.search).has('static')) document.documentElement.classList.add('sky-on');
+  const root = document.documentElement.style;
+  // sky follows the section in the middle of the viewport, so text tone and sky always match
+  const SKY = { hero: ['#fde9d6','#f8cbb8'], monday: ['#f8cbb8','#f2c2d2'], wednesday: ['#f2c2d2','#6f68b3'], thursday: ['#6f68b3','#2f2c6e'], memory: ['#2f2c6e','#1c1b4c'], cast: ['#1c1b4c','#15153a'] };
+  const NIGHT = ['#15153a','#15153a'];
+  const hex = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+  const mix = (a,b,t) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`; };
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const scenes = [...document.querySelectorAll('main > section')];
+  const nightFrom = scenes.findIndex(s => s.id === 'thursday');
+  const stars = document.querySelector('.stars');
+  for (let i = 0; i < 70; i++) { const s = document.createElement('i'); s.style.left = Math.random()*100+'%'; s.style.top = Math.random()*70+'%'; s.style.opacity = (.3+Math.random()*.7).toFixed(2); stars.appendChild(s); }
+  function paint() {
+    const mid = innerHeight / 2;
+    let i = scenes.findIndex(s => s.getBoundingClientRect().bottom > mid); if (i < 0) i = scenes.length - 1;
+    const r = scenes[i].getBoundingClientRect(), p = clamp((mid - r.top) / r.height);
+    const [a, b] = SKY[scenes[i].id] || NIGHT;
+    // the viewport shows ~1 screen of sky: top edge is a bit earlier in the band than the bottom edge
+    root.setProperty('--sky-top', mix(a, b, clamp(p - .25))); root.setProperty('--sky-bot', mix(a, b, clamp(p + .25)));
+    const prog = clamp((i + p) / (nightFrom + 1));
+    root.setProperty('--sun', clamp(1 - (prog - .45) / .3)); root.setProperty('--moonA', clamp((prog - .7) / .3));
+    root.setProperty('--stars', clamp((prog - .8) / .2)); root.setProperty('--orb-y', (62 - clamp((i + p) / (nightFrom + 1)) * 56) + 'vh');
+    document.body.classList.toggle('night-mode', i >= nightFrom);
+  }
+  // ?at=<section id> opens the page scrolled to a section (used for design review captures)
+  const at = new URLSearchParams(location.search).get('at');
+  if (at) document.getElementById(at)?.scrollIntoView({ behavior: 'instant' });
+  addEventListener('scroll', () => requestAnimationFrame(paint), { passive: true }); paint();
+
+  const clock = document.querySelector('[data-clock]');
+  const tio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) clock.textContent = e.target.dataset.time; }), { rootMargin: '-45% 0px -45% 0px' });
+  document.querySelectorAll('[data-time]').forEach(s => tio.observe(s));
+
+  const nio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { setTimeout(() => e.target.classList.add('in'), 400); nio.unobserve(e.target); } }), { threshold: .6 });
+  document.querySelectorAll('[data-notif]').forEach(n => nio.observe(n));
+
+  document.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { const m = b.closest('.mem'); m.classList.add('gone'); setTimeout(() => m.remove(), 450); }));
+
+  document.querySelectorAll('[data-form]').forEach(f => f.addEventListener('submit', e => {
+    e.preventDefault();
+    const msg = f.nextElementSibling, email = f.email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.className = 'form-msg err'; msg.textContent = 'That email looks off. Check it and try again.'; return; }
+    msg.className = 'form-msg ok'; msg.textContent = "You're on the list. See you at launch."; f.reset();
+  }));
+
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove('pending'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.reveal').forEach(el => { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('pending'); io.observe(el); } });
+</script>
+</body>
+</html>
