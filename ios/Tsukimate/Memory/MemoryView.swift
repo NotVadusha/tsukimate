@@ -112,17 +112,19 @@ struct MemoryView: View {
     }
 
     private var basicBanner: some View {
-        HStack(alignment: .top, spacing: 14) {
-            IconTile(systemName: "moon.zzz.fill", tint: RowTint.grey)
-            VStack(alignment: .leading, spacing: 4) {
+        // icon sits on the title line, the text runs full width under it: no empty column below the icon
+        VStack(alignment: .leading, spacing: 6) {
+            Label {
                 Text("Basic mode keeps nothing long-term").font(Theme.headline)
-                Text("Yuki remembers this session only. Memory and follow-ups need Companion mode.")
-                    .font(.subheadline).foregroundStyle(Theme.textSecondary)
-                Button("Why, and how to turn on memory") { showBasic = true }
-                    .buttonStyle(.textLink)
+            } icon: {
+                Image(systemName: "moon.zzz.fill").foregroundStyle(Theme.moon)
             }
+            Text("Yuki remembers this session only. Memory and follow-ups need Companion mode.")
+                .font(.subheadline).foregroundStyle(Theme.textSecondary)
+            Button("Why, and how to turn on memory") { showBasic = true }
+                .buttonStyle(.textLink)
         }
-        .padding(16)
+        .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.indigo.opacity(0.7), in: .rect(cornerRadius: 20))
     }
@@ -195,13 +197,14 @@ struct PlanRow: View {
     var body: some View {
         HStack(spacing: 12) {
             if let date = memory.planDate {
-                VStack(spacing: -1) {
+                // plain calendar typography, no tile: the date is content, not a decoration
+                VStack(spacing: 0) {
                     Text(date.formatted(.dateTime.weekday(.abbreviated)).uppercased())
                         .font(.system(.caption2, design: .rounded, weight: .bold)).foregroundStyle(Theme.moon)
-                    Text(date.formatted(.dateTime.day())).font(.system(.headline, design: .rounded, weight: .bold))
+                    Text(date.formatted(.dateTime.day())).font(.system(.title3, design: .rounded, weight: .semibold))
+                        .monospacedDigit()
                 }
-                .frame(width: chip, height: chip)
-                .background(Theme.indigo, in: .rect(cornerRadius: 10))
+                .frame(width: chip)
                 .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 2) {
