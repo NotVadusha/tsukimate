@@ -76,9 +76,8 @@
     <thead><tr><th scope="col">Provider</th><th scope="col">Role</th><th scope="col">Transfer safeguard</th></tr></thead>
     <tbody>
       <tr><td>Anthropic</td><td>AI model that writes replies (messages and memory sent per request; not used for training)</td><td>Standard Contractual Clauses</td></tr>
-      <tr><td>Cloudflare</td><td>App servers and database</td><td>EU-US Data Privacy Framework</td></tr>
-      <tr><td>Railway</td><td>Website and waitlist</td><td>[SAFEGUARD]</td></tr>
-      <tr><td>Google (Firebase Cloud Messaging)</td><td>Delivers push notifications to Apple</td><td>EU-US Data Privacy Framework</td></tr>
+      <tr><td>Railway</td><td>App servers, database, website and waitlist (United States)</td><td>Standard Contractual Clauses</td></tr>
+      <tr><td>Cloudflare</td><td>Domain and network protection: traffic passes through, nothing is stored; encrypted backups</td><td>EU-US Data Privacy Framework</td></tr>
       <tr><td>Apple</td><td>App Store, payments, push delivery, age range signal</td><td>Apple's own terms</td></tr>
       <tr><td>RevenueCat</td><td>Subscription status (anonymous ID only)</td><td>Standard Contractual Clauses</td></tr>
       <tr><td>PostHog (EU Cloud)</td><td>Usage statistics, only if you turn them on; no message text</td><td>Standard Contractual Clauses</td></tr>
@@ -96,7 +95,7 @@
     <li><strong>Reports:</strong> [12 months].</li>
     <li><strong>Waitlist email:</strong> deleted after the launch email, or as soon as you unsubscribe.</li>
     <li><strong>Crisis counts:</strong> kept as yearly totals; they contain nothing about you.</li>
-    <li><strong>Backups:</strong> our database keeps point-in-time backups for 30 days, so deleted data can remain in backups for up to 30 days before it is gone.</li>
+    <li><strong>Backups:</strong> we make an encrypted backup of the database every night and keep each one for 30 days, so deleted data can remain in a backup for up to 30 days before it is gone.</li>
   </ul>
 
   <h2 id="rights">8. Your rights and controls</h2>
@@ -118,7 +117,7 @@
   <p>Tsukimate is only for adults aged 18 and over. We do not knowingly collect data from anyone under 18. If we learn that a user is under 18, we lock the account and delete its data. AI companions may not be suitable for some minors.</p>
 
   <h2 id="security">11. Security</h2>
-  <p>Data is encrypted in transit and stored by Cloudflare. Your account secret lives in your iPhone's Keychain. Message text is never written to analytics, push notifications or logs. If a breach puts you at high risk, we will tell you and the authorities as the law requires.</p>
+  <p>Data is encrypted in transit and stored with our hosting provider, Railway. Your account secret lives in your iPhone's Keychain. Message text is never written to analytics, push notifications or logs. If a breach puts you at high risk, we will tell you and the authorities as the law requires.</p>
 
   <h2 id="changes">12. Changes</h2>
   <p>If we change this policy in a way that matters, we will tell you in the app before the change takes effect.</p>

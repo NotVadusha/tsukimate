@@ -45,4 +45,4 @@ Also check:
 - Once the domain exists: add `og:url` and `og:image` (absolute URL to a 1200×630 share image) to `public/index.html`.
 - After the launch email: delete every waitlist row (privacy §7).
 - Without JavaScript the form still posts, but the visitor sees a JSON reply instead of a thank-you page.
-- Accept Railway's data processing terms and fill `[SAFEGUARD]` for Railway in privacy §6.
+- Accept Railway's data processing terms. Open legal question: Railway's DPA lists no special categories of data (mvp-spec §19.2).

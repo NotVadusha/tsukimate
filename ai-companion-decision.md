@@ -268,6 +268,7 @@
 
 - **iOS:** SwiftUI + RevenueCat SDK + PostHog.
 - **Бекенд:** Cloudflare Workers + D1 (або Supabase Postgres). Cron Triggers кожні 15 хв для follow-ups. APNs напряму.
+  - *Оновлено 2026-11-25:* обрано Go на Railway з Railway Postgres, планувальник у сервісі, APNs напряму. Див. `docs/research/backend-go-railway.md`.
 - **LLM:** Claude Haiku 5.5 або Gemini Flash-Lite для чату. Той самий дешевий модель для витягу пам'яті після сесії. Сильніша модель — тільки для перевірки якості при розробці.
 - **Захист маржі:** денний ліміт повідомлень (free: ~20, paid: ~200), кешування промпта, обрізка контексту до ~1.5k токенів + 5–10 релевантних фактів.
 - **Без завжди-активного агента.** Тільки scheduler.

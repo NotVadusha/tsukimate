@@ -1,6 +1,6 @@
 # Decision draft: app backend in Go on Railway
 
-Status: **proposal, not approved. Blocked on one legal question (Railway DPA, see Risks 1).** Reviewed 2026-11-25 (`.claude/autopilot/go-backend-review.md`, local); fixes applied below. Replaces mvp-spec §2 rows Backend / DB / Scheduler / Push, and every Workers / D1 / wrangler detail listed in "Spec changes" below. No backend code exists yet (only `spike/`), so the switch costs a spec edit, not a rewrite.
+Status: **approved 2026-11-25 ("do it on Railway, sort it out later"); applied to mvp-spec.md. Open legal risk: Railway DPA vs Art. 9 data (Risks 0, spec §19.2).** Reviewed 2026-11-25 (`.claude/autopilot/go-backend-review.md`, local); fixes applied below. Replaces mvp-spec §2 rows Backend / DB / Scheduler / Push, and every Workers / D1 / wrangler detail listed in "Spec changes" below. No backend code exists yet (only `spike/`), so the switch costs a spec edit, not a rewrite.
 
 ## Why
 

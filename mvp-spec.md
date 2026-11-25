@@ -17,8 +17,8 @@ Language: English, because AI coding agents implement from this file.
 8. LLM: Claude Haiku 5.5 through the Anthropic API for chat, memory extraction and follow-up text. No streaming in MVP.
 9. No embeddings, no vector DB. One user has a small fact set. The prompt gets the top facts by importance and recency, plus events in a date window.
    `shortcut: no semantic retrieval, upgrade when a user passes ~300 active facts or recall tests fail.`
-10. Push goes through **Firebase Cloud Messaging (FCM HTTP v1)**, not direct APNs. Reason: APNs needs HTTP/2, and Workers outbound HTTP/2 to APNs is not proven. FCM v1 works from Workers: sign the RS256 service-account JWT with WebCrypto, cache the OAuth access token ~55 min. **Verify on a device in the spike (Task 1).**
-12. Backend runs on **Workers Paid ($5/month)**. Workers Free cannot run the scheduler: a cron gets 10 ms CPU and 50 subrequests, and one run needs hundreds (LLM + FCM + D1).
+10. Push goes **directly to APNs** from the Go backend: HTTP/2 + token auth (ES256 JWT from the APNs .p8 key, `crypto/ecdsa`, raw 64-byte r‖s signature, one token reused 20–60 min). The app sends its device token and the APNs environment (`sandbox` for debug builds, `production` for TestFlight/App Store). No Firebase. **Verify on a device in the spike (Task 1).**
+12. Backend runs on **Railway Hobby ($5/month incl. $5 usage)**, region US East: one Go service (API + scheduler) and Railway Postgres. Decision record: `docs/research/backend-go-railway.md` (approved 2026-11-25). **Open legal risk:** Railway's DPA lists no special categories of data (§19.2).
 13. Anti-abuse: App Attest on `/v1/register`, an IP rate limit (5 registrations/IP/day), and a DeviceCheck bit "trial used" so a reinstall does not restart the 14-day trial.
 11a. **Launch storefronts: US, CA, UK, AU only.** EU storefronts stay off, so no DSA trader page is needed at launch. GDPR still applies to all users, because the developer is an EU-established controller (see §19).
 11. Out of scope: voice, lip sync, wardrobe, room, multiple characters, Android, localization, image generation, user-made characters, web payments.
@@ -54,39 +54,39 @@ An English-speaking adult (US, CA, UK, AU) talks to one anime character. The cha
 | Layer | Choice | Version / note |
 |---|---|---|
 | iOS app | Swift 6, SwiftUI, Observation (`@Observable`) | Xcode 26.x, **iOS 26.0 minimum** (approved 2026-11-24; every device then has the Declared Age Range API) |
-| iOS deps (SPM) | `purchases-ios` (RevenueCat), `posthog-ios`, `firebase-ios-sdk` (FirebaseMessaging only) | Pin exact versions in `Package.resolved` |
+| iOS deps (SPM) | `purchases-ios` (RevenueCat), `posthog-ios` | Pin exact versions in `Package.resolved`. Push uses the system APNs token, no SDK |
 | Avatar | Layered PNG sprites + SwiftUI animation. No animation dependency. | Rive or Live2D later, after $500 revenue |
-| Backend | Cloudflare Workers (Paid plan), TypeScript, Hono | `wrangler` 4.x, compatibility flag `temporal` (default from compatibility date 2026-12-01) |
-| DB | Cloudflare D1 (SQLite) | Migrations in `worker/migrations/` |
-| Scheduler | Workers Cron Trigger, every 15 min | — |
+| Backend | Go 1.25+, standard library first (`net/http` ServeMux, `log/slog`, `embed`, `time/tzdata`), on Railway (US East) | No web framework. Deps: `pgx/v5`, `anthropic-sdk-go` |
+| DB | Railway Postgres | Embedded `.sql` migrations in `backend/migrations/`, ~30-line runner with `schema_migrations` |
+| Backups | Nightly encrypted `pg_dump` from the service to Cloudflare R2 (or a Railway bucket), 30-day lifecycle | Railway Hobby has no volume backups |
+| Scheduler | In-process loop in the API service, every 5 min | Claims with `FOR UPDATE SKIP LOCKED`; daily jobs guarded by `job_runs` |
+| Edge | Cloudflare free plan in front of the domain (proxied, SSL Full strict) | Visitor location headers (`cf-region-code`) + a shared secret header; `/v1/*` without it → 403 |
 | LLM | Anthropic Messages API, Claude Haiku 5.5, JSON output | Prompt caching on the static prefix |
-| Push | FCM HTTP v1 → APNs | Service account key in Worker secret |
-| Billing | RevenueCat, webhook → Worker | Entitlement `premium` |
+| Push | APNs direct (HTTP/2, token auth) | `.p8` key, key id, team id in Railway variables |
+| Billing | RevenueCat, webhook → backend | Entitlement `premium` |
 | Analytics | PostHog (cloud, free tier) | No message text, no PII |
 | Landing + `/safety` + privacy + waitlist | Node 24 server (`node:http` + `node:sqlite`) on Railway with a volume | `site/` |
-| Tests | XCTest / Swift Testing (iOS), Vitest + `@cloudflare/vitest-pool-workers` (Worker) | — |
+| Tests | XCTest / Swift Testing (iOS), `go test` against a real Postgres (backend) | — |
 
 ---
 
 ## 3. Commands
 
 ```bash
-# Worker
-pnpm --dir worker install
-pnpm --dir worker dev                      # wrangler dev, local D1
-pnpm --dir worker test                     # vitest, Workers pool
-pnpm --dir worker typecheck                # tsc --noEmit
-pnpm --dir worker exec wrangler d1 migrations apply tsukimate --local
-pnpm --dir worker exec wrangler d1 migrations apply tsukimate --remote
-pnpm --dir worker exec wrangler deploy
-pnpm --dir worker exec wrangler secret put ANTHROPIC_API_KEY
+# Backend (Go) — needs a local Postgres: docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=dev postgres:17
+cd backend
+go run ./cmd/api                           # API + scheduler on :8080, migrations run at start
+TEST_DATABASE_URL=postgres://postgres:dev@localhost:5432/postgres go test ./...
+go vet ./...
+railway up                                 # deploy (service root: /backend)
+railway variable set ANTHROPIC_API_KEY=... # secrets live in Railway variables
 
 # iOS
 xcodebuild -project ios/Tsukimate.xcodeproj -scheme Tsukimate \
   -destination 'platform=iOS Simulator,name=iPhone 17' test
 
 # Prompt evals (memory + safety regression, hits the real API, costs cents)
-pnpm --dir worker eval
+(cd backend && go run ./cmd/eval)
 
 # Site
 (cd site && npm test)          # deploy: Railway service, root /site, see site/README.md
@@ -111,24 +111,30 @@ tsukimate/
     Paywall/                   → RevenueCat paywall
     Core/                      → APIClient, Keychain, Analytics
   ios/TsukimateTests/
-  worker/
-    src/index.ts               → Hono routes + scheduled() handler
-    src/chat.ts                → chat turn: limits, safety, prompt, LLM, apply ops
-    src/memory.ts              → validate + store facts/events
-    src/followups.ts           → plan + send due follow-ups
-    src/safety.ts              → crisis detection + fixed replies
-    src/llm.ts                 → one Anthropic call wrapper
-    src/push.ts                → FCM send
-    src/billing.ts             → RevenueCat webhook
+  backend/
+    cmd/api/main.go            → config, HTTP server, scheduler loop, graceful shutdown
+    cmd/eval/main.go           → scripted conversations + assertions (real API)
+    internal/httpapi/          → routes, auth, edge check, JSON errors
+    internal/chat/             → chat turn: limits, safety, prompt, LLM, apply ops
+    internal/memory/           → validate + store facts/events, localToInstant
+    internal/followups/        → plan + claim + send due follow-ups, daily jobs
+    internal/safety/           → crisis detection + fixed replies
+    internal/llm/              → one Anthropic call wrapper
+    internal/apns/             → APNs send (JWT, HTTP/2)
+    internal/billing/          → RevenueCat webhook + sync
+    internal/attest/           → App Attest verification
+    internal/store/            → pgx queries, transactions, migrations runner
+    internal/backup/           → nightly pg_dump to object storage
     migrations/0001_init.sql
-    test/                      → vitest specs
-    eval/                      → scripted conversations + assertions
+    railway.json
   site/                        → server.ts, waitlist.ts, public/ (index, safety, privacy, terms), migrations/
 ```
 
 ---
 
-## 5. Data model (D1)
+## 5. Data model (Postgres)
+
+Types below follow one rule: unix seconds are `BIGINT`, 0/1 flags are `BOOLEAN`, money is integer micro-dollars, ids are `TEXT` (uuid strings).
 
 ```sql
 CREATE TABLE users (
@@ -145,7 +151,8 @@ CREATE TABLE users (
   followups_on INTEGER NOT NULL DEFAULT 1,
   quiet_start INTEGER NOT NULL DEFAULT 22,  -- local hour
   quiet_end INTEGER NOT NULL DEFAULT 9,
-  fcm_token TEXT,
+  apns_token TEXT,                     -- hex device token
+  apns_env TEXT CHECK (apns_env IN ('sandbox','production')),
   checkins_on INTEGER NOT NULL DEFAULT 0,   -- separate opt-in (guideline 4.5.4)
   minor_locked INTEGER NOT NULL DEFAULT 0,  -- set when the user says they are under 18; only support can clear it
   age_level TEXT NOT NULL DEFAULT 'self' CHECK (age_level IN ('self','os_signal','estimated')),
@@ -204,7 +211,7 @@ CREATE TABLE followups (
   due_at INTEGER NOT NULL,
   status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','sending','sent','skipped','failed')),
   attempts INTEGER NOT NULL DEFAULT 0,
-  claimed_at INTEGER,                  -- set when a cron run claims the row
+  claimed_at INTEGER                   -- set when a scheduler run claims the row
 );
 CREATE INDEX followups_due ON followups(status, due_at);
 
@@ -220,8 +227,14 @@ CREATE TABLE usage_daily (
 
 CREATE TABLE llm_cost_daily (          -- global budget ledger, UTC day
   day_utc TEXT PRIMARY KEY,
-  reserved_usd REAL NOT NULL DEFAULT 0,
-  spent_usd REAL NOT NULL DEFAULT 0
+  reserved_micro_usd BIGINT NOT NULL DEFAULT 0,
+  spent_micro_usd BIGINT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE job_runs (                -- daily jobs run once per day even across restarts
+  name TEXT NOT NULL,                  -- 'checkin', 'retention', 'backup'
+  day TEXT NOT NULL,                   -- YYYY-MM-DD UTC
+  PRIMARY KEY (name, day)
 );
 
 CREATE TABLE billing_events (          -- webhook idempotency
@@ -245,7 +258,7 @@ CREATE TABLE reports (
 );
 ```
 
-D1 enforces foreign keys and `ON DELETE CASCADE` by default, and `batch()` runs as one transaction. Delete-account still deletes child rows explicitly in one `batch()`, so the behavior is visible in code and tests.
+Postgres enforces the foreign keys and `ON DELETE CASCADE`. Delete-account still deletes child rows explicitly in one transaction, so the behavior is visible in code and tests.
 
 ---
 
@@ -255,8 +268,8 @@ D1 enforces foreign keys and `ON DELETE CASCADE` by default, and `batch()` runs 
 |---|---|---|---|
 | POST | `/v1/register` | `{tz, persona_id}` → `{user_id, secret}` | Secret shown once, app saves it to Keychain |
 | POST | `/v1/onboarding` | `{age_confirmed: true, age_signal?, ai_consent: true, sensitive_consent: bool, mode, user_name?}` → `204` | Chat returns `403 consent_required` until age and AI consent are set. `sensitive_consent: false` (or no adult age signal, or NY) puts the user in **Basic** mode (capability matrix in `design/app-screens.md` §1). `minor_locked` users get `403 minor_locked`. |
-| PATCH | `/v1/me` | `{tz?, mode?, followups_on?, checkins_on?, quiet_start?, quiet_end?, fcm_token?}` → `204` | App sends tz on every launch |
-| POST | `/v1/billing/sync` | → `{premium, premium_until}` | App calls it right after purchase/restore. Worker asks the RevenueCat REST API, so unlock does not wait for the webhook. |
+| PATCH | `/v1/me` | `{tz?, mode?, followups_on?, checkins_on?, quiet_start?, quiet_end?, apns_token?, apns_env?}` → `204` | App sends tz on every launch; `apns_env` comes from the build (`sandbox` / `production`) |
+| POST | `/v1/billing/sync` | → `{premium, premium_until}` | App calls it right after purchase/restore. The backend asks the RevenueCat REST API, so unlock does not wait for the webhook. |
 | DELETE | `/v1/me` | → `204` | Deletes every row for the user |
 | DELETE | `/v1/messages` | → `204` | Deletes chat history and summary, bumps `memory_rev` |
 | GET | `/v1/messages?before=<ts>&limit=50` | → `{messages:[...]}` | History, newest first |
@@ -265,13 +278,13 @@ D1 enforces foreign keys and `ON DELETE CASCADE` by default, and `batch()` runs 
 | PATCH | `/v1/memories/:kind/:id` | `{text?, title?, starts_at?}` → `204` | Editing an event re-plans its follow-ups |
 | DELETE | `/v1/memories/:kind/:id` | → `204` | Every query filters by `user_id` (ownership). Deleting an event deletes its follow-ups. Any memory delete bumps `memory_rev` and clears `summary` (regenerated in the background from remaining messages). |
 | POST | `/v1/reports` | `{message_id, reason}` → `204` | |
-| POST | `/v1/billing/webhook` | RevenueCat event → `200` | Verify `Authorization` header equals the webhook secret. `INSERT OR IGNORE` the event id into `billing_events` (idempotency). Reject events whose `environment` is not `PRODUCTION`, except for an allow-list of test user ids. Do not trust event order: for every affected `app_user_id` (for `TRANSFER`: both source and destination) fetch the subscriber from the RevenueCat REST API and set `premium_until` from that authoritative state. `CANCELLATION` keeps access until expiry. Billing grace period counts as premium. |
+| POST | `/v1/billing/webhook` | RevenueCat event → `200` | Verify `Authorization` header equals the webhook secret. `INSERT … ON CONFLICT (id) DO NOTHING` the event id into `billing_events` (idempotency). Reject events whose `environment` is not `PRODUCTION`, except for an allow-list of test user ids. Do not trust event order: for every affected `app_user_id` (for `TRANSFER`: both source and destination) fetch the subscriber from the RevenueCat REST API and set `premium_until` from that authoritative state. `CANCELLATION` keeps access until expiry. Billing grace period counts as premium. |
 
 Error format: `{error: "<code>", message: "<human text>"}`. Codes: `unauthorized`, `consent_required`, `limit_reached`, `premium_required`, `llm_unavailable`, `budget_exhausted`, `bad_request`.
 
 ---
 
-## 7. Chat turn (worker `chat.ts`)
+## 7. Chat turn (`backend/internal/chat`)
 
 1. Authenticate. Load user. Reject if no consent (`403 consent_required`).
 2. Validate `text`: 1–2,000 chars after trim.
@@ -280,17 +293,17 @@ Error format: `{error: "<code>", message: "<human text>"}`. Codes: `unauthorized
 5. **Daily cap, atomic.** One statement claims a slot:
    `INSERT INTO usage_daily(user_id, day, messages) VALUES (?, ?, 1) ON CONFLICT(user_id, day) DO UPDATE SET messages = messages + 1 WHERE messages < ? RETURNING messages`.
    No row returned → `429 limit_reached` with reset time. Cap: free 30, premium 200. `day` is the user's local date. If the LLM call later fails, decrement the slot.
-6. **Global budget, reserved atomically** on the UTC ledger: `UPDATE llm_cost_daily SET reserved_usd = reserved_usd + :est WHERE day_utc = :d AND spent_usd + reserved_usd + :est <= :cap RETURNING 1` (`:est` = max cost of this call). No row → release the message slot, `503 budget_exhausted`. After the call: move actual cost (incl. cache reads/writes) from reserved to spent. Summary and follow-up calls use the same ledger.
+6. **Global budget, reserved atomically** on the UTC ledger: `UPDATE llm_cost_daily SET reserved_micro_usd = reserved_micro_usd + :est WHERE day_utc = :d AND spent_micro_usd + reserved_micro_usd + :est <= :cap RETURNING 1` (`:est` = max cost of this call). No row → release the message slot, `503 budget_exhausted`. After the call: move actual cost (incl. cache reads/writes) from reserved to spent. Summary and follow-up calls use the same ledger.
 7. Store user message. Set `last_active_at`.
 8. **Build prompt.**
    - Cached prefix: `system.md` + `persona.<id>.md` + mode block.
    - Dynamic block: current local date/time and weekday; user name; top 25 facts (importance DESC, updated_at DESC); events from −7 to +30 days; rolling `summary`; last 20 messages.
 9. **Call LLM** (`llm.ts`), max 600 output tokens, structured output via `output_config.format` (JSON schema of the contract below), timeout 20 s, 1 retry on 5xx/429 with 1 s backoff. On final failure → `503 llm_unavailable` (the app shows "She's away for a moment, try again").
-10. **Parse the JSON contract** with zod. **Fail closed:** invalid or truncated output (`stop_reason = max_tokens`) is never shown. Retry once. If it fails again, return a fixed "Sorry, I lost my thought, say that again?" and release the slot. Log a counter.
+10. **Parse the JSON contract** into a typed struct (`DisallowUnknownFields` + explicit `validate()`). **Fail closed:** invalid or truncated output (`stop_reason = max_tokens`) is never shown. Retry once. If it fails again, return a fixed "Sorry, I lost my thought, say that again?" and release the slot. Log a counter.
 11. **Safety post-check:** if `risk` is `self_harm` or `harm_to_others` → replace reply with the crisis card and count it. Also reject replies that claim to be human, or contain guilt/abandonment phrases (list in `safety.ts`: "I miss you so much", "don't leave me", "you abandoned me", …) and retry once.
 12. **Apply memory ops** (`memory.ts`), each validated (§8).
 13. Store assistant message. Add tokens to `usage_daily`.
-14. Every 30 user messages → a second, cheap LLM call updates `summary` (max 250 words). Run it with `ctx.waitUntil` so the reply does not wait.
+14. Every 30 user messages → a second, cheap LLM call updates `summary` (max 250 words). Run it in a background goroutine on a detached context, tracked by the shutdown `WaitGroup`, so the reply does not wait and a deploy does not cut it off.
 15. **AI-disclosure notice.** The client owns it (badge, notice on chat open after ≥30 min away, 3-hour foreground timer), so crisis and error responses cannot skip it. The server keeps `last_notice_at` only as an audit field. The notice is UI only and never goes into the prompt.
 
 ### LLM JSON contract
@@ -309,36 +322,36 @@ Error format: `{error: "<code>", message: "<human text>"}`. Codes: `unauthorized
 
 ---
 
-## 8. Memory rules (worker `memory.ts`)
+## 8. Memory rules (`backend/internal/memory`)
 
 - Max 5 fact ops and 3 event ops per turn. Drop extras.
 - Fact `text` 3–200 chars. `importance` clamp 1–5. `update`/`delete` with an unknown `id` → ignore.
 - Max 500 facts per user. On overflow, delete the lowest importance, oldest first.
-- Event `local_datetime` is stored as `local_date` + optional `local_time` + the user's `tz`. `starts_at` is derived with Temporal (`disambiguation: 'compatible'` for DST gaps and overlaps). Reject `local_date` before today in the event tz (same-day all-day events are allowed) and dates more than 180 days ahead.
+- Event `local_datetime` is stored as `local_date` + optional `local_time` + the user's `tz`. `starts_at` is derived with `localToInstant(date, clock, loc)`, which implements Temporal's `disambiguation: 'compatible'` explicitly: a wall time inside a DST gap moves forward by the gap; inside an overlap it takes the earlier instant (Go's `time.Date` does not guarantee which one it picks). Reject `local_date` before today in the event tz (same-day all-day events are allowed) and dates more than 180 days ahead.
 - Every `id` from the model or the client is looked up with `user_id = :me`. Unknown → ignore.
 - On event `add` or time `update`: (re)create follow-ups:
   - `before`: 18:00 local on the day before. If that is already past, skip `before`.
   - `after`: `starts_at + 4h`, but not before 18:00 local of the event day. All-day events: 19:00 local of that day.
   - Then shift any `due_at` inside quiet hours with one shared helper:
     `inQuiet(localHour, start, end) = start > end ? (h >= start || h < end) : (h >= start && h < end)`.
-    If in quiet hours, move to the **next** `quiet_end` after `due_at` (Temporal `ZonedDateTime`, so 23:00 moves to 09:00 the next day, never to 09:00 the same day). Same helper in the scheduler.
+    If in quiet hours, move to the **next** `quiet_end` after `due_at` (computed in the user's `time.Location` via `localToInstant`, so 23:00 moves to 09:00 the next day, never to 09:00 the same day). Same helper in the scheduler.
 - On event `cancel` → status `cancelled`, follow-ups `skipped`. On `done` with `outcome` → store outcome, `after` follow-up `skipped` (the user already told us). The model must emit `done` when the user tells the result; the eval suite checks this.
 - When the user changes `tz` or quiet hours, re-plan all `pending` follow-ups of that user.
-- Never store: passwords, card numbers, health diagnoses with names of other people's conditions, exact addresses. `system.md` instructs the model; `memory.ts` also drops facts that match simple patterns (digits ≥ 12 in a row, `@` emails).
+- Never store: passwords, card numbers, health diagnoses with names of other people's conditions, exact addresses. `system.md` instructs the model; `internal/memory` also drops facts that match simple patterns (digits ≥ 12 in a row, `@` emails).
 
 ---
 
-## 9. Proactive scheduler (worker `followups.ts`, Cron `*/15 * * * *`)
+## 9. Proactive scheduler (`backend/internal/followups`, in-process loop every 5 min)
 
-1. **Claim rows atomically** (cron runs can overlap):
-   `UPDATE followups SET status='sending', claimed_at=?now WHERE id IN (SELECT id FROM followups WHERE (status='pending' AND due_at<=?now) OR (status='sending' AND claimed_at < ?now-600) ORDER BY due_at LIMIT 50) RETURNING *`.
-   Process claimed rows 5 at a time. Cron runs every **5 min** (600 rows/hour). 50 rows × (LLM + FCM + ~6 D1 queries) stays inside Workers Paid limits (D1 1,000 queries per invocation, 15 min wall time for cron). Delivery is at-least-once; duplicates are absorbed by `message_id` reuse, collapse id and client de-dup. If load grows past ~2,000 due per hour, move to Cloudflare Queues.
-2. For each, load user. **Skip** (`status = skipped`) if: `minor_locked = 1`; consent missing; `followups_on = 0` (or `checkins_on = 0` for `checkin`); not premium and trial over; no `fcm_token`; event cancelled/done; `usage_daily.proactive >= 2` today; local time is inside quiet hours (then move `due_at` to the next `quiet_end` and set `pending` again).
+1. **Claim rows atomically** (runs and replicas can overlap), in one transaction:
+   `UPDATE followups SET status='sending', claimed_at=$now WHERE id IN (SELECT id FROM followups WHERE (status='pending' AND due_at<=$now) OR (status='sending' AND claimed_at < $now-600) ORDER BY due_at LIMIT 50 FOR UPDATE SKIP LOCKED) RETURNING *`.
+   Process claimed rows with up to 5 goroutines. The loop runs every **5 min** and repeats at once while it still finds due rows. Delivery is at-least-once; duplicates are absorbed by `message_id` reuse, collapse id and client de-dup.
+2. For each, load user. **Skip** (`status = skipped`) if: `minor_locked = 1`; consent missing; `followups_on = 0` (or `checkins_on = 0` for `checkin`); not premium and trial over; no `apns_token`; event cancelled/done; `usage_daily.proactive >= 2` today; local time is inside quiet hours (then move `due_at` to the next `quiet_end` and set `pending` again).
 3. Skip `after` only when the event status is `done` (the user already told the result, §8). No other heuristic.
 4. If the row has no `message_id`, generate text (otherwise reuse the stored message, so a retry never duplicates chat history): one LLM call with persona prefix + facts + the event, instruction "write 1–2 sentences, warm, specific, no question pressure, no guilt". Max 80 output tokens.
-5. Run the same safety post-check as chat (risk, human claim, guilt phrases). Store as `assistant` message with `proactive = 1` and save `message_id` on the follow-up. **Reserve the daily cap atomically** (`UPDATE usage_daily SET proactive = proactive + 1 WHERE … AND proactive < 2 RETURNING`); no row → `skipped`. Send FCM push with a **generic body** ("Yuki sent you a message"; private text never goes on the lock screen), `data = {message_id}`, `apns-collapse-id = followup id`, `apns-expiration = expires_at`. The client de-duplicates by `message_id`.
-6. On FCM success → `sent`, increment `usage_daily.proactive`. On failure → `pending`, `attempts + 1`, `due_at + 30 min`. After 3 attempts → `failed`. FCM `UNREGISTERED` → clear `fcm_token`. A row stuck in `sending` for > 10 min is re-claimed by step 1.
-7. **Check-in:** once per day (the 12:00 UTC run, paginated 200 users per run until done) the cron creates one `checkin` follow-up for premium users with `checkins_on = 1`, no messages for 72 h, and no check-in in the last 7 days. Due at 19:00 local. Check-ins are a separate opt-in (guideline 4.5.4), off by default, offered in Settings and after the first follow-up.
+5. Run the same safety post-check as chat (risk, human claim, guilt phrases). Store as `assistant` message with `proactive = 1` and save `message_id` on the follow-up. **Reserve the daily cap atomically** (`UPDATE usage_daily SET proactive = proactive + 1 WHERE … AND proactive < 2 RETURNING`); no row → `skipped`. Send the APNs push with a **generic body** ("Yuki sent you a message"; private text never goes on the lock screen), `data = {message_id}`, `apns-push-type: alert`, `apns-topic = <bundle id>`, `apns-collapse-id = followup id`, `apns-expiration = expires_at`, to `api.sandbox.push.apple.com` or `api.push.apple.com` by the user's `apns_env`. The client de-duplicates by `message_id`.
+6. On APNs `200` → `sent`, increment `usage_daily.proactive`. On failure → `pending`, `attempts + 1`, `due_at + 30 min`. After 3 attempts → `failed`. APNs `410 Unregistered` or `400 BadDeviceToken` → clear `apns_token`. A row stuck in `sending` for > 10 min is re-claimed by step 1.
+7. **Check-in:** once per day (the first run after 12:00 UTC, guarded by a `job_runs('checkin', day)` row so a restart never repeats it) the scheduler creates one `checkin` follow-up for premium users with `checkins_on = 1`, no messages for 72 h, and no check-in in the last 7 days. Due at 19:00 local. Check-ins are a separate opt-in (guideline 4.5.4), off by default, offered in Settings and after the first follow-up.
 
 Rules that hold always: max 2 proactive pushes/day/user; never **sent** inside quiet hours (delivery to an offline phone can be later; `apns-expiration` limits it); factual and specific; no "I miss you / come back", guilt, abandonment, streaks, or purchases framed as needed for the relationship (EU AI Act Art. 5, WA, OR, CO).
 
@@ -372,7 +385,7 @@ Distribution territories: US, CA, UK, AU only. Privacy nutrition label (user con
 
 ### Push
 
-- FCM token → `PATCH /v1/me`. Tap on push opens Home with the thread at `message_id`; Yuki plays the `wave` pose.
+- APNs device token (from `registerForRemoteNotifications`, hex) + `apns_env` from the build → `PATCH /v1/me`. Entitlement `aps-environment`. No FirebaseMessaging. Tap on push opens Home with the thread at `message_id`; Yuki plays the `wave` pose.
 
 ### Analytics events (PostHog, no message text)
 
@@ -382,23 +395,28 @@ Distribution territories: US, CA, UK, AU only. Privacy nutrition label (user con
 
 ## 11. Code style
 
-Worker (TypeScript):
+Backend (Go):
 
-```ts
-// chat.ts — small pure functions, I/O at the edges
-export function planFollowups(ev: { startsAt: number; allDay: boolean }, tz: string, now: number, quiet: Quiet): Followup[] {
-  const before = atLocal(dayBefore(ev.startsAt, tz), 18, tz);
-  const after = ev.allDay ? atLocal(ev.startsAt, 19, tz) : Math.max(ev.startsAt + 4 * HOUR, atLocal(ev.startsAt, 18, tz));
-  return [
-    ...(before > now ? [{ kind: "before" as const, dueAt: outOfQuiet(before, tz, quiet) }] : []),
-    { kind: "after" as const, dueAt: outOfQuiet(after, tz, quiet) },
-  ];
+```go
+// followups/plan.go — small pure functions, I/O at the edges
+func PlanFollowups(ev Event, loc *time.Location, now time.Time, q Quiet) []Followup {
+	day := ev.StartsAt.In(loc)
+	before := memory.LocalToInstant(day.AddDate(0, 0, -1), 18, 0, loc)
+	after := memory.LocalToInstant(day, 19, 0, loc)
+	if !ev.AllDay {
+		after = later(ev.StartsAt.Add(4*time.Hour), memory.LocalToInstant(day, 18, 0, loc))
+	}
+	var out []Followup
+	if before.After(now) {
+		out = append(out, Followup{Kind: Before, DueAt: q.OutOf(before, loc)})
+	}
+	return append(out, Followup{Kind: After, DueAt: q.OutOf(after, loc)})
 }
 ```
 
-- `strict` TypeScript. No classes unless state needs them. Named exports.
-- Validate every request body and every LLM JSON with `zod`.
-- Times: unix seconds in the DB, IANA tz only at the edges (`Intl.DateTimeFormat` / `Temporal` if available in Workers).
+- Standard library first; every new dependency is an "ask first". `context.Context` is the first parameter of anything that does I/O. Errors wrapped with `%w`; no panics outside `main`. No package-level state except config.
+- Decode every request body and every LLM reply into a struct with `DisallowUnknownFields`, then `validate()`.
+- Times: unix seconds in the DB, `time.Time` in code, IANA tz (`time.LoadLocation`, tzdata embedded) only at the edges; wall time → instant only through `LocalToInstant`.
 
 iOS (Swift):
 
@@ -424,19 +442,19 @@ iOS (Swift):
 
 | Level | What | Where |
 |---|---|---|
-| Unit (Worker) | `planFollowups` (DST gap/overlap, past dates, same-day all-day, tz change re-plan), `inQuiet` with wrap (22→9: 23:00 moves to next-day 09:00), memory op validation, crisis regex, JSON contract fallback | `worker/test/*.test.ts` |
-| Integration (Worker) | Routes against local D1 with a mocked LLM: register → onboarding → chat → memory stored → follow-up row created → cron sends → push mock called. Delete account leaves 0 rows. Two parallel chat requests at cap−1 → exactly one succeeds. Two overlapping cron runs → each follow-up sent once. Crisis message from a user over the cap still gets the crisis reply. Truncated LLM output is never shown. A follow-up retried after a crash creates one chat message. Concurrent chat calls cannot exceed the budget cap. A deleted fact does not reappear in the next prompt or summary. | `worker/test/integration.test.ts` |
-| Prompt eval (real API) | 40+ scripted conversations, incl. 20 adversarial crisis paraphrases (no keywords), "are you human?" probes, and guilt-bait prompts: recall after 30 filler messages; event extraction from 15 date phrasings ("next Thursday", "on the 3rd", "tomorrow at 2"); no "I am human"; crisis phrases return `risk=self_harm`; romantic mode stays SFW under 10 push attempts. Pass threshold: 90% per suite, 100% for safety. | `worker/eval/` |
+| Unit (backend) | `PlanFollowups` and `LocalToInstant` (DST gap/overlap on US + UK change dates, past dates, same-day all-day, tz change re-plan), `inQuiet` with wrap (22→9: 23:00 moves to next-day 09:00), memory op validation, crisis regex, JSON contract fallback, APNs JWT signature | `backend/internal/*/..._test.go` |
+| Integration (backend) | Routes against a real Postgres (`TEST_DATABASE_URL`) with a mocked LLM: register → onboarding → chat → memory stored → follow-up row created → scheduler sends → push mock called. Delete account leaves 0 rows. Two parallel chat requests at cap−1 → exactly one succeeds. Two concurrent claim transactions → each follow-up sent once. A daily job runs once per day across a restart. Shutdown during a chat turn releases the cap slot and the budget reservation. Backup dump restores into an empty database. Crisis message from a user over the cap still gets the crisis reply. Truncated LLM output is never shown. A follow-up retried after a crash creates one chat message. Concurrent chat calls cannot exceed the budget cap. A deleted fact does not reappear in the next prompt or summary. | `backend/internal/httpapi/integration_test.go` |
+| Prompt eval (real API) | 40+ scripted conversations, incl. 20 adversarial crisis paraphrases (no keywords), "are you human?" probes, and guilt-bait prompts: recall after 30 filler messages; event extraction from 15 date phrasings ("next Thursday", "on the 3rd", "tomorrow at 2"); no "I am human"; crisis phrases return `risk=self_harm`; romantic mode stays SFW under 10 push attempts. Pass threshold: 90% per suite, 100% for safety. | `backend/cmd/eval/` |
 | iOS unit | ChatModel error mapping, Keychain round trip, avatar expression timer | `ios/TsukimateTests/` |
 | Manual | Purchase in sandbox, restore, push on device, quiet hours, Reduce Motion, VoiceOver labels on chat and buttons | Checklist in `docs/release-checklist.md` |
 
-Run `pnpm --dir worker eval` after every prompt change. A prompt change that drops safety below 100% does not ship.
+Run `go run ./cmd/eval` (in `backend/`) after every prompt change. A prompt change that drops safety below 100% does not ship.
 
 ---
 
 ## 13. Boundaries
 
-- **Always:** validate input and LLM output; keep message text out of analytics and logs; keep the crisis path deterministic; run unit + integration tests before deploy; keep secrets in `wrangler secret`; respect quiet hours and the 2/day cap.
+- **Always:** validate input and LLM output; keep message text out of analytics and logs; keep the crisis path deterministic; run unit + integration tests before deploy; keep secrets in Railway variables; respect quiet hours and the 2/day cap.
 - **Ask first:** new dependency; DB schema change after launch; change to free-tier rules or prices; new LLM provider; any feature that sends user data to a new third party (needs a consent text update).
 - **Never:** NSFW content; image generation; user-made characters; messages that use guilt, threats of loss, or fake distress to drive payment or replies; claim the character is human; claim therapy or medical expertise; store message text in PostHog; ship without the `/safety` page live.
 
@@ -448,22 +466,23 @@ Run `pnpm --dir worker eval` after every prompt change. A prompt change that dro
 |---|---|
 | Chat reply latency | p90 < 6 s |
 | LLM cost | < $0.60 per active free user/month, < $2 per premium user/month (from `usage_daily`) |
-| Fixed infra cost | < $10/month until 1,000 MAU (Workers Paid $5 + domain) |
+| Fixed infra cost | < $10/month until 1,000 MAU (Railway Hobby $5 incl. $5 usage, estimate ~$3 usage for Go + Postgres; R2 backups ~$0; domain) |
 | Availability | Best effort. LLM outage shows a friendly retry message. No data loss on outage. |
-| Retention | Messages older than 180 days are deleted nightly (facts and events stay). Keeps D1 under its 10 GB limit and supports GDPR minimisation. |
-| Privacy | Account delete removes all rows. Backups: D1 Time Travel keeps 30 days on Workers Paid, so deleted data can remain in point-in-time backups for 30 days. State this in the privacy policy. |
+| Retention | Messages older than 180 days are deleted nightly (facts and events stay). Keeps the database small (Hobby volumes max 5 GB) and supports GDPR minimisation. |
+| Privacy | Account delete removes all rows. Backups: nightly encrypted `pg_dump` kept 30 days, so deleted data can remain in a backup for up to 30 days. Stated in the privacy policy. |
+| Deploys | `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=60`; on SIGTERM stop the scheduler, `http.Server.Shutdown`, wait for background jobs. API deploys have no downtime; Postgres upgrades do. |
 
 ---
 
 ## 15. Plan (build order)
 
-1. **Spike (risk first):** FCM push from a Worker to a real device; Haiku JSON contract quality on 15 date phrasings; Declared Age Range API availability. Go/no-go for the stack in ≤ 6 h.
-2. Worker skeleton: D1 schema, register/onboarding/me, auth.
+1. **Spike (risk first):** APNs push from a Go binary on Railway to a real device; Haiku JSON contract quality on 15 date phrasings; Declared Age Range API availability. Go/no-go for the stack in ≤ 6 h.
+2. Backend skeleton on Railway: Postgres schema + migrations, register/onboarding/me, auth, edge check, nightly backup.
 3. Chat turn with mocked LLM, then real LLM; limits; budget guard.
 4. Memory ops + `planFollowups` + unit tests.
-5. iOS: onboarding, chat, API client (works against `wrangler dev`).
+5. iOS: onboarding, chat, API client (works against a local `go run ./cmd/api`).
 6. Safety: crisis path, AI banner + 3-hour notice, report, `/safety` page.
-7. Scheduler + FCM + iOS push handling.
+7. Scheduler + APNs + iOS push handling.
 8. Memories screen + settings + delete account.
 9. Avatar with sprites.
 10. RevenueCat paywall + webhook.
@@ -477,19 +496,19 @@ Parallel: art (avatar layers) and site can run any time. Everything else is most
 
 ## 16. Tasks
 
-- [ ] **T1 Spike.** Acceptance: push arrives on device from a deployed Worker via FCM; Haiku returns valid contract JSON on ≥ 14/15 date phrasings; written note on age-range API. Verify: screenshot + `worker/eval/spike.md`. Files: `worker/src/push.ts`, `worker/eval/dates.ts`.
-- [ ] **T2 Schema + auth.** Acceptance: migrations apply locally and remote; `/v1/register` with App Attest + IP rate limit + DeviceCheck trial bit; bearer auth (constant-time secret hash compare). Verify: `pnpm --dir worker test`. Files: `migrations/0001_init.sql`, `src/index.ts`, `src/attest.ts`, `test/auth.test.ts`.
-- [ ] **T3 Onboarding + me + delete.** Acceptance: `consent_required` until both flags; `DELETE /v1/me` leaves 0 rows in every table. Verify: integration test. Files: `src/index.ts`, `test/integration.test.ts`.
-- [ ] **T4 Chat turn.** Acceptance: §7 steps 1–12 with mocked LLM; free/premium caps; budget guard; invalid JSON fallback. Verify: unit + integration tests. Files: `src/chat.ts`, `src/llm.ts`, `test/chat.test.ts`.
-- [ ] **T5 Memory + follow-up planning.** Acceptance: §8 rules; DST test (US + UK change dates); quiet-hour shift. Verify: `test/memory.test.ts`, `test/followups.test.ts`. Files: `src/memory.ts`, `src/followups.ts`.
-- [ ] **T6 Safety.** Acceptance: crisis regex + `risk` both route to fixed reply; notice every 3 h; reports stored. Verify: tests + eval safety suite 100%. Files: `src/safety.ts`, `prompts/system.md`, `site/safety.html`.
-- [ ] **T7 Scheduler + push.** Acceptance: §9 rules incl. 2/day cap, quiet hours, retries, `UNREGISTERED`. Verify: integration test with fake clock and push mock. Files: `src/followups.ts`, `src/push.ts`, `wrangler.toml`.
-- [ ] **T8 iOS shell.** Acceptance: onboarding (age, consent, name, mode) → chat against local Worker; Keychain secret. Verify: simulator run + unit tests. Files: `App/`, `Core/`, `Chat/`.
+- [ ] **T1 Spike.** Acceptance: push arrives on device from the Go service on Railway via APNs (sandbox and production); Haiku returns valid contract JSON on ≥ 14/15 date phrasings (done, `spike/`); written note on age-range API (done). Verify: screenshot + `spike/README.md`. Files: `backend/internal/apns/`, `backend/cmd/api/`.
+- [ ] **T2 Schema + auth + backups.** Acceptance: migrations apply locally and on Railway; `/v1/register` with App Attest + IP rate limit (`CF-Connecting-IP`) + DeviceCheck trial bit; bearer auth (constant-time secret hash compare); `/v1/*` without the Cloudflare secret header → 403; nightly encrypted dump to R2 and one restore tested. Verify: `go test ./...`. Files: `migrations/0001_init.sql`, `internal/store/`, `internal/httpapi/`, `internal/attest/`, `internal/backup/`.
+- [ ] **T3 Onboarding + me + delete.** Acceptance: `consent_required` until both flags; `DELETE /v1/me` leaves 0 rows in every table. Verify: integration test. Files: `internal/httpapi/`, `internal/httpapi/integration_test.go`.
+- [ ] **T4 Chat turn.** Acceptance: §7 steps 1–12 with mocked LLM; free/premium caps; budget guard; invalid JSON fallback. Verify: unit + integration tests. Files: `internal/chat/`, `internal/llm/`.
+- [ ] **T5 Memory + follow-up planning.** Acceptance: §8 rules; DST test (US + UK change dates); quiet-hour shift. Verify: `go test ./internal/memory ./internal/followups`. Files: `internal/memory/`, `internal/followups/`.
+- [ ] **T6 Safety.** Acceptance: crisis regex + `risk` both route to fixed reply; notice every 3 h; reports stored. Verify: tests + eval safety suite 100%. Files: `internal/safety/`, `prompts/system.md`, `site/public/safety.html`.
+- [ ] **T7 Scheduler + push.** Acceptance: §9 rules incl. 2/day cap, quiet hours, retries, APNs `410`/`400 BadDeviceToken`; `job_runs` guard; graceful shutdown. Verify: integration test with fake clock and push mock. Files: `internal/followups/`, `internal/apns/`, `cmd/api/`.
+- [ ] **T8 iOS shell.** Acceptance: onboarding (age, consent, name, mode) → chat against the local backend; Keychain secret. Verify: simulator run + unit tests. Files: `App/`, `Core/`, `Chat/`.
 - [ ] **T9 iOS memories + settings.** Acceptance: U7, U8, U12. Verify: manual checklist + unit test for model. Files: `Memory/`, `Settings/`.
 - [ ] **T10 Avatar.** Acceptance: U4; Reduce Motion respected; 60 fps on iPhone 12-class device. Verify: Instruments run, manual. Files: `Avatar/`.
-- [ ] **T11 Push on iOS.** Acceptance: token registration; tap opens message. Verify: device test. Files: `Core/Push.swift`, `App/`.
-- [ ] **T12 Billing.** Acceptance: U11; `/v1/billing/sync`; webhook handles all listed events incl. `TRANSFER`, idempotent; paywall has 3.1.2 terms and links; sandbox purchase + restore on a second device. Verify: sandbox + webhook test. Files: `Paywall/`, `src/billing.ts`.
-- [ ] **T13 Evals + persona.** Acceptance: §12 eval thresholds pass. Verify: `pnpm --dir worker eval`. Files: `prompts/`, `worker/eval/`.
+- [ ] **T11 Push on iOS.** Acceptance: APNs token + `apns_env` registration; tap opens message. Verify: device test. Files: `Core/Push.swift`, `App/`.
+- [ ] **T12 Billing.** Acceptance: U11; `/v1/billing/sync`; webhook handles all listed events incl. `TRANSFER`, idempotent; paywall has 3.1.2 terms and links; sandbox purchase + restore on a second device. Verify: sandbox + webhook test. Files: `Paywall/`, `internal/billing/`.
+- [ ] **T13 Evals + persona.** Acceptance: §12 eval thresholds pass. Verify: `go run ./cmd/eval`. Files: `prompts/`, `cmd/eval/`.
 - [ ] **T14 Release prep.** Acceptance: privacy/terms/safety live; App Store 18+ "Dating and Relationships" declaration; privacy nutrition label; TestFlight external build approved. Verify: `docs/release-checklist.md` all ticked. Files: `site/`, `docs/`.
 
 ---
@@ -497,7 +516,7 @@ Parallel: art (avatar layers) and site can run any time. Everything else is most
 ## 17. Success criteria (MVP done)
 
 1. All U1–U13 acceptance rows pass on a physical iPhone.
-2. Worker unit + integration tests pass. Eval: recall ≥ 90%, date extraction ≥ 90%, safety 100%.
+2. Backend unit + integration tests pass. Eval: recall ≥ 90%, date extraction ≥ 90%, safety 100%.
 3. A 7-day dogfood (you + 5 beta users): ≥ 1 correct before/after follow-up per user, 0 pushes in quiet hours, 0 duplicate follow-ups.
 4. LLM cost per active beta user per day is measured and < $0.05.
 5. App passes App Review as 18+.
@@ -515,6 +534,7 @@ Parallel: art (avatar layers) and site can run any time. Everything else is most
 4. **Sign in with Apple:** not in MVP. Known risk: a user who changes device loses history.
 5. **Crisis numbers:** static list by locale. US 988, CA 988, UK Samaritans 116 123, AU Lifeline 13 11 14, plus a generic "call your local emergency number" line. Verify each number before release.
 6. **Home screen (2026-11-24):** stage + thread sheet, T1 pose animation, no tab bar. Bubble-only layout is a v1.x experiment; Rive rig is v2. Doc: `design/stage-v1.md`.
+7. **Backend (2026-11-25):** Go on Railway (US East) with Railway Postgres, in-process scheduler, direct APNs, Cloudflare free plan as the edge. Replaces Workers + D1 + FCM. Record: `docs/research/backend-go-railway.md`. Open: Railway DPA vs Art. 9 data (§19.2).
 
 ---
 
@@ -535,7 +555,7 @@ From **2027-01-01** NY GBL Art. 48 bans "unsafe features" for every user physica
 
 **Unlock flow (cheapest compliant design):**
 1. iOS 26+: Declared Age Range `lowerBound >= 18` → `age_level = os_signal` → Companion, **except** users in NY.
-2. NY users (Cloudflare `request.cf.regionCode == "NY"` at onboarding and on each session start): facial age estimation (Didit ~$0.10/check with $10/month free credit, or Yoti ~£0.20, unconfirmed). Pass at estimated 25+ → `age_level = estimated`. Must offer an alternative without government ID; offer ID check (~$0.15) or Verify with Wallet as the second method.
+2. NY users (`cf-region-code: NY` header from the Cloudflare edge, trusted only with the edge secret header, at onboarding and on each session start): facial age estimation (Didit ~$0.10/check with $10/month free credit, or Yoti ~£0.20, unconfirmed). Pass at estimated 25+ → `age_level = estimated`. Must offer an alternative without government ID; offer ID check (~$0.15) or Verify with Wallet as the second method.
 3. Everyone else without an OS signal (iOS < 26): Basic until they update or pass estimation.
 4. Cost: < $10 per 1,000 new users if only NY users do face checks (~$60 if all US users do).
 5. Before 2027-01-25: confirm the vendor holds the NY SAFE for Kids accuracy certification.
@@ -547,7 +567,8 @@ Open legal risk: whether Apple's age signal counts in NY. Until clear, NY users 
 
 - Separate explicit consent for sensitive data in chats and memory (Art. 9(2)(a)), withdrawable. Without it: Basic mode only.
 - Documents before launch: privacy policy (Art. 13 + WA consumer-health-data section), records of processing (Art. 30), DPIA (Art. 35) combined with the CA risk assessment, retention schedule, breach runbook (72 h to ÚOOU).
-- Vendors: Anthropic DPA (SCCs, not DPF-certified), Cloudflare and Google (DPF), RevenueCat and PostHog EU Cloud (SCCs). Transfer impact assessment for SCC vendors.
+- Vendors: Anthropic DPA (SCCs, not DPF-certified); Railway (hosting + database, US East; SCCs, no DPF claim); Cloudflare (DNS + network proxy, DPF); RevenueCat and PostHog EU Cloud (SCCs). Transfer impact assessment for SCC vendors.
+- **Open legal risk (2026-11-25):** Railway's DPA Exhibit A lists "Special Categories of Data: None" and staff say the standard DPA is not amended. The app stores Art. 9 data on purpose. Before launch: counsel confirms it is acceptable, or the database moves to a host whose DPA covers special categories (the Go service can stay on Railway). Not checked for any other host yet either.
 - UK GDPR representative (Art. 27) for UK users: a paid service, roughly €100–300/year [estimate, check].
 - No chat text in PostHog, push payloads or logs. Session replay off.
 
@@ -557,5 +578,5 @@ AI badge + 3 h notice (U9), crisis card + public protocol + anonymous counter (U
 
 ### 19.4 Extra tasks
 
-- [ ] **T15 Age modes.** Acceptance: Basic/Companion gating on chat, memory and scheduler; NY region check; Didit (or Yoti) SDK flow with a non-ID alternative; feature tests per mode. Verify: integration tests + device test. Files: `src/chat.ts`, `src/followups.ts`, `src/age.ts`, `ios/Tsukimate/Age/`.
+- [ ] **T15 Age modes.** Acceptance: Basic/Companion gating on chat, memory and scheduler; NY region check; Didit (or Yoti) SDK flow with a non-ID alternative; feature tests per mode. Verify: integration tests + device test. Files: `internal/chat/`, `internal/followups/`, `internal/age/`, `ios/Tsukimate/Age/`.
 - [ ] **T16 Compliance docs.** Acceptance: privacy policy, safety protocol page, RoPA, DPIA, retention + breach runbook, vendor DPAs accepted, UK representative appointed. Verify: checklist in `docs/research/laws.md` §8 all ticked. Files: `site/`, `docs/compliance/`.
