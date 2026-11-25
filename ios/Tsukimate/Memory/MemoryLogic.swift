@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 /// Pure text and grouping rules for M1/M2, kept out of the views so tests can pin them.
 enum MemoryText {
@@ -43,6 +44,20 @@ enum MemoryText {
             if case .plan(let date, _) = m.kind { upcoming.append((date, m)) } else { about.append(m) }
         }
         return (upcoming.sorted { $0.0 < $1.0 }.map(\.1), about)
+    }
+}
+
+extension MemoryText {
+    struct Group { let title: String; let icon: String; let tint: Color; let items: [Memory] }
+    /// "About you" split by area of life (People, Likes, Life), empty groups dropped.
+    static func groups(_ about: [Memory]) -> [Group] {
+        let people = about.filter { $0.kind == .person }
+        let likes = about.filter { $0.kind == .like }
+        let life = about.filter { $0.kind == .life }
+        return [Group(title: "People", icon: "person.2.fill", tint: Color(red: 0.93, green: 0.42, blue: 0.62), items: people),
+                Group(title: "Likes", icon: "heart.fill", tint: Color(red: 0.92, green: 0.45, blue: 0.4), items: likes),
+                Group(title: "Life", icon: "leaf.fill", tint: Color(red: 0.2, green: 0.68, blue: 0.66), items: life)]
+            .filter { !$0.items.isEmpty }
     }
 }
 

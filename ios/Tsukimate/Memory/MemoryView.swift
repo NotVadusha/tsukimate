@@ -35,50 +35,72 @@ struct MemoryView: View {
 
     // MARK: Loaded
 
+    /// One gutter for title, subtitle, section labels and cards, so everything lines up with the large title.
+    private let gutter: CGFloat = 16
+
     private var list: some View {
         let s = MemoryText.sections(app.memories)
-        return List {
-            if app.isBasic { basicBanner } else {
-                Section {
-                    Text("Everything Yuki remembers about you. Edit or forget anything.")
+        let groups = MemoryText.groups(s.aboutYou)
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 26) {
+                if app.isBasic { basicBanner } else {
+                    Text("Everything Yuki remembers about you. Tap to edit, hold to forget.")
                         .font(.subheadline).foregroundStyle(Theme.textSecondary)
                 }
-                .listRowBackground(Color.clear)
-                .listRowInsets(.init(top: 0, leading: 20, bottom: 4, trailing: 20))
-            }
-            if !s.upcoming.isEmpty {
-                Section("Upcoming") { ForEach(s.upcoming) { row($0) } }.nightRow()
-            }
-            Section {
-                ForEach(s.aboutYou) { row($0) }
-            } header: {
-                if !s.aboutYou.isEmpty { Text("About you") }
-            } footer: {
+                if !s.upcoming.isEmpty {
+                    section("Upcoming") {
+                        ForEach(Array(s.upcoming.enumerated()), id: \.element.id) { i, m in
+                            if i > 0 { divider(inset: 66) }
+                            PlanRow(memory: m, onTurnOn: turnOnNotifications, onPremium: { showPaywall = true })
+                                .modifier(MemoryActions(memory: m, edit: { editing = m }, forget: { forgetting = m }))
+                        }
+                    }
+                }
+                ForEach(groups, id: \.title) { g in
+                    section(g.title, icon: g.icon, tint: g.tint) {
+                        ForEach(Array(g.items.enumerated()), id: \.element.id) { i, m in
+                            if i > 0 { divider(inset: 16) }
+                            FactRow(memory: m)
+                                .modifier(MemoryActions(memory: m, edit: { editing = m }, forget: { forgetting = m }))
+                        }
+                    }
+                }
                 if app.isBasic {
                     Text("Yuki forgets these when this session ends.")
-                        .frame(maxWidth: .infinity).multilineTextAlignment(.center).padding(.top, 8)
+                        .font(.footnote).foregroundStyle(Theme.textTertiary)
+                        .frame(maxWidth: .infinity)
                 }
             }
-            .nightRow()
+            .padding(.horizontal, gutter)
+            .padding(.bottom, 32)
         }
-        .nightList()
+        .background(NightBackground())
+        .confirmationDialog(forgetting.map { "Forget “\($0.text)”?" } ?? "", isPresented: forgetShown, titleVisibility: .visible, presenting: forgetting) { m in
+            Button("Forget", role: .destructive) { app.memories.removeAll { $0.id == m.id } }
+        } message: { m in
+            Text(MemoryText.forgetMessage(m))
+        }
     }
 
-    private func row(_ m: Memory) -> some View {
-        MemoryRow(memory: m, onOpen: { editing = m }, onForget: { forgetting = m },
-                  onTurnOn: turnOnNotifications, onPremium: { showPaywall = true })
-            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                Button("Forget", systemImage: "trash", role: .destructive) { forgetting = m }
-            }
-            .confirmationDialog("Forget “\(m.text)”?", isPresented: forgetBinding(m), titleVisibility: .visible) {
-                Button("Forget", role: .destructive) { app.memories.removeAll { $0.id == m.id } }
-            } message: {
-                Text(MemoryText.forgetMessage(m))
-            }
+    private var forgetShown: Binding<Bool> {
+        Binding(get: { forgetting != nil }, set: { if !$0 { forgetting = nil } })
     }
 
-    private func forgetBinding(_ m: Memory) -> Binding<Bool> {
-        Binding(get: { forgetting?.id == m.id }, set: { if !$0 { forgetting = nil } })
+    private func section<Content: View>(_ title: String, icon: String? = nil, tint: Color = Theme.lilac, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) {
+                if let icon { Image(systemName: icon).font(.caption.weight(.bold)).foregroundStyle(tint) }
+                Text(title).font(Theme.headline).foregroundStyle(Theme.textPrimary)
+            }
+            .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 0) { content() }
+                .background(Theme.nightRaised, in: .rect(cornerRadius: 20))
+                .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(Theme.nightLine))
+        }
+    }
+
+    private func divider(inset: CGFloat) -> some View {
+        Rectangle().fill(Theme.nightLine).frame(height: 0.5).padding(.leading, inset)
     }
 
     private func turnOnNotifications() {
@@ -88,20 +110,19 @@ struct MemoryView: View {
     }
 
     private var basicBanner: some View {
-        Section {
-            HStack(alignment: .top, spacing: 14) {
-                IconTile(systemName: "moon.zzz.fill", tint: RowTint.grey)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Basic mode keeps nothing long-term").font(Theme.headline)
-                    Text("Yuki remembers this session only. Memory and follow-ups need Companion mode.")
-                        .font(.subheadline).foregroundStyle(Theme.textSecondary)
-                    Button("Why, and how to turn on memory") { showBasic = true }
-                        .buttonStyle(.textLink)
-                }
+        HStack(alignment: .top, spacing: 14) {
+            IconTile(systemName: "moon.zzz.fill", tint: RowTint.grey)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Basic mode keeps nothing long-term").font(Theme.headline)
+                Text("Yuki remembers this session only. Memory and follow-ups need Companion mode.")
+                    .font(.subheadline).foregroundStyle(Theme.textSecondary)
+                Button("Why, and how to turn on memory") { showBasic = true }
+                    .buttonStyle(.textLink)
             }
-            .padding(.vertical, 6)
         }
-        .listRowBackground(Theme.indigo.opacity(0.7))
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.indigo.opacity(0.7), in: .rect(cornerRadius: 20))
     }
 
     // MARK: Other phases
@@ -139,114 +160,98 @@ struct MemoryView: View {
     }
 }
 
-/// One memory: plan rows show a date tile and the follow-up status; the rest show a kind icon.
-struct MemoryRow: View {
+/// Tap = edit, long-press = Edit / Forget, plus VoiceOver actions. No per-row ⋯ (it repeated on every row).
+private struct MemoryActions: ViewModifier {
     let memory: Memory
-    var onOpen: () -> Void
-    var onForget: () -> Void
-    var onTurnOn: () -> Void
-    var onPremium: () -> Void
-    @ScaledMetric(relativeTo: .body) private var tile: CGFloat = 46
-    @Environment(\.dynamicTypeSize) private var typeSize
+    let edit: () -> Void
+    let forget: () -> Void
+    func body(content: Content) -> some View {
+        Button(action: edit) { content.contentShape(.rect) }
+            .buttonStyle(RowPressStyle())
+            .contextMenu {
+                Button("Edit", systemImage: "pencil", action: edit)
+                Button("Forget", systemImage: "trash", role: .destructive, action: forget)
+            }
+            .accessibilityHint("Edit")
+            .accessibilityAction(named: "Forget", forget)
+    }
+}
+
+private struct RowPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.background(configuration.isPressed ? Color.white.opacity(0.06) : .clear)
+    }
+}
+
+/// Upcoming plan: compact date chip, title, and one line with time + follow-up status.
+struct PlanRow: View {
+    let memory: Memory
+    var onTurnOn: () -> Void = {}
+    var onPremium: () -> Void = {}
+    @ScaledMetric(relativeTo: .body) private var chip: CGFloat = 38
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            mainLine
-            statusLine
-        }
-        .accessibilityActions {
-            Button("Forget", action: onForget)
-            if memory.followup == .notificationsOff { Button("Turn on notifications", action: onTurnOn) }
-            if memory.followup == .needsPremium { Button("See Premium", action: onPremium) }
-        }
-    }
-
-    private var mainLine: some View {
         HStack(spacing: 12) {
-            Button(action: onOpen) {
-                HStack(spacing: 14) {
-                    leading
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(memory.text).font(.body.weight(.medium)).foregroundStyle(Theme.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if let date = memory.planDate {
-                            Text(date.formatted(date: .omitted, time: .shortened)).font(.subheadline).foregroundStyle(Theme.textSecondary)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            if let date = memory.planDate {
+                VStack(spacing: -1) {
+                    Text(date.formatted(.dateTime.weekday(.abbreviated)).uppercased())
+                        .font(.system(size: 10, weight: .bold, design: .rounded)).foregroundStyle(Theme.moon)
+                    Text(date.formatted(.dateTime.day())).font(.system(.headline, design: .rounded, weight: .bold))
                 }
-                .contentShape(.rect)
+                .frame(width: chip, height: chip)
+                .background(Theme.indigo, in: .rect(cornerRadius: 10))
+                .accessibilityHidden(true)
             }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(memory.text).font(.body.weight(.medium)).foregroundStyle(Theme.textPrimary).lineLimit(2)
+                subline
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            switch memory.followup {
+            case .notificationsOff: pill("Turn on", onTurnOn)
+            case .needsPremium: pill("See plans", onPremium)
+            default: EmptyView()
+            }
+        }
+        .padding(.horizontal, 14).padding(.vertical, 11)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(accessibilityText)
+    }
+
+    private var subline: some View {
+        HStack(spacing: 5) {
+            if let d = memory.planDate {
+                Text(d.formatted(date: .omitted, time: .shortened)).foregroundStyle(Theme.textSecondary)
+            }
+            if let status = shortStatus {
+                Text("·").foregroundStyle(Theme.textTertiary)
+                Image(systemName: statusIcon).font(.caption2.weight(.semibold))
+                Text(status)
+            }
+        }
+        .font(.footnote)
+        .foregroundStyle(statusColor)
+        .lineLimit(1)
+    }
+
+    /// Short form for the row ("asks Fri 19:00"); the full sentence stays in VoiceOver and M2.
+    private var shortStatus: String? {
+        switch memory.followup {
+        case .scheduled(let d): "asks \(MemoryText.when(d))"
+        case .notificationsOff: "notifications off"
+        case .needsPremium: "needs Premium"
+        case .followupsOff: "no follow-up"
+        case .none: nil
+        }
+    }
+
+    private func pill(_ title: String, _ run: @escaping () -> Void) -> some View {
+        Button(title, action: run)
+            .font(.footnote.weight(.semibold)).foregroundStyle(Theme.ink)
+            .padding(.horizontal, 12).frame(minHeight: 30)
+            .background(Theme.moon, in: .capsule)
+            .contentShape(.rect.inset(by: -8))
             .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(accessibilityText)
-            .accessibilityHint("Edit")
-
-            Menu {
-                Button("Edit", systemImage: "pencil", action: onOpen)
-                Button("Forget", systemImage: "trash", role: .destructive, action: onForget)
-            } label: {
-                Image(systemName: "ellipsis").font(.body.weight(.semibold)).foregroundStyle(Theme.textTertiary)
-                    .frame(width: 44, height: 44).contentShape(.rect)
-            }
-            .buttonStyle(.borderless)
-            .accessibilityLabel("More for \(memory.text)")
-        }
-        .padding(.vertical, 2)
-        .alignmentGuide(.listRowSeparatorLeading) { _ in tile + 14 }
-    }
-
-    @ViewBuilder private var leading: some View {
-        if let date = memory.planDate {
-            VStack(spacing: 0) {
-                Text(date.formatted(.dateTime.weekday(.abbreviated)).uppercased())
-                    .font(.caption2.weight(.bold)).foregroundStyle(Theme.moon)
-                Text(date.formatted(.dateTime.day())).font(.system(.title3, design: .rounded, weight: .bold))
-            }
-            .frame(width: tile, height: tile * 1.05)
-            .background(Theme.indigo, in: .rect(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.nightLine))
-            .accessibilityHidden(true)
-        } else {
-            let tint: Color = switch memory.kind {
-            case .person: RowTint.pink
-            case .like: RowTint.red
-            default: RowTint.teal
-            }
-            IconTile(systemName: memory.icon.name, tint: tint)
-                .frame(width: tile)
-        }
-    }
-
-    /// Follow-up status under a plan; actionable statuses carry their own 44 pt button.
-    @ViewBuilder private var statusLine: some View {
-        if let text = MemoryText.followup(memory.followup) {
-            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 6))
-            layout {
-                Label { Text(text) } icon: { Image(systemName: statusIcon) }
-                    .labelStyle(StatusLabelStyle())
-                    .fixedSize(horizontal: false, vertical: true)
-                    .font(.footnote.weight(.medium))
-                switch memory.followup {
-                case .notificationsOff: action("Turn on", onTurnOn)
-                case .needsPremium: action("See plans", onPremium)
-                default: EmptyView()
-                }
-                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-            }
-            .foregroundStyle(statusColor)
-            .padding(.leading, tile + 14)
-            .frame(minHeight: 28)
-            .accessibilityElement(children: .contain)
-        }
-    }
-
-    private func action(_ title: String, _ run: @escaping () -> Void) -> some View {
-        HStack(spacing: 6) {
-            if !typeSize.isAccessibilitySize { Text("·").accessibilityHidden(true) }
-            Button(title, action: run).font(.footnote.weight(.semibold)).buttonStyle(.borderless)
-                .foregroundStyle(Theme.lilac).contentShape(.rect.inset(by: -10))
-        }
     }
 
     private var statusIcon: String {
@@ -262,22 +267,27 @@ struct MemoryRow: View {
         switch memory.followup {
         case .scheduled: Theme.lilac
         case .notificationsOff, .needsPremium: Theme.moon
-        default: Theme.textSecondary
+        default: Theme.textTertiary
         }
     }
 
     private var accessibilityText: String {
         var parts = [memory.text]
         if let d = memory.planDate { parts.append(d.formatted(.dateTime.weekday(.wide).month().day().hour().minute())) }
-        else { parts.insert(memory.icon.label, at: 0) }
         if let s = MemoryText.followup(memory.followup) { parts.append(s) }
         return parts.joined(separator: ", ")
     }
 }
 
-private struct StatusLabelStyle: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) { configuration.icon; configuration.title }
+/// A fact about you: one clean line, the group header carries the icon.
+struct FactRow: View {
+    let memory: Memory
+    var body: some View {
+        Text(memory.text)
+            .font(.body).foregroundStyle(Theme.textPrimary)
+            .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
+            .padding(.horizontal, 16).padding(.vertical, 12)
+            .accessibilityLabel("\(memory.icon.label), \(memory.text)")
     }
 }
 
