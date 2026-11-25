@@ -31,7 +31,7 @@ struct MeetYukiView: View {
             }
         } actions: {
             if !app.isBasic {
-                Text("14 free days, then plans from $9.99/mo. No card now.")
+                Text("14 free days, then plans from \(Plan.monthly.priceText)/mo. No card now.")
                     .font(.footnote)
                     .foregroundStyle(Theme.textSecondary)
                     .multilineTextAlignment(.center)

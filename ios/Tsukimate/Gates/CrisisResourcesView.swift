@@ -117,12 +117,24 @@ struct CrisisResourcesView: View {
     }
 
     private func action(_ title: String, _ icon: String, label: String, _ run: @escaping () -> Void) -> some View {
-        Button(action: run) {
-            Label(title, systemImage: icon).font(.subheadline.weight(.semibold))
-                .frame(maxWidth: .infinity, minHeight: 44)
+        // "Call" is the primary action everywhere crisis help appears (same role as the C5 card): a filled capsule.
+        Group {
+            if title == "Call" {
+                Button(action: run) {
+                    Label(title, systemImage: icon).font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .foregroundStyle(Theme.ink)
+                        .background(Theme.lilac, in: .capsule)
+                }
+            } else {
+                Button(action: run) {
+                    Label(title, systemImage: icon).font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .glassEffect(.regular.interactive(), in: .capsule)
+                .foregroundStyle(Theme.textPrimary)
+            }
         }
-        .glassEffect(.regular.interactive(), in: .capsule)
-        .foregroundStyle(Theme.textPrimary)
         .accessibilityLabel(label)
     }
 
