@@ -50,8 +50,8 @@ struct MemorySettingsTests {
         #expect(!MemoryText.forgetMessage(quiet).contains("message you"))
     }
 
-    @Test func priceUsesLocaleCurrency() {
-        #expect(Price.fromMonthly == " from \(Decimal(string: "9.99")!.formatted(.currency(code: Price.currencyCode))) a month")
+    @Test func settingsPriceMatchesThePaywall() {
+        #expect(Price.fromMonthly == " from \(Plan.monthly.priceText) a month")
     }
 
     @Test func membershipHeaderCopy() {
