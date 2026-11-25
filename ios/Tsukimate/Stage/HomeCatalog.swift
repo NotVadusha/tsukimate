@@ -41,6 +41,15 @@ import SwiftUI
             ScreenEntry("C1-crisis", "Crisis card pinned") { _ in
                 home(m([Message(role: .user, text: "i don't really see the point anymore", day: "Today 23:12")], pose: .calm, crisis: true), room: .night)
             },
+            ScreenEntry("C1-firstrun", "First chat, week chips") { app in
+                let model = StageModel(source: FirstRunReplySource(basic: false), messages: [
+                    Message(role: .yuki, text: FirstRunReplySource.opening, day: "Today"),
+                    Message(role: .user, text: "Alex"),
+                    Message(role: .yuki, text: "Nice to meet you, Alex. So — what does your week look like?"),
+                ], pose: .idle)
+                model.setChipsForPreview(FirstRunReplySource.weekChips)
+                return HomeWithSheets(model: model, notice: true)
+            },
             ScreenEntry("C2", "About Yuki") { _ in YukiSheet() },
             ScreenEntry("C4", "Report message") { _ in ReportSheet(message: convo[2], reason: "Wrong or made up", phase: .editing) },
             ScreenEntry("C4-failed", "Report failed") { _ in ReportSheet(message: convo[2], reason: "Harmful", phase: .failed) },

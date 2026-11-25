@@ -138,3 +138,27 @@ struct CrisisTests {
     }
 }
 private struct StubSourceForCrisis: ReplySource { func reply(to text: String) async throws -> Reply { Reply(text: "I'm here.") } }
+
+@Suite("First run")
+@MainActor
+struct FirstRunTests {
+    @Test func nameThenChipsThenFollowupOfferSavesAndAsksForNotifications() async {
+        let m = StageModel(source: FirstRunReplySource(basic: false), messages: [Message(role: .yuki, text: FirstRunReplySource.opening)], sleep: { _ in await Task.yield() })
+        m.draft = "Alex"; await m.send()
+        #expect(m.messages.last?.text.contains("Alex") == true)
+        #expect(m.chips == FirstRunReplySource.weekChips)
+        await m.sendChip("Nothing big this week")
+        #expect(m.chips.first == "Yes, ask me")
+        await m.sendChip("Yes, ask me")
+        #expect(m.wantsNotificationAsk)
+        #expect(m.messages.last?.savedNote != nil)
+    }
+
+    @Test func basicModeNeverOffersAFollowup() async {
+        let m = StageModel(source: FirstRunReplySource(basic: true), sleep: { _ in await Task.yield() })
+        m.draft = "Alex"; await m.send()
+        await m.sendChip("Nothing big this week")
+        #expect(m.chips.isEmpty)
+        #expect(!m.wantsNotificationAsk)
+    }
+}

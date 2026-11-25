@@ -20,10 +20,11 @@ final class AppState {
     enum RomanceMode: String, CaseIterable, Identifiable { case friend = "Friend", sweeter = "Something sweeter"; var id: String { rawValue } }
 
     var onboarded = false
+    var firstChat = false
     var mode: Mode = .companion
     var membership: Membership = .freeDays(left: 9)
     var romance: RomanceMode = .friend
-    var notificationPermission: NotificationPermission = .allowed
+    var notificationPermission: NotificationPermission = .notDetermined
     var followupsOn = true
     var quietStart = DateComponents(hour: 22, minute: 0)
     var quietEnd = DateComponents(hour: 9, minute: 0)

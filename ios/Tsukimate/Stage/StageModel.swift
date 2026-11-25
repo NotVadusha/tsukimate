@@ -19,6 +19,10 @@ struct Reply: Sendable, Equatable {
     var text: String
     var expression: String = "neutral"
     var memorySaved: String? = nil
+    /// Quick replies offered under the thread (first-run chips, yes/no).
+    var chips: [String] = []
+    /// A plan or requested follow-up was saved: the app may show the O6 notifications ask once.
+    var followupSaved = false
 }
 
 protocol ReplySource: Sendable {
@@ -55,6 +59,9 @@ final class StageModel {
     private(set) var busy = false
     /// C5: once shown, the crisis card stays pinned at the top of the thread for the session.
     private(set) var crisisPinned = false
+    private(set) var chips: [String] = []
+    /// Set when a reply saved a follow-up; HomeView shows O6 once and clears it.
+    var wantsNotificationAsk = false
     var draft = "" { didSet { userTyping(!draft.isEmpty) } }
 
     private let source: ReplySource
@@ -102,6 +109,7 @@ final class StageModel {
         guard !text.isEmpty, !busy else { return }
         busy = true
         draft = ""
+        chips = []
         messages.append(Message(role: .user, text: text))
         pose = .think
         defer { busy = false }
@@ -128,6 +136,8 @@ final class StageModel {
         }
         revealing = nil
         mouthFrame = 0
+        chips = reply.chips
+        if reply.followupSaved { wantsNotificationAsk = true }
         if reply.expression == "happy" {
             pose = .happy
             await sleep(.seconds(1.1))
@@ -169,6 +179,13 @@ final class StageModel {
             await sleep(.milliseconds(680))
             if !sheetRaised { ledge = nil }
         }
+    }
+
+    func setChipsForPreview(_ c: [String]) { chips = c }
+
+    func sendChip(_ text: String) async {
+        draft = text
+        await send()
     }
 
     func blink() async {

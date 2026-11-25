@@ -19,9 +19,9 @@ struct TsukimateApp: App {
                 if let id = ScreenCatalog.requested, let entry = ScreenCatalog.entry(id) {
                     entry.make(app)                       // design review / screenshots
                 } else if app.onboarded || ScreenCatalog.requested == "home" {
-                    RootHome()
+                    RootHome(firstRun: app.firstChat, basic: app.isBasic)
                 } else {
-                    OnboardingFlow { withAnimation { app.onboarded = true } }
+                    OnboardingFlow { app.firstChat = true; withAnimation { app.onboarded = true } }
                 }
             }
             .environment(app)
@@ -35,7 +35,14 @@ struct TsukimateApp: App {
 /// Home plus every sheet it can open.
 struct RootHome: View {
     @Environment(Router.self) private var router
-    @State private var model = StageModel(source: FakeReplySource())
+    @State private var model: StageModel
+
+    /// After onboarding the first chat is scripted (name → week → chips); otherwise a normal session.
+    init(firstRun: Bool = false, basic: Bool = false) {
+        _model = State(initialValue: firstRun
+            ? StageModel(source: FirstRunReplySource(basic: basic), messages: [Message(role: .yuki, text: FirstRunReplySource.opening, day: "Today")])
+            : StageModel(source: FakeReplySource()))
+    }
 
     var body: some View {
         @Bindable var router = router

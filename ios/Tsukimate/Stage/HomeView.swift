@@ -9,6 +9,7 @@ struct HomeView: View {
     /// AI notice: shown at session start and every 3 h (client timer, mvp-spec U9). Stays until scrolled past.
     var showAINotice = true
     @State private var reporting: Message?
+    @State private var notificationAsk = false
     @Environment(Router.self) private var router
     @Environment(AppState.self) private var app
     @State private var drag: CGFloat = 0
@@ -39,6 +40,16 @@ struct HomeView: View {
         }
         .ignoresSafeArea(.keyboard)
         .sheet(item: $reporting) { ReportSheet(message: $0) }
+        .sheet(isPresented: $notificationAsk) {
+            NotificationAskSheet(question: "Want me to message you tomorrow evening?",
+                                 times: [FollowupTime(when: "Tomorrow, 7:00 PM", what: "How today went")])
+                .presentationDetents([.medium])
+        }
+        .onChange(of: model.wantsNotificationAsk) { _, want in
+            guard want else { return }
+            model.wantsNotificationAsk = false
+            if app.notificationPermission == .notDetermined { notificationAsk = true }
+        }
         .task { await model.onAppear() }
         .task { await blinkLoop() }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { n in
@@ -149,6 +160,7 @@ struct HomeView: View {
                 .defaultScrollAnchor(.bottom)
                 .onChange(of: model.messages.count) { _, _ in withAnimation { proxy.scrollTo(model.messages.last?.id, anchor: .bottom) } }
             }
+            if !model.chips.isEmpty { chipRow }
             composer.padding(.horizontal, 12).padding(.bottom, max(bottomInset, 12))
         }
         .frame(width: layout.size.width - 16, height: bottom - top - 8)
@@ -249,6 +261,21 @@ struct HomeView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: m.role == .user ? .trailing : .leading)
+    }
+
+    private var chipRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(model.chips, id: \.self) { c in
+                    Button(c) { Task { await model.sendChip(c) } }
+                        .font(.subheadline.weight(.medium)).foregroundStyle(.white)
+                        .padding(.horizontal, 14).frame(minHeight: 36)
+                        .glassEffect(.regular.interactive(), in: .capsule)
+                }
+            }
+            .padding(.horizontal, 12)
+        }
+        .scrollClipDisabled()
     }
 
     private var composer: some View {
