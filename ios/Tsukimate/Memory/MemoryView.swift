@@ -48,9 +48,9 @@ struct MemoryView: View {
                         .font(.subheadline).foregroundStyle(Theme.textSecondary)
                 }
                 if !s.upcoming.isEmpty {
-                    section("Upcoming") {
+                    section("Upcoming", icon: "calendar", tint: Theme.moon, outlined: true) {
                         ForEach(Array(s.upcoming.enumerated()), id: \.element.id) { i, m in
-                            if i > 0 { divider(inset: 66) }
+                            if i > 0 { divider(inset: 66 + 2) }
                             PlanRow(memory: m, onTurnOn: turnOnNotifications, onPremium: { showPaywall = true })
                                 .modifier(MemoryActions(memory: m, edit: { editing = m }, forget: { forgetting = m }))
                         }
@@ -86,16 +86,18 @@ struct MemoryView: View {
         Binding(get: { forgetting != nil }, set: { if !$0 { forgetting = nil } })
     }
 
-    private func section<Content: View>(_ title: String, icon: String? = nil, tint: Color = Theme.lilac, @ViewBuilder content: () -> Content) -> some View {
+    /// Section label (fixed 18 pt icon slot so every label's text starts on the same edge) + a card.
+    /// Plans get an outlined card; facts a softer, borderless one so single rows never look like text fields.
+    private func section<Content: View>(_ title: String, icon: String, tint: Color = Theme.lilac, outlined: Bool = false, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
-                if let icon { Image(systemName: icon).font(.caption.weight(.bold)).foregroundStyle(tint) }
+                Image(systemName: icon).font(.caption.weight(.bold)).foregroundStyle(tint).frame(width: 18)
                 Text(title).font(Theme.headline).foregroundStyle(Theme.textPrimary)
             }
             .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) { content() }
-                .background(Theme.nightRaised, in: .rect(cornerRadius: 20))
-                .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(Theme.nightLine))
+                .background(outlined ? Theme.nightRaised : Theme.nightRaised.opacity(0.6), in: .rect(cornerRadius: Theme.cardRadius))
+                .overlay { if outlined { RoundedRectangle(cornerRadius: Theme.cardRadius).strokeBorder(Theme.nightLine) } }
         }
     }
 
@@ -195,7 +197,7 @@ struct PlanRow: View {
             if let date = memory.planDate {
                 VStack(spacing: -1) {
                     Text(date.formatted(.dateTime.weekday(.abbreviated)).uppercased())
-                        .font(.system(size: 10, weight: .bold, design: .rounded)).foregroundStyle(Theme.moon)
+                        .font(.system(.caption2, design: .rounded, weight: .bold)).foregroundStyle(Theme.moon)
                     Text(date.formatted(.dateTime.day())).font(.system(.headline, design: .rounded, weight: .bold))
                 }
                 .frame(width: chip, height: chip)
@@ -213,7 +215,7 @@ struct PlanRow: View {
             default: EmptyView()
             }
         }
-        .padding(.horizontal, 14).padding(.vertical, 11)
+        .padding(.horizontal, 16).padding(.vertical, 11)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityText)
     }
@@ -237,7 +239,7 @@ struct PlanRow: View {
     /// Short form for the row ("asks Fri 19:00"); the full sentence stays in VoiceOver and M2.
     private var shortStatus: String? {
         switch memory.followup {
-        case .scheduled(let d): "asks \(MemoryText.when(d))"
+        case .scheduled(let d): "Yuki asks \(MemoryText.when(d))"
         case .notificationsOff: "notifications off"
         case .needsPremium: "needs Premium"
         case .followupsOff: "no follow-up"
@@ -247,9 +249,9 @@ struct PlanRow: View {
 
     private func pill(_ title: String, _ run: @escaping () -> Void) -> some View {
         Button(title, action: run)
-            .font(.footnote.weight(.semibold)).foregroundStyle(Theme.ink)
+            .font(.footnote.weight(.semibold)).foregroundStyle(Theme.moon)
             .padding(.horizontal, 12).frame(minHeight: 30)
-            .background(Theme.moon, in: .capsule)
+            .background(Theme.moon.opacity(0.16), in: .capsule)
             .contentShape(.rect.inset(by: -8))
             .buttonStyle(.plain)
     }
@@ -266,8 +268,7 @@ struct PlanRow: View {
     private var statusColor: Color {
         switch memory.followup {
         case .scheduled: Theme.lilac
-        case .notificationsOff, .needsPremium: Theme.moon
-        default: Theme.textTertiary
+        default: Theme.textSecondary
         }
     }
 
