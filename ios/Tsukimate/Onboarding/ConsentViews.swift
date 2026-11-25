@@ -2,12 +2,12 @@ import SwiftUI
 
 /// Icon, title and lead paragraph at the top of O2–O4.
 struct OnboardingHeader: View {
-    let icon: String
+    let icon: String?
     let title: LocalizedStringKey
     var lead: LocalizedStringKey?
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            IconBadge(systemName: icon)
+            if let icon { IconBadge(systemName: icon) }
             Text(title)
                 .font(.system(.largeTitle, design: .rounded, weight: .bold))
                 .fixedSize(horizontal: false, vertical: true)
@@ -31,7 +31,7 @@ struct AgeRangeView: View {
         PageScaffold {
             EmptyView()
         } content: {
-            OnboardingHeader(icon: "person.badge.shield.checkmark", title: "Tsukimate is for adults (18+).",
+            OnboardingHeader(icon: "person.badge.shield.checkmark", title: "Tsukimate is for adults, 18+.",
                              lead: "iOS can confirm this for us without showing us your birthday.")
             Card {
                 Text("What's shared").font(Theme.headline)
@@ -72,7 +72,7 @@ struct TermsView: View {
         return PageScaffold {
             EmptyView()
         } content: {
-            OnboardingHeader(icon: "doc.text.magnifyingglass", title: "Your chats and your data")
+            OnboardingHeader(icon: nil, title: "Your chats and your data")
             Card {
                 InfoRow(icon: "paperplane", text: "Your messages and saved memories are sent to Anthropic to generate Yuki's replies.")
                 InfoRow(icon: "server.rack", text: "They're stored on our servers. We're an EU company and use US processors.")
@@ -119,7 +119,7 @@ struct TermsView: View {
             }
         } actions: {
             Button("Back") { withAnimation { declined = false } }.buttonStyle(.primary)
-            Button("Close app info") { withAnimation { showCloseInfo = true } }
+            Button("How to leave") { withAnimation { showCloseInfo = true } }
                 .buttonStyle(.textLink)
                 .opacity(showCloseInfo ? 0 : 1)
                 .accessibilityHidden(showCloseInfo)
@@ -140,7 +140,7 @@ struct SensitiveTopicsView: View {
                              lead: "Chats sometimes touch health, relationships or hard days. Allow Tsukimate to process and remember these topics?")
             Card {
                 Text("If you choose Not now").font(Theme.headline)
-                InfoRow(icon: "moon.zzz", text: "Sensitive topics are not saved to memory, and Tsukimate runs in Basic mode.")
+                InfoRow(icon: "moon.zzz", text: "Tsukimate runs in Basic mode: Yuki forgets everything after each session, so nothing sensitive is saved.")
                 InfoRow(icon: "paperplane", text: "Your messages are still sent to generate a reply, and deleted with your history.")
             }
             Text("You can change this any time in Settings › Privacy & data.")

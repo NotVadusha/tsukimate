@@ -23,17 +23,19 @@ struct WelcomeView: View {
     private func art(_ size: CGSize) -> some View {
         ZStack(alignment: .top) {
             Image("room-night").resizable().scaledToFill()
-                .frame(width: size.width, height: size.height)
-                .clipped()
+                .frame(width: size.width, height: size.height + 24)
+                .offset(y: -24) // hides the dark ceiling strip at the top of the art
+            // cropped at mid-thigh on purpose: the cut sits under the solid band
             Image("pose-wave").resizable().scaledToFit()
-                .frame(height: size.height * 0.6)
-                .padding(.top, size.height * 0.085)
-            LinearGradient(stops: [.init(color: .clear, location: 0.42),
-                                   .init(color: Theme.night.opacity(0.8), location: 0.6),
-                                   .init(color: Theme.night, location: 0.74)],
+                .frame(height: size.height * 0.72)
+                .padding(.top, size.height * 0.1)
+            LinearGradient(stops: [.init(color: .clear, location: 0.46),
+                                   .init(color: Theme.night.opacity(0.9), location: 0.55),
+                                   .init(color: Theme.night, location: 0.6)],
                            startPoint: .top, endPoint: .bottom)
         }
         .frame(width: size.width, height: size.height)
+        .clipped()
         .accessibilityHidden(true)
     }
 
@@ -81,7 +83,7 @@ struct RestoreResultSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             IconBadge(systemName: result == .restored ? "checkmark.seal.fill" : "magnifyingglass",
-                      tint: result == .restored ? Theme.moon : Theme.lilac)
+                      tint: Theme.lilac)
                 .frame(maxWidth: .infinity)
             Text(result == .restored ? "Premium restored" : "No Premium found")
                 .font(Theme.title)

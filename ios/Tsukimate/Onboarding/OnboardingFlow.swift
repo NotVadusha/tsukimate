@@ -24,9 +24,7 @@ private struct FlowStack: View {
             WelcomeView(onStart: model.start, onRestore: model.restore)
                 .toolbarVisibility(.hidden, for: .navigationBar)
                 .navigationDestination(for: OnboardingStep.self) { step in
-                    screen(step)
-                        .navigationBarTitleDisplayMode(.inline)
-                        .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+                    screen(step).onboardingPage()
                 }
         }
     }
@@ -38,6 +36,26 @@ private struct FlowStack: View {
         case .sensitive: SensitiveTopicsView(onAnswer: model.sensitiveTopics)
         case .meet: MeetYukiView(onSayHi: onFinish)
         case .adultsOnly: AdultsOnlyGate().navigationBarBackButtonHidden()
+        }
+    }
+}
+
+extension View {
+    /// Pushed onboarding page: system back chevron, transparent bar.
+    func onboardingPage() -> some View {
+        navigationBarTitleDisplayMode(.inline)
+            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+    }
+}
+
+/// Shows a page one level deep in a NavigationStack, so catalog shots match the real flow (back chevron included).
+struct InFlow<Content: View>: View {
+    @ViewBuilder var content: Content
+    @State private var path = [0]
+    var body: some View {
+        NavigationStack(path: $path) {
+            Theme.night.ignoresSafeArea()
+                .navigationDestination(for: Int.self) { _ in content.onboardingPage() }
         }
     }
 }
