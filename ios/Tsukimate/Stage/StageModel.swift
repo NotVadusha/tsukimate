@@ -109,7 +109,9 @@ final class StageModel {
         guard !text.isEmpty, !busy else { return }
         busy = true
         draft = ""
+        let hadChips = !chips.isEmpty
         chips = []
+        if hadChips { await updateLedge() }
         messages.append(Message(role: .user, text: text))
         pose = .think
         defer { busy = false }
@@ -138,6 +140,7 @@ final class StageModel {
         mouthFrame = 0
         chips = reply.chips
         if reply.followupSaved { wantsNotificationAsk = true }
+        await updateLedge()
         if reply.expression == "happy" {
             pose = .happy
             await sleep(.seconds(1.1))
@@ -169,7 +172,7 @@ final class StageModel {
         await updateLedge()
     }
 
-    private var sheetRaised: Bool { detent == .medium || keyboardUp }
+    private var sheetRaised: Bool { detent == .medium || keyboardUp || !chips.isEmpty }
 
     private func updateLedge() async {
         if sheetRaised {
@@ -181,7 +184,7 @@ final class StageModel {
         }
     }
 
-    func setChipsForPreview(_ c: [String]) { chips = c }
+    func setChipsForPreview(_ c: [String]) { chips = c; if !c.isEmpty { ledge = .lean } }
 
     func sendChip(_ text: String) async {
         draft = text

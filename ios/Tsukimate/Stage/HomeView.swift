@@ -20,13 +20,13 @@ struct HomeView: View {
         GeometryReader { geo in
             let full = CGSize(width: geo.size.width, height: geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom)
             let layout = StageLayout(size: full)
-            let rest = layout.sheetTop(model.detent)
+            let rest = layout.sheetTop(model.detent) - (model.detent == .peek && !model.chips.isEmpty ? layout.chipsRise : 0)
             let peekHeight = full.height - layout.sheetTop(.peek)
             // keyboard up: keep the peek-sized sheet above the keyboard; she leans on its edge
             let sheetBottom = full.height - keyboard
             let sheetTop = keyboard > 0
                 ? min(rest, sheetBottom - peekHeight + geo.safeAreaInsets.bottom)
-                : min(max(rest + drag, layout.sheetTop(.medium)), layout.sheetTop(.peek))
+                : min(max(rest + drag, layout.sheetTop(.medium)), rest + max(0, layout.sheetTop(.peek) - rest))
 
             ZStack(alignment: .topLeading) {
                 room(layout)
@@ -275,7 +275,6 @@ struct HomeView: View {
             }
             .padding(.horizontal, 12)
         }
-        .scrollClipDisabled()
     }
 
     private var composer: some View {

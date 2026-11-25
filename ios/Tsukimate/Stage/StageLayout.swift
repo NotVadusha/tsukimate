@@ -15,6 +15,9 @@ struct StageLayout: Equatable {
     var ledgeSize: CGFloat { 290 * k }
     var shadowWidth: CGFloat { 160 * k }
 
+    /// Extra rise of the peek sheet while quick-reply chips are shown (she leans on the edge).
+    var chipsRise: CGFloat { 96 * k }
+
     func sheetTop(_ detent: SheetDetent) -> CGFloat {
         switch detent {
         case .peek: 628 * k
