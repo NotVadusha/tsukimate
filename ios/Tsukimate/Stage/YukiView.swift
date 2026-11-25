@@ -24,12 +24,26 @@ struct YukiView: View {
         .accessibilityLabel("Yuki, \(pose.rawValue)")
     }
 
+    /// Contact shadow, two layers tinted to the rug and multiplied (not a black blob):
+    /// a soft ambient pool pushed slightly right (lamp is on the left), and a tight dark contact under the feet.
     private func shadow(for pose: Pose) -> some View {
-        let w = layout.shadowWidth * (pose == .write || pose == .calm ? 1.55 : pose == .happy ? 0.72 : 1)
-        return Ellipse()
-            .fill(RadialGradient(colors: [Color(red: 0.08, green: 0.05, blue: 0.16).opacity(0.55), .clear], center: .center, startRadius: 0, endRadius: w / 2))
-            .frame(width: w, height: 22 * layout.size.height / 852)
-            .position(x: layout.size.width / 2, y: layout.floorY)
+        let k = layout.size.height / 852
+        let sitting = pose == .write || pose == .calm || pose == .asleep
+        let airborne = pose == .happy
+        let w = layout.shadowWidth * (sitting ? 1.5 : airborne ? 0.62 : 0.9)
+        let tint = Color(red: 0.22, green: 0.10, blue: 0.30)
+        return ZStack {
+            Ellipse().fill(tint.opacity(airborne ? 0.22 : 0.38))
+                .frame(width: w, height: (sitting ? 30 : 20) * k)
+                .blur(radius: 7 * k)
+                .offset(x: 10 * k, y: 2 * k)
+            Ellipse().fill(tint.opacity(airborne ? 0 : 0.6))
+                .frame(width: w * (sitting ? 0.78 : 0.55), height: (sitting ? 12 : 7) * k)
+                .blur(radius: 2.5 * k)
+        }
+        .blendMode(.multiply)
+        .position(x: layout.size.width / 2, y: layout.floorY - 2 * k)
+        .animation(.easeOut(duration: 0.25), value: pose)
     }
 
     private func standing(_ pose: Pose) -> some View {

@@ -38,6 +38,7 @@ struct StageTests {
         #expect(m.pose == .listen)
         await m.send()
         #expect(m.messages.map(\.role) == [.yuki, .user, .yuki])
+        #expect(m.messages.first?.isFollowup == true)
         #expect(m.messages.last?.text == "Hi!")
         #expect(m.messages.last?.savedNote == "Fri")
         #expect(m.pose == .idle)
@@ -58,7 +59,8 @@ struct StageTests {
         let m = StageModel(source: StubSource(reply: Reply(text: "x"), fail: true), sleep: noSleep)
         m.draft = "hey"
         await m.send()
-        #expect(m.messages.last?.text == "Couldn't get a reply. Try again.")
+        #expect(m.messages.last?.role == .system)
+        #expect(m.messages.last?.action == .retry)
         #expect(m.pose == .idle)
         #expect(!m.busy)
     }
@@ -121,3 +123,18 @@ struct KeyboardTests {
         #expect(m.ledge == nil)
     }
 }
+
+@Suite("Crisis")
+@MainActor
+struct CrisisTests {
+    @Test func crisisPinsCardAndCalmsYukiForTheSession() async {
+        let m = StageModel(source: StubSourceForCrisis(), crisis: true, sleep: { _ in await Task.yield() })
+        #expect(m.crisisPinned)
+        #expect(m.pose == .calm)
+        m.draft = "hi"
+        await m.send()
+        #expect(m.crisisPinned)          // still pinned after the next reply
+        #expect(m.pose == .calm)         // rests in calm, not idle
+    }
+}
+private struct StubSourceForCrisis: ReplySource { func reply(to text: String) async throws -> Reply { Reply(text: "I'm here.") } }

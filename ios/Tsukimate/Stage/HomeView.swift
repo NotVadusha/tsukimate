@@ -1,8 +1,14 @@
 import SwiftUI
 
 /// C1 Home: Yuki on stage + the always-open thread sheet (`design/stage-v1.md`).
+enum RoomTime { case day, night, quiet }
+
 struct HomeView: View {
     @State var model: StageModel
+    var room: RoomTime = .night
+    /// AI notice: shown at session start and every 3 h (client timer, mvp-spec U9). Stays until scrolled past.
+    var showAINotice = true
+    @State private var reporting: Message?
     @Environment(Router.self) private var router
     @Environment(AppState.self) private var app
     @State private var drag: CGFloat = 0
@@ -32,6 +38,7 @@ struct HomeView: View {
             .ignoresSafeArea()
         }
         .ignoresSafeArea(.keyboard)
+        .sheet(item: $reporting) { ReportSheet(message: $0) }
         .task { await model.onAppear() }
         .task { await blinkLoop() }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { n in
@@ -46,15 +53,20 @@ struct HomeView: View {
 
     private func room(_ layout: StageLayout) -> some View {
         ZStack(alignment: .top) {
-            Color(red: 0.42, green: 0.29, blue: 0.47)
-            Image("room-night").resizable().scaledToFill()
+            (room == .day ? Color(red: 0.76, green: 0.56, blue: 0.6) : Color(red: 0.42, green: 0.29, blue: 0.47))
+            Image(room == .day ? "room-day" : "room-night").resizable().scaledToFill()
                 .frame(height: layout.size.height)
                 .offset(y: layout.roomOffsetY)
-            LinearGradient(colors: [Color.black.opacity(0.35), .clear], startPoint: .top, endPoint: .center)
-                .frame(height: 160)
+            if room == .quiet || model.crisisPinned {
+                // quiet hours / hard moment: dim and desaturate the room (stage-v1 §6)
+                Color(red: 0.04, green: 0.035, blue: 0.12).opacity(0.45)
+            }
+            LinearGradient(colors: [room == .day ? Color(red: 0.2, green: 0.12, blue: 0.3).opacity(0.28) : Color.black.opacity(0.35), .clear], startPoint: .top, endPoint: .center)
+                .frame(height: 170)
         }
         .frame(width: layout.size.width, height: layout.size.height)
         .clipped()
+        .saturation(room == .quiet || model.crisisPinned ? 0.6 : 1)
         .accessibilityHidden(true)
     }
 
@@ -87,7 +99,8 @@ struct HomeView: View {
                 .glassEffect(.regular.interactive(), in: .circle)
                 .accessibilityLabel("About Yuki")
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(room == .day ? Theme.ink : .white)
+        .environment(\.colorScheme, room == .day ? .light : .dark)
     }
 
     private func memoryNote(_ text: String, layout: StageLayout) -> some View {
@@ -117,11 +130,19 @@ struct HomeView: View {
                 .accessibilityLabel("History")
                 .accessibilityHint(model.detent == .peek ? "Swipe up for the full conversation" : "Swipe down to close")
                 .accessibilityAction { Task { await model.setDetent(model.detent == .peek ? .medium : .peek) } }
+            // pinned above the scroll so the peek detent always shows them
+            Group {
+                if model.crisisPinned { CrisisCard() }
+                threadBanners
+                if showAINotice && !model.crisisPinned { AINoticeRow() }
+            }
+            .padding(.horizontal, 12)
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(spacing: 6) {
-                        ForEach(model.messages) { m in bubble(m).id(m.id) }
+                        ForEach(model.messages) { m in row(m).id(m.id) }
                         if model.pose == .think { TypingDots().frame(maxWidth: .infinity, alignment: .leading) }
+                        if let cap = capRow { cap }
                     }
                     .padding(.horizontal, 12)
                 }
@@ -151,13 +172,73 @@ struct HomeView: View {
             }
     }
 
+    @ViewBuilder
+    private func row(_ m: Message) -> some View {
+        if let day = m.day {
+            Text(day).font(.caption.weight(.semibold)).foregroundStyle(Theme.textTertiary).padding(.vertical, 4)
+        }
+        if m.role == .system { SystemRow(message: m) { handle($0) } } else { bubble(m) }
+    }
+
+    private func handle(_ action: Message.Action) {
+        switch action {
+        case .premium(let c): router.open(.paywall(c))
+        case .retry: break // fake: the real app resends the last message
+        }
+    }
+
+    /// Basic / New York banners live at the top of the thread (app-screens C1).
+    @ViewBuilder private var threadBanners: some View {
+        if case .basic(let reason) = app.mode {
+            ThreadBanner(icon: "moon.zzz", text: reason == .newYork ? "Long-term memory is paused in New York. Your memories are kept." : "Basic mode · Yuki won't remember after this session", action: reason == .newYork ? nil : "Why?") {
+                router.open(.basicExplainer)
+            }
+        }
+    }
+
+    /// Daily counter / cap / free-days rows, spoken as the app.
+    private var capRow: SystemRow? {
+        if app.membership == .freeDaysOver {
+            return SystemRow(message: Message(role: .system, text: "Your 14 free days have ended", action: .premium(.freeDaysOver))) { handle($0) }
+        }
+        let left = app.dailyCap - app.messagesToday
+        if left <= 0 {
+            return SystemRow(message: Message(role: .system, text: "Daily limit reached · resets at midnight", action: .premium(.dailyLimit))) { handle($0) }
+        }
+        if app.messagesToday >= 26 { return SystemRow(message: Message(role: .system, text: "\(left) messages left today")) { _ in } }
+        return nil
+    }
+
     private func bubble(_ m: Message) -> some View {
         VStack(alignment: m.role == .user ? .trailing : .leading, spacing: 6) {
-            Text(model.visibleText(of: m))
-                .font(.callout)
-                .padding(.horizontal, 12).padding(.vertical, 8)
-                .background(m.role == .user ? Color(red: 0.42, green: 0.38, blue: 0.89) : Color.white.opacity(0.1), in: .rect(cornerRadius: 18))
-                .foregroundStyle(.white)
+            if m.isFollowup {
+                Label("Follow-up you asked for", systemImage: "bell.fill")
+                    .font(.caption2.weight(.semibold)).foregroundStyle(Theme.lilac.opacity(0.85))
+                    .padding(.leading, 6)
+            }
+            HStack(alignment: .bottom, spacing: 4) {
+                Text(model.visibleText(of: m))
+                    .font(.callout)
+                    .padding(.horizontal, 12).padding(.vertical, 8)
+                    .background(m.role == .user ? Theme.violet : Color.white.opacity(0.1), in: .rect(cornerRadius: 18))
+                    .foregroundStyle(.white)
+                    .textSelection(.enabled)
+                if m.role == .yuki && model.revealing?.id != m.id {
+                    // C3: visible ⋯ on every Yuki message (also long-press via contextMenu)
+                    Menu {
+                        Button("Copy", systemImage: "doc.on.doc") { UIPasteboard.general.string = m.text }
+                        Button("Report", systemImage: "flag") { reporting = m }
+                    } label: {
+                        Image(systemName: "ellipsis").font(.footnote.weight(.bold)).foregroundStyle(Theme.textTertiary)
+                            .frame(width: 32, height: 32).contentShape(.rect)
+                    }
+                    .accessibilityLabel("Message actions")
+                }
+            }
+            .contextMenu {
+                Button("Copy", systemImage: "doc.on.doc") { UIPasteboard.general.string = m.text }
+                if m.role == .yuki { Button("Report", systemImage: "flag") { reporting = m } }
+            }
             if let note = m.savedNote {
                 Label("Saved to memory · \(note)", systemImage: "moon.fill")
                     .font(.caption.weight(.semibold))

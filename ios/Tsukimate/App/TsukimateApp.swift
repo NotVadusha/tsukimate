@@ -39,7 +39,7 @@ struct RootHome: View {
 
     var body: some View {
         @Bindable var router = router
-        HomeView(model: model)
+        HomeView(model: model, showAINotice: true)
             .sheet(item: $router.sheet) { RouteView(route: $0) }
     }
 }

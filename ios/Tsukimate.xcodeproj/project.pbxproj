@@ -30,6 +30,7 @@
 		B09331E944D95A89BE0C7228 /* MemoryCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92739BE120FC192D189BB4D8 /* MemoryCatalog.swift */; };
 		BB19E8ACDF485A4852B70991 /* TsukimateApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3ED36BCB7B61BD427ACFACB /* TsukimateApp.swift */; };
 		C2903A40DFC0BEA7F7326313 /* OnboardingFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69FC02FFEDD06AE774A82EDA /* OnboardingFlow.swift */; };
+		C9ED7B00336662C11D718643 /* ThreadRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A6095D08068092F8BE87157 /* ThreadRows.swift */; };
 		CA7A9C849A5C1D870BEE9499 /* PaywallCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ABCFCE66C76C2C5A7EC1601 /* PaywallCatalog.swift */; };
 		D6C6D3034F5DA6E99F5140D7 /* Gates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C7EF7E2CB37E2637F98DDA1 /* Gates.swift */; };
 		D851E2C4B4051683FEFAB49E /* StageLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91F33755CB0B98433F84BA1B /* StageLayout.swift */; };
@@ -51,6 +52,7 @@
 		141D8F3FB6E98229CD8FADB0 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		185E8DDDFF2F1A38E0F4DE16 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		2CC0CA10C4644A7D5DD59346 /* Router.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Router.swift; sourceTree = "<group>"; };
+		3A6095D08068092F8BE87157 /* ThreadRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreadRows.swift; sourceTree = "<group>"; };
 		3B46BF32B8020573FD62AB2F /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		41B8C6EF8D5551D9D9EC8C48 /* OnboardingCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingCatalog.swift; sourceTree = "<group>"; };
 		56364408D756895F291F84B7 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
@@ -197,6 +199,7 @@
 				61C4F2AE82142E74EA8CC813 /* StageArt.swift */,
 				91F33755CB0B98433F84BA1B /* StageLayout.swift */,
 				BCE25A97D96C5042F042F75C /* StageModel.swift */,
+				3A6095D08068092F8BE87157 /* ThreadRows.swift */,
 				F132533C1BDEBCE523619D0F /* YukiSheet.swift */,
 				9CDFAA20995413C3BCCF71DA /* YukiView.swift */,
 			);
@@ -335,6 +338,7 @@
 				D851E2C4B4051683FEFAB49E /* StageLayout.swift in Sources */,
 				4FFE41BEFCC795A6FA81960C /* StageModel.swift in Sources */,
 				05EF9A5742D99B65DEBEE680 /* Theme.swift in Sources */,
+				C9ED7B00336662C11D718643 /* ThreadRows.swift in Sources */,
 				BB19E8ACDF485A4852B70991 /* TsukimateApp.swift in Sources */,
 				495372C9E0850B01FA73145D /* YukiSheet.swift in Sources */,
 				8DB1CD2C315302BFE0CB7D51 /* YukiView.swift in Sources */,

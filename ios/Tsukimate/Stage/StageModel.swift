@@ -2,11 +2,16 @@ import Foundation
 import Observation
 
 struct Message: Identifiable, Equatable, Sendable {
-    enum Role: Sendable { case user, yuki }
+    /// `.system` rows speak as the app, never as Yuki (app-screens.md principle 7).
+    enum Role: Sendable { case user, yuki, system }
+    enum Action: Sendable, Equatable { case premium(PaywallContext), retry }
     let id = UUID()
     let role: Role
     var text: String
     var savedNote: String? = nil
+    var isFollowup = false
+    var action: Action? = nil
+    var day: String? = nil   // day separator shown above this message
 }
 
 /// What the server returns for one turn (subset of the spec's reply contract).
@@ -48,6 +53,8 @@ final class StageModel {
     private(set) var detent: SheetDetent = .peek
     private(set) var ledge: Pose? = nil   // .lean or .climb while she holds the sheet edge
     private(set) var busy = false
+    /// C5: once shown, the crisis card stays pinned at the top of the thread for the session.
+    private(set) var crisisPinned = false
     var draft = "" { didSet { userTyping(!draft.isEmpty) } }
 
     private let source: ReplySource
@@ -56,10 +63,25 @@ final class StageModel {
 
     init(source: ReplySource,
          greeting: String = "So? How did the interview go? I want every detail.",
+         messages: [Message]? = nil,
+         pose: Pose = .wave,
+         detent: SheetDetent = .peek,
+         crisis: Bool = false,
          sleep: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }) {
         self.source = source
         self.sleep = sleep
-        self.messages = [Message(role: .yuki, text: greeting)]
+        self.messages = messages ?? [Message(role: .yuki, text: greeting, isFollowup: true, day: "Today")]
+        self.pose = pose
+        self.detent = detent
+        if detent == .medium { ledge = .lean }
+        if crisis { showCrisis() }
+    }
+
+    /// Crisis path (server decided; the card replaces Yuki's reply). Calm pose, no playful motion.
+    func showCrisis() {
+        crisisPinned = true
+        restPose = .calm
+        pose = .calm
     }
 
     /// The pose drawn on stage (ledge pose wins while she holds the sheet).
@@ -67,7 +89,7 @@ final class StageModel {
 
     func onAppear() async {
         await sleep(.seconds(1.6))
-        if pose == .wave { pose = .idle }
+        if pose == .wave { pose = restPose }
     }
 
     func userTyping(_ typing: Bool) {
@@ -85,7 +107,7 @@ final class StageModel {
         defer { busy = false }
         let reply: Reply
         do { reply = try await source.reply(to: text) } catch {
-            messages.append(Message(role: .yuki, text: "Couldn't get a reply. Try again."))
+            messages.append(Message(role: .system, text: "Couldn't get a reply.", action: .retry))
             pose = restPose
             return
         }
