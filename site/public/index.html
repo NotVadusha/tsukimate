@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tsukimate — the friend who remembers Thursday</title>
 <meta name="description" content="An anime companion who remembers your life and checks in at the right moment. Coming to iPhone. 18+.">
+<link rel="preload" as="image" href="assets/yuki-cut.webp" type="image/webp" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
@@ -92,10 +93,42 @@
   .signup input { flex: 1; min-width: 0; height: 50px; border: 0; border-radius: 999px; padding: 0 22px; font: 16px var(--body); color: var(--ink); background: rgba(255,255,255,.92); box-shadow: inset 0 0 0 1.5px rgba(29,28,56,.1), 0 8px 24px -14px rgba(29,28,56,.35); }
   .signup input::placeholder { color: var(--ink-3); }
   .signup input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--lilac), 0 0 0 5px rgba(140,132,236,.25); }
-  .fine { margin-top: 12px; font-size: 14px; color: var(--ink-2); text-align: center; }
+  .fine { margin-top: 12px; font-size: 14px; color: var(--ink-2); text-align: center; text-wrap: balance; }
   .form-msg { margin-top: 10px; min-height: 1.4em; font-size: 15px; text-align: center; }
+  .form-msg:empty { min-height: 0; margin: 0; }
   .form-msg.ok { color: #24603b; } .form-msg.err { color: #9b2f22; }
   .night .form-msg.ok { color: #b8f0c6; } .night .form-msg.err { color: #ffb4a6; } .night .fine { color: var(--n-3); }
+
+  /* v2: bigger Yuki on phones, reactions, reply card */
+  .perch picture { position: absolute; inset: 0; }
+  .perch .tag { transition: transform .3s var(--ease), background .3s; }
+  .perch.hop { animation: hop .6s var(--ease); }
+  @keyframes hop { 0%, 100% { translate: 0 0; } 35% { translate: 0 -14px; } }
+  @keyframes breathe { 0%, 100% { scale: 1 1; } 50% { scale: 1.012 1.018; } }
+  .perch img { transform-origin: 50% 100%; animation: breathe 4.2s ease-in-out infinite; }
+  .reply { max-width: 470px; margin: 22px auto 0; display: grid; gap: 12px; text-align: left; }
+  [hidden] { display: none !important; }
+  .reply .bub { margin: 0; justify-self: start; max-width: 92%; padding: 12px 16px; border-radius: 20px 20px 20px 6px; background: rgba(255,255,255,.92); color: var(--ink); font-size: 16px; line-height: 1.45; box-shadow: 0 10px 26px -16px rgba(29,28,56,.45); }
+  .reply .bub.me { justify-self: end; border-radius: 20px 20px 6px 20px; background: var(--bubble); color: #fff; }
+  .reply form { display: flex; gap: 8px; }
+  .reply input { flex: 1; min-width: 0; height: 46px; border: 0; border-radius: 999px; padding: 0 18px; font: 16px var(--body); color: var(--ink); background: rgba(255,255,255,.92); box-shadow: inset 0 0 0 1.5px rgba(29,28,56,.1); }
+  .reply input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--lilac), 0 0 0 5px rgba(140,132,236,.25); }
+  .reply .btn { height: 46px; padding: 0 18px; font-size: 15px; }
+  .reply .row2 { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; margin-top: 4px; font-size: 14px; color: var(--ink-2); }
+  .reply .ghost { height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid currentColor; background: none; color: inherit; font: 700 14px var(--body); cursor: pointer; }
+  .night .reply .row2 { color: var(--n-2); }
+  @media (max-width: 560px) {
+    .hero { padding: 76px 0 28px; justify-content: flex-start; }
+    .mark-wrap { margin-top: 158px; }
+    .perch.solo { --w: 2.3em; }
+    .hero-copy { margin-top: 50px; }
+    .hero-copy h1 { font-size: 27px; }
+    .hero-copy p { margin-top: 8px; font-size: 16px; line-height: 1.5; }
+    .signup { margin-top: 16px; gap: 8px; }
+    .fine { margin-top: 8px; font-size: 13px; }
+    .hero .form-msg { margin-top: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .perch img, .perch.hop { animation: none; } .perch .tag { transition: none; } }
   @media (max-width: 560px) { .signup { flex-direction: column; } .signup input { flex: none; } .signup .btn { width: 100%; } }
 
   .scene { min-height: 100svh; display: flex; align-items: center; padding: clamp(80px, 10vw, 120px) 0; }
@@ -296,7 +329,7 @@
       <span class="now" aria-hidden="true"><i></i><span data-now>Mon 9:00 am</span></span>
       <a href="#monday" data-for="monday">Mon</a><a href="#wednesday" data-for="wednesday">Wed</a><a href="#thursday" data-for="thursday">Thu</a><a href="#memory" data-for="memory">Memory</a><a href="#pricing" data-for="pricing">Pricing</a>
     </nav>
-    <a class="btn small" href="#join">Join the waitlist</a>
+    <a class="btn small" href="#join" data-cta>Save my spot</a>
   </div>
 </header>
 
@@ -305,19 +338,19 @@
     <div class="wrap">
       <div class="mark-wrap">
         <div class="mark" aria-hidden="true"><span>t</span><span>s</span><span>u</span><span>k</span><span>i</span><span>m</span><span>a</span><span>t</span><span>e</span></div>
-        <div class="perch solo" style="left:59%;--seat:.27em;--slot:#dbe3f3"><span class="tag">Yuki</span><div class="plate"><b>Y</b></div><img src="assets/yuki-cut.png" alt="" onerror="this.remove()"></div>
+        <div class="perch solo" style="left:59%;--seat:.27em;--slot:#dbe3f3"><span class="tag" data-tag>Yuki</span><div class="plate"><b>Y</b></div><picture><source srcset="assets/yuki-cut.webp" type="image/webp"><img src="assets/yuki-cut.png" alt="" width="672" height="900" fetchpriority="high" onerror="this.remove()"></picture></div>
       </div>
       <div class="hero-copy">
         <h1 id="h1">The friend who remembers Thursday.</h1>
-        <p>Tell Yuki about your week once. She keeps track of the interview, the date, the exam — and checks in before and after.</p>
-        <form class="signup" data-form action="/api/waitlist" method="post">
+        <p>Mention the interview once. Yuki checks in before it, and asks how it went after.</p>
+        <form class="signup" data-form action="/api/waitlist" method="post" novalidate>
           <label for="e1" class="sr">Email</label>
           <input id="e1" type="email" name="email" placeholder="you@email.com" autocomplete="email" maxlength="254" required>
           <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <button class="btn" type="submit">Join the waitlist</button>
+          <button class="btn" type="submit">Save my spot</button>
         </form>
         <p class="form-msg" role="status" aria-live="polite"></p>
-        <p class="fine">Coming to iPhone. 18+. One email at launch.</p>
+        <p class="fine">Coming to iPhone · 18+ · One email at launch. Never sold.</p>
       </div>
     </div>
   </section>
@@ -416,7 +449,7 @@
 
   <section class="night night-sec" id="cast" data-time="Thu 10:15 pm" aria-labelledby="cast-h">
     <div class="wrap meet">
-      <div class="pic"><b aria-hidden="true">Y</b><small>art slot · yuki.jpg · 4:5</small><img src="assets/yuki.jpg" alt="Yuki, your Tsukimate companion" onerror="this.remove()"></div>
+      <div class="pic"><b aria-hidden="true">Y</b><small>art slot · yuki.jpg · 4:5</small><img src="assets/yuki.webp" alt="Yuki, your Tsukimate companion" onerror="this.remove()"></div>
       <div>
         <h2 id="cast-h" data-split>Meet Yuki.</h2>
         <p class="lead">Calm, a little teasing, and very good at noticing the small things you said three weeks ago. Same Yuki every day — she doesn't reset.</p>
@@ -467,15 +500,15 @@
   <section class="night close" id="join" data-time="Fri 12:00 am" aria-labelledby="join-h">
     <div class="wrap">
       <h2 id="join-h" data-split>Goodnight. See you Thursday.</h2>
-      <p>Join the waitlist and we'll tell you the day Tsukimate lands on iPhone.</p>
-      <form class="signup" data-form action="/api/waitlist" method="post">
+      <p>Save your spot and we'll tell you the day Tsukimate lands on iPhone.</p>
+      <form class="signup" data-form action="/api/waitlist" method="post" novalidate>
         <label for="e2" class="sr">Email</label>
         <input id="e2" type="email" name="email" placeholder="you@email.com" autocomplete="email" maxlength="254" required>
           <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <button class="btn" type="submit">Join the waitlist</button>
+        <button class="btn" type="submit">Save my spot</button>
       </form>
       <p class="form-msg" role="status" aria-live="polite"></p>
-      <p class="fine">18+. One email at launch, nothing else.</p>
+      <p class="fine">18+ · One email at launch. Never sold.</p>
     </div>
   </section>
 </main>
@@ -488,28 +521,88 @@
   </div>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }</script>
 
 <!-- plain UI behaviour: works without WebGL or GSAP -->
 <script>
   // landing variant from the path (/boyfriend, /girlfriend, /friend), "home" otherwise
   const page = location.pathname.replace(/^\/|\.html$/g, '') || 'home';
-  document.querySelectorAll('[data-form]').forEach(f => f.addEventListener('submit', async e => {
+  const tag = document.querySelector('[data-tag]'), perch = tag?.closest('.perch');
+  const hour = new Date().getHours(), lateNight = hour >= 21 || hour < 5;
+  const restTag = lateNight ? 'still up?' : 'Yuki';
+  const setTag = t => { if (tag) tag.textContent = t; };
+  setTag(restTag);
+  const hop = () => { if (!perch) return; perch.classList.remove('hop'); void perch.offsetWidth; perch.classList.add('hop'); };
+
+  // after a signup: Yuki answers in a bubble, asks for a name (kept in this page only, never sent), offers a share
+  function reply(f) {
+    const box = document.createElement('div');
+    box.className = 'reply';
+    box.innerHTML = `<p class="bub" role="status">Yay, you're on the list! One email when I'm on iPhone. What should I call you?</p>
+      <form><label class="sr" for="nm-${f.email.id}">Your name (optional)</label>
+        <input id="nm-${f.email.id}" name="nick" autocomplete="nickname" maxlength="40" placeholder="Your name">
+        <button class="btn" type="submit">Tell Yuki</button></form>
+      <div class="row2"><span>Know someone who'd like her?</span><button type="button" class="ghost" data-share>Share Tsukimate</button></div>`;
+    f.hidden = true; f.nextElementSibling.textContent = ''; f.after(box);
+    const nf = box.querySelector('form');
+    nf.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = nf.nick.value.trim().slice(0, 40);
+      if (!name) return nf.nick.focus();
+      const me = document.createElement('p'); me.className = 'bub me'; me.textContent = name;
+      const yu = document.createElement('p'); yu.className = 'bub'; yu.setAttribute('role', 'status');
+      yu.textContent = `Nice to meet you, ${name}. Tell me about your week when we meet properly.`;
+      nf.replaceWith(me, yu); hop();
+    });
+    box.querySelector('[data-share]').addEventListener('click', async e => {
+      const url = location.origin + location.pathname, btn = e.currentTarget;
+      const data = { title: 'Tsukimate', text: 'The friend who remembers Thursday.', url };
+      try {
+        if (navigator.share) return await navigator.share(data);
+        await navigator.clipboard.writeText(url); btn.textContent = 'Link copied';
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+        btn.replaceWith(Object.assign(document.createElement('span'), { textContent: url }));
+      }
+    });
+    box.querySelector('input').focus({ preventScroll: true });
+    box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  document.querySelectorAll('[data-form]').forEach(f => {
+    const inHero = !!f.closest('.hero');
+    if (inHero) {
+      f.email.addEventListener('focus', () => setTag('hi!'));
+      f.email.addEventListener('blur', () => { if (!f.hidden) setTag(restTag); });
+    }
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const msg = f.nextElementSibling, btn = f.querySelector('button'), email = f.email.value.trim();
+      const say = (ok, text) => { msg.className = 'form-msg ' + (ok ? 'ok' : 'err'); msg.textContent = text; if (!ok && inHero) setTag('hm?'); };
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say(false, 'That email looks off. Check it and try again.');
+      btn.disabled = true; f.setAttribute('aria-busy', 'true');
+      try {
+        const r = await fetch(f.action, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, website: f.website.value, page }) });
+        if (r.ok) { if (inHero) { setTag('yay!'); hop(); } reply(f); }
+        else if (r.status === 400) say(false, 'That email looks off. Check it and try again.');
+        else say(false, "Couldn't save that just now. Please try again in a minute.");
+      } catch { say(false, "Couldn't reach us. Check your connection and try again."); }
+      finally { btn.disabled = false; f.removeAttribute('aria-busy'); }
+    });
+  });
+
+  // header button: focus a form that is on screen, else jump to the closing form (focus in the tap so iOS opens the keyboard)
+  document.querySelector('[data-cta]')?.addEventListener('click', e => {
+    const forms = [...document.querySelectorAll('[data-form]')].filter(f => !f.hidden);
+    const onScreen = forms.find(f => { const r = f.getBoundingClientRect(); return r.top > 60 && r.bottom < innerHeight; });
+    const target = onScreen || forms[forms.length - 1];
+    if (!target) return;
     e.preventDefault();
-    const msg = f.nextElementSibling, btn = f.querySelector('button'), email = f.email.value.trim();
-    const say = (ok, text) => { msg.className = 'form-msg ' + (ok ? 'ok' : 'err'); msg.textContent = text; };
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say(false, 'That email looks off. Check it and try again.');
-    btn.disabled = true; f.setAttribute('aria-busy', 'true');
-    try {
-      const r = await fetch(f.action, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, website: f.website.value, page }) });
-      if (r.ok) { say(true, "You're on the list. See you at launch."); f.reset(); }
-      else if (r.status === 400) say(false, 'That email looks off. Check it and try again.');
-      else say(false, "Couldn't save that just now. Please try again in a minute.");
-    } catch { say(false, "Couldn't reach us. Check your connection and try again."); }
-    finally { btn.disabled = false; f.removeAttribute('aria-busy'); }
-  }));
+    target.email.focus({ preventScroll: true });
+    if (!onScreen) target.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
 
   const count = document.querySelector('[data-count]');
   const recount = () => { const n = [...document.querySelectorAll('.row')].filter(r => r.style.display !== 'none').length; count.textContent = `${n} ${n === 1 ? 'memory' : 'memories'}`; };
@@ -655,7 +748,7 @@
     });
     gsap.timeline({ defaults: { ease: 'expo.out' } })
       .from('.mark span', { yPercent: 40, opacity: 0, duration: 1.1, stagger: .045 })
-      .from('.perch', { y: -40, opacity: 0, duration: .9, stagger: .09, ease: 'back.out(1.8)' }, '-=.6');
+      .from('.perch', { y: -40, duration: .9, stagger: .09, ease: 'back.out(1.8)' }, '-=.6');
     gsap.to('.perch', { y: -5, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: { each: .4, from: 'random' }, delay: 1.8 });
     if (window.ScrollTrigger) {
       gsap.registerPlugin(window.ScrollTrigger);
