@@ -15,13 +15,13 @@ struct SystemRow: View {
             case .premium:
                 Button("See Premium") { onAction(message.action!) }
                     .font(.footnote.weight(.semibold))
-                    .padding(.horizontal, 14).frame(minHeight: 34)
+                    .padding(.horizontal, 16).frame(minHeight: 44)
                     .foregroundStyle(Theme.ink)
                     .background(Theme.moon, in: .capsule)
             case .retry:
                 Button { onAction(.retry) } label: { Label("Try again", systemImage: "arrow.clockwise") }
                     .font(.footnote.weight(.semibold)).foregroundStyle(Theme.lilac)
-                    .frame(minHeight: 34)
+                    .frame(minHeight: 44)
             case nil:
                 EmptyView()
             }
@@ -52,7 +52,7 @@ struct ThreadBanner: View {
     var onTap: () -> Void
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        HStack(alignment: .top, spacing: 8) {
             Image(systemName: icon).foregroundStyle(Theme.moon)
             Text(text).font(.caption).foregroundStyle(Theme.textSecondary)
                 .lineLimit(3).fixedSize(horizontal: false, vertical: true)
@@ -95,7 +95,7 @@ struct CrisisCard: View {
             .font(.caption.weight(.semibold)).foregroundStyle(Theme.indigo)
         }
         .padding(16)
-        .background(.white, in: .rect(cornerRadius: 22))
+        .background(Color(red: 0.97, green: 0.96, blue: 1.0), in: .rect(cornerRadius: 22))   // off-white: no glare at night
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Crisis support")
     }
@@ -127,6 +127,7 @@ struct ReportSheet: View {
             Form {
                 Section {
                     Text(message.text).font(.callout).foregroundStyle(Theme.textSecondary).lineLimit(4)
+                        .listRowBackground(Theme.nightRaised)
                 } header: { Text("Message") }
                 Section("What's wrong?") {
                     ForEach(reasons, id: \.self) { r in
@@ -138,10 +139,12 @@ struct ReportSheet: View {
                             }
                         }
                         .accessibilityAddTraits(reason == r ? .isSelected : [])
+                        .listRowBackground(Theme.nightRaised)
                     }
                 }
                 Section {
                     TextField("Tell us more (optional)", text: $details, axis: .vertical).lineLimit(3...6)
+                        .listRowBackground(Theme.nightRaised)
                 } footer: {
                     if phase == .failed {
                         Label("Couldn't send. Your text is kept — try again.", systemImage: "exclamationmark.triangle.fill").foregroundStyle(Theme.danger)
@@ -152,6 +155,7 @@ struct ReportSheet: View {
             }
             .scrollContentBackground(.hidden)
             .background(NightBackground())
+            .tint(Theme.lilac)
             .navigationTitle("Report message")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -6,7 +6,7 @@ import SwiftUI
         HomeWithSheets(model: model, room: room, notice: notice)
     }
     private static let convo: [Message] = [
-        Message(role: .yuki, text: "So? How did the interview go? I want every detail.", isFollowup: true, day: "Today 19:30"),
+        Message(role: .yuki, text: "So? How did the interview go? I want every detail.", isFollowup: true, day: "Today 9:12"),
         Message(role: .user, text: "i think well?? dana laughed at my joke about the roadmap"),
         Message(role: .yuki, text: "Of course she did. That joke was good on Wednesday too 😌"),
         Message(role: .user, text: "they said by next friday"),

@@ -28,6 +28,7 @@ struct YukiSheet: View {
                                 ForEach(AppState.RomanceMode.allCases) { Text($0.rawValue).tag($0) }
                             }
                             .pickerStyle(.segmented)
+                            .onAppear { UISegmentedControl.appearance().selectedSegmentTintColor = UIColor(Theme.violet) }
                             Text("Takes effect from her next reply. Always safe for work.")
                                 .font(.footnote).foregroundStyle(Theme.textTertiary)
                         }
@@ -58,6 +59,7 @@ struct YukiSheet: View {
     private var portrait: some View {
         ZStack(alignment: .bottom) {
             Image("room-night").resizable().scaledToFill()
+                .frame(height: 300).offset(y: -22)
                 .frame(height: 260).frame(maxWidth: .infinity).clipped()
             Image("pose-idle").resizable().scaledToFit().frame(height: 300).offset(y: 70)
         }

@@ -10,6 +10,8 @@ struct HomeView: View {
     var showAINotice = true
     @State private var reporting: Message?
     @State private var notificationAsk = false
+    /// Height of the pinned rows (crisis card, banners, AI notice); the peek sheet grows by this much.
+    @State private var pinnedHeight: CGFloat = 0
     @Environment(Router.self) private var router
     @Environment(AppState.self) private var app
     @State private var drag: CGFloat = 0
@@ -20,7 +22,10 @@ struct HomeView: View {
         GeometryReader { geo in
             let full = CGSize(width: geo.size.width, height: geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom)
             let layout = StageLayout(size: full)
-            let rest = layout.sheetTop(model.detent) - (model.detent == .peek && !model.chips.isEmpty ? layout.chipsRise : 0)
+            // pinned rows (banner / AI notice / crisis card) must never squeeze the thread: the sheet grows by their height
+            let peekRise = (model.chips.isEmpty ? 0 : layout.chipsRise) + pinnedHeight
+            let rest = model.detent == .peek ? layout.sheetTop(.peek) - peekRise : layout.sheetTop(model.detent)
+            let dimmed = room == .quiet || model.crisisPinned
             let peekHeight = full.height - layout.sheetTop(.peek)
             // keyboard up: keep the peek-sized sheet above the keyboard; she leans on its edge
             let sheetBottom = full.height - keyboard
@@ -30,7 +35,10 @@ struct HomeView: View {
 
             ZStack(alignment: .topLeading) {
                 room(layout)
-                YukiView(model: model, layout: layout, sheetTop: sheetTop).allowsHitTesting(false)
+                YukiView(model: model, layout: layout, sheetTop: sheetTop, room: room)
+                    .colorMultiply(dimmed ? Color(white: 0.62) : .white)
+                    .saturation(dimmed ? 0.7 : 1)
+                    .allowsHitTesting(false)
                 if let note = model.note { memoryNote(note, layout: layout) }
                 topBar.padding(.top, geo.safeAreaInsets.top + 4).padding(.horizontal, 16)
                 sheet(layout: layout, top: sheetTop, bottom: sheetBottom, bottomInset: keyboard > 0 ? 0 : geo.safeAreaInsets.bottom)
@@ -64,7 +72,8 @@ struct HomeView: View {
 
     private func room(_ layout: StageLayout) -> some View {
         ZStack(alignment: .top) {
-            (room == .day ? Color(red: 0.76, green: 0.56, blue: 0.6) : Color(red: 0.42, green: 0.29, blue: 0.47))
+            // below the art (behind the sheet gutters): the floor colour sampled from the art
+            (room == .day ? Color(red: 0.79, green: 0.63, blue: 0.56) : Color(red: 0.23, green: 0.16, blue: 0.31))
             Image(room == .day ? "room-day" : "room-night").resizable().scaledToFill()
                 .frame(height: layout.size.height)
                 .offset(y: layout.roomOffsetY)
@@ -72,8 +81,8 @@ struct HomeView: View {
                 // quiet hours / hard moment: dim and desaturate the room (stage-v1 §6)
                 Color(red: 0.04, green: 0.035, blue: 0.12).opacity(0.45)
             }
-            LinearGradient(colors: [room == .day ? Color(red: 0.2, green: 0.12, blue: 0.3).opacity(0.28) : Color.black.opacity(0.35), .clear], startPoint: .top, endPoint: .center)
-                .frame(height: 170)
+            LinearGradient(colors: [room == .day ? Color(red: 0.2, green: 0.12, blue: 0.3).opacity(0.45) : Color.black.opacity(0.35), .clear], startPoint: .top, endPoint: .bottom)
+                .frame(height: room == .day ? 130 : 170)
         }
         .frame(width: layout.size.width, height: layout.size.height)
         .clipped()
@@ -100,7 +109,7 @@ struct HomeView: View {
             HStack(spacing: 8) {
                 Text("Yuki").font(.headline)
                 Text("AI").font(.caption2.weight(.bold)).padding(.horizontal, 6).padding(.vertical, 3)
-                    .background(.white.opacity(0.22), in: .rect(cornerRadius: 6))
+                    .background(room == .day ? Theme.ink.opacity(0.10) : .white.opacity(0.22), in: .rect(cornerRadius: 6))
                     .accessibilityLabel("A I companion")
             }
             .padding(.horizontal, 16).frame(height: 44)
@@ -148,6 +157,9 @@ struct HomeView: View {
                 if showAINotice && !model.crisisPinned { AINoticeRow() }
             }
             .padding(.horizontal, 12)
+            .fixedSize(horizontal: false, vertical: true)
+            .layoutPriority(1)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pinnedHeight = $0 }
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(spacing: 6) {
@@ -158,8 +170,12 @@ struct HomeView: View {
                     .padding(.horizontal, 12)
                 }
                 .defaultScrollAnchor(.bottom)
+                .scrollEdgeEffectStyle(.soft, for: .top)
+                .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.12)], startPoint: .top, endPoint: .bottom))
+                .contentMargins(.top, 8, for: .scrollContent)
                 .onChange(of: model.messages.count) { _, _ in withAnimation { proxy.scrollTo(model.messages.last?.id, anchor: .bottom) } }
             }
+            .frame(minHeight: 0)
             if !model.chips.isEmpty { chipRow }
             composer.padding(.horizontal, 12).padding(.bottom, max(bottomInset, 12))
         }
@@ -169,6 +185,7 @@ struct HomeView: View {
             let shape = ConcentricRectangle(corners: .concentric(minimum: 34), isUniform: false)
             ZStack { shape.fill(.ultraThinMaterial); shape.fill(Color(red: 0.09, green: 0.08, blue: 0.18).opacity(0.9)) }
         }
+        .clipShape(ConcentricRectangle(corners: .concentric(minimum: 34), isUniform: false))
         .position(x: layout.size.width / 2, y: top + (bottom - top - 8) / 2)
         .animation(reduceMotion ? .easeOut(duration: 0.2) : .spring(response: 0.45, dampingFraction: 0.78), value: model.detent)
     }
@@ -235,14 +252,14 @@ struct HomeView: View {
                     .background(m.role == .user ? Theme.violet : Color.white.opacity(0.1), in: .rect(cornerRadius: 18))
                     .foregroundStyle(.white)
                     .textSelection(.enabled)
-                if m.role == .yuki && model.revealing?.id != m.id {
+                if m.role == .yuki && model.revealing?.id != m.id && m.id == model.messages.last(where: { $0.role == .yuki })?.id {
                     // C3: visible ⋯ on every Yuki message (also long-press via contextMenu)
                     Menu {
                         Button("Copy", systemImage: "doc.on.doc") { UIPasteboard.general.string = m.text }
                         Button("Report", systemImage: "flag") { reporting = m }
                     } label: {
-                        Image(systemName: "ellipsis").font(.footnote.weight(.bold)).foregroundStyle(Theme.textTertiary)
-                            .frame(width: 32, height: 32).contentShape(.rect)
+                        Image(systemName: "ellipsis").font(.footnote.weight(.bold)).foregroundStyle(Theme.textSecondary)
+                            .frame(width: 44, height: 44).contentShape(.rect)
                     }
                     .accessibilityLabel("Message actions")
                 }
@@ -289,8 +306,9 @@ struct HomeView: View {
                 Button { Task { await model.send() } } label: {
                     Image(systemName: "arrow.up").font(.subheadline.weight(.bold))
                         .frame(width: 30, height: 30)
-                        .background(Color(red: 0.96, green: 0.77, blue: 0.26), in: .circle)
-                        .foregroundStyle(Color(red: 0.11, green: 0.11, blue: 0.22))
+                        .background(model.draft.isEmpty ? Color.white.opacity(0.14) : Theme.moon, in: .circle)
+                        .foregroundStyle(model.draft.isEmpty ? Theme.textTertiary : Theme.ink)
+                        .animation(.easeOut(duration: 0.15), value: model.draft.isEmpty)
                 }
                 .disabled(model.draft.isEmpty || model.busy)
                 .accessibilityLabel("Send")
