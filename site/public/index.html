@@ -29,6 +29,7 @@
   h2 { font-size: clamp(36px, 5.2vw, 64px); font-weight: 800; }
   p { margin: 0; }
   .wrap { width: min(1160px, 100% - 32px); margin-inline: auto; position: relative; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   /* sky: WebGL canvas, with a static fallback per section */
@@ -309,9 +310,10 @@
       <div class="hero-copy">
         <h1 id="h1">The friend who remembers Thursday.</h1>
         <p>Tell Yuki about your week once. She keeps track of the interview, the date, the exam — and checks in before and after.</p>
-        <form class="signup" data-form>
+        <form class="signup" data-form action="/api/waitlist" method="post">
           <label for="e1" class="sr">Email</label>
-          <input id="e1" type="email" name="email" placeholder="you@email.com" autocomplete="email" required>
+          <input id="e1" type="email" name="email" placeholder="you@email.com" autocomplete="email" maxlength="254" required>
+          <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button class="btn" type="submit">Join the waitlist</button>
         </form>
         <p class="form-msg" role="status" aria-live="polite"></p>
@@ -466,9 +468,10 @@
     <div class="wrap">
       <h2 id="join-h" data-split>Goodnight. See you Thursday.</h2>
       <p>Join the waitlist and we'll tell you the day Tsukimate lands on iPhone.</p>
-      <form class="signup" data-form>
+      <form class="signup" data-form action="/api/waitlist" method="post">
         <label for="e2" class="sr">Email</label>
-        <input id="e2" type="email" name="email" placeholder="you@email.com" autocomplete="email" required>
+        <input id="e2" type="email" name="email" placeholder="you@email.com" autocomplete="email" maxlength="254" required>
+          <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button class="btn" type="submit">Join the waitlist</button>
       </form>
       <p class="form-msg" role="status" aria-live="polite"></p>
@@ -491,11 +494,21 @@
 
 <!-- plain UI behaviour: works without WebGL or GSAP -->
 <script>
-  document.querySelectorAll('[data-form]').forEach(f => f.addEventListener('submit', e => {
+  // landing variant from the path (/boyfriend, /girlfriend, /friend), "home" otherwise
+  const page = location.pathname.replace(/^\/|\.html$/g, '') || 'home';
+  document.querySelectorAll('[data-form]').forEach(f => f.addEventListener('submit', async e => {
     e.preventDefault();
-    const msg = f.nextElementSibling, email = f.email.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.className = 'form-msg err'; msg.textContent = 'That email looks off. Check it and try again.'; return; }
-    msg.className = 'form-msg ok'; msg.textContent = "You're on the list. See you at launch."; f.reset();
+    const msg = f.nextElementSibling, btn = f.querySelector('button'), email = f.email.value.trim();
+    const say = (ok, text) => { msg.className = 'form-msg ' + (ok ? 'ok' : 'err'); msg.textContent = text; };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say(false, 'That email looks off. Check it and try again.');
+    btn.disabled = true; f.setAttribute('aria-busy', 'true');
+    try {
+      const r = await fetch(f.action, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, website: f.website.value, page }) });
+      if (r.ok) { say(true, "You're on the list. See you at launch."); f.reset(); }
+      else if (r.status === 400) say(false, 'That email looks off. Check it and try again.');
+      else say(false, "Couldn't save that just now. Please try again in a minute.");
+    } catch { say(false, "Couldn't reach us. Check your connection and try again."); }
+    finally { btn.disabled = false; f.removeAttribute('aria-busy'); }
   }));
 
   const count = document.querySelector('[data-count]');

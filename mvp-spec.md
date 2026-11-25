@@ -89,7 +89,7 @@ xcodebuild -project ios/Tsukimate.xcodeproj -scheme Tsukimate \
 pnpm --dir worker eval
 
 # Site
-pnpm dlx wrangler pages deploy site --project-name tsukimate-site
+(cd site && pnpm dlx wrangler@4 pages deploy)   # details: site/README.md
 ```
 
 ---
@@ -123,7 +123,7 @@ tsukimate/
     migrations/0001_init.sql
     test/                      → vitest specs
     eval/                      → scripted conversations + assertions
-  site/                        → index.html, safety.html, privacy.html, terms.html
+  site/                        → public/ (index, safety, privacy, terms), functions/api/waitlist.ts, migrations/
 ```
 
 ---
