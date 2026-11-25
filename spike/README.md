@@ -6,10 +6,20 @@
 | Push | 2026-11-25: backend moved to Go on Railway (`docs/research/backend-go-railway.md`). Go has HTTP/2, so push goes **directly to APNs**; the FCM sender spike was removed. | **Device test pending (needs your accounts).** |
 | Declared Age Range API | iOS 26.0+, needs the entitlement. Returns `.declinedSharing` or `.sharing(range:)` with lower/upper bound. | Done (research). Spec updated. |
 
-## What you must do to finish T1 (~1–2 h)
+## T1 push: what is built (2026-11-25)
 
-1. Apple Developer → Keys → create an APNs auth key (.p8). Note the key id and your team id. Keep the file secret.
-2. Enable Push Notifications for the app id (`app.tsukimate.ios`) and add the `aps-environment` entitlement.
-3. In the iOS app: `registerForRemoteNotifications`, print the hex device token on a real iPhone (debug build = sandbox).
-4. Backend: `internal/apns` signs an ES256 JWT with the .p8 and POSTs to `api.sandbox.push.apple.com`; a test route sends to the token. Set `APNS_KEY`, `APNS_KEY_ID`, `APNS_TEAM_ID` as Railway variables, deploy, hit the route.
-5. Pass = push arrives on the phone (repeat with a TestFlight build against `api.push.apple.com`). Fail = check the topic (bundle id) and environment; fallback library `sideshow/apns2`.
+- `backend/` — Go service: `GET /healthz`, `POST /spike/push` (off unless `SPIKE_SECRET` is set; send it as `X-Spike-Secret`). APNs client in `backend/internal/apns` (ES256 JWT, HTTP/2, token reused 40 min). `go test ./...` covers the JWT signature, HTTP/2 headers, dead-token handling and the route.
+- iOS — `Core/Push.swift` registers for APNs and logs `APNS_TOKEN <hex> ENV sandbox|production`. Launch argument `-pushSpike` also asks for notification permission. Entitlement `aps-environment` added.
+- Checked: the iOS Simulator already returns a sandbox token. Delivery is not checked yet (needs your Apple key).
+
+## What you must do to finish T1 (~30–60 min)
+
+1. **Apple Developer → Identifiers →** register `app.tsukimate.ios` with **Push Notifications** on. **Keys →** create an APNs key (.p8), note the **Key ID** and your **Team ID**. The .p8 downloads once: keep it safe.
+2. **Xcode:** set your team in `ios/project.yml` (`DEVELOPMENT_TEAM`), run `xcodegen generate`, run the app on the Simulator (Apple Silicon) or an iPhone with the launch argument `-pushSpike`, allow notifications, copy the `APNS_TOKEN` line from the console.
+3. **Railway:** new service from this repo, root directory `/backend`. Variables: `APNS_KEY` (the .p8 contents, or base64 of the file), `APNS_KEY_ID`, `APNS_TEAM_ID`, `SPIKE_SECRET` (any long random string), `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=60`. Generate a domain.
+4. Send a push:
+   ```bash
+   curl -X POST https://<your-service>.up.railway.app/spike/push -H "X-Spike-Secret: <secret>" -H "content-type: application/json" -d '{"token":"<APNS_TOKEN>","env":"sandbox"}'
+   ```
+   `{"ok":true}` + a banner "Yuki sent you a message" on the device = **T1 passes**. Repeat later with a TestFlight build and `"env":"production"`.
+5. If APNs rejects it, the reply shows Apple's reason: `BadDeviceToken` (token/env mismatch), `TopicDisallowed` (bundle id has no push capability), `InvalidProviderToken` (key id / team id / key file).

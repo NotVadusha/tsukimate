@@ -30,6 +30,7 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: ""  # shortcut: no app icon yet, add AppIcon before TestFlight
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_ENTITLEMENTS: Tsukimate/Tsukimate.entitlements  # aps-environment for APNs; Xcode sets production on export
   TsukimateTests:
     type: bundle.unit-test
     platform: iOS

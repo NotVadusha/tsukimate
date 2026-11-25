@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct TsukimateApp: App {
+    @UIApplicationDelegateAdaptor(PushDelegate.self) private var push
     @State private var app = AppState()
     @State private var router = Router()
 
