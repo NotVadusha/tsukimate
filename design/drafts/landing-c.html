@@ -114,20 +114,14 @@
 
   /* iPhone */
   .phone-col { display: flex; justify-content: center; }
-  /* iPhone 16 Pro proportions: 71.5 x 149.6 mm, titanium rim, black bezel, glass */
-  .iphone { --w: min(320px, 80vw); position: relative; width: var(--w); aspect-ratio: 71.5 / 149.6; border-radius: calc(var(--w) * .155); padding: calc(var(--w) * .013);
-    background: linear-gradient(135deg, #e6e4df 0%, #9d9b96 14%, #f3f2ee 30%, #8a8884 48%, #cfcdc8 66%, #7f7d79 84%, #d9d7d2 100%);
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), inset 0 0 0 2px rgba(60,58,55,.45), 0 1px 2px rgba(0,0,0,.25), 0 24px 40px -18px rgba(20,18,50,.45), 0 70px 110px -40px rgba(20,18,50,.5); }
-  .iphone::before { content: ""; position: absolute; inset: calc(var(--w) * .013); border-radius: calc(var(--w) * .142); background: #050507; box-shadow: inset 0 0 0 1px #2a2a2e; }
-  .iphone .btn-s { position: absolute; width: 3px; border-radius: 2px; background: linear-gradient(90deg, #6f6d69, #d8d6d1 60%, #8d8b87); }
-  .iphone .act { left: -2px; top: 17%; height: 4.5%; } .iphone .vup { left: -2px; top: 25%; height: 8.5%; } .iphone .vdn { left: -2px; top: 35.5%; height: 8.5%; }
-  .iphone .pwr { right: -2px; top: 27%; height: 13%; background: linear-gradient(270deg, #6f6d69, #d8d6d1 60%, #8d8b87); }
-  .iphone .camc { right: -1.5px; top: 58%; height: 6%; width: 2.5px; background: #3a3a3e; }
-  .iphone .glass { position: absolute; inset: calc(var(--w) * .043); border-radius: calc(var(--w) * .115); pointer-events: none; z-index: 6; background: linear-gradient(118deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.04) 22%, rgba(255,255,255,0) 40%); }
-  .scr { position: absolute; inset: calc(var(--w) * .043); border-radius: calc(var(--w) * .115); overflow: hidden; z-index: 1; background: #fff; display: flex; flex-direction: column; font-family: var(--ios); color: #111; }
+  /* iPhone 17 frame rendered from the Simulator's own device chrome (design/tools/iphone-frame.swift): 454x908 pt, screen 402x874 at (26, 17) */
+  .iphone { --w: min(320px, 80vw); position: relative; width: var(--w); aspect-ratio: 454 / 908; filter: drop-shadow(0 28px 36px rgba(20,18,50,.35)); }
+  .iphone::after { content: ""; position: absolute; inset: 0; z-index: 6; pointer-events: none; background: url(art/landing-app/iphone17-frame.png) center / 100% 100% no-repeat; }
+  .scr { position: absolute; inset: 1.872% 5.727%; border-radius: calc(var(--w) * .13); overflow: hidden; z-index: 1; background: #fff; display: flex; flex-direction: column; font-family: var(--ios); color: #111; }
+  .scr .island { display: none; } /* the frame draws the Dynamic Island */
   .island { position: absolute; top: 10px; left: 50%; width: 33%; height: 27px; transform: translateX(-50%); background: #000; border-radius: 20px; z-index: 4; }
-  .status { flex: none; height: 50px; display: flex; justify-content: space-between; align-items: center; padding: 8px 26px 0 30px; font: 600 15px/1 var(--ios); letter-spacing: -.01em; position: relative; z-index: 3; }
-  .status svg { height: 12px; width: auto; }
+  .status { flex: none; height: 50px; display: flex; justify-content: space-between; align-items: center; padding: 8px 20px 0 30px; font: 600 15px/1 var(--ios); letter-spacing: -.01em; position: relative; z-index: 3; }
+  .status svg { height: 10.5px; width: auto; }
   .status .icons { display: flex; gap: 5px; align-items: center; }
   .chat-top { flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 2px 0 9px; border-bottom: .5px solid #e2e2e8; background: #f7f7f9; position: relative; }
   .chat-top .back { position: absolute; left: 14px; top: 13px; width: 11px; height: 19px; color: #5b55c9; }
@@ -334,7 +328,7 @@
         <p class="copy">No forms, no reminders to set. Just talk. Yuki notices what matters and saves it to memory, where you can see it.</p>
       </div>
       <div class="phone-col">
-        <div class="iphone" ><span class="btn-s act"></span><span class="btn-s vup"></span><span class="btn-s vdn"></span><span class="btn-s pwr"></span><span class="btn-s camc"></span><span class="glass"></span>
+        <div class="iphone">
           <div class="scr shot"><img src="art/landing-app/mon.jpg" alt="Yuki on the home screen, writing in her notebook in a sunny room. Her last message reads: Then that's the one we prepare. You have three days. Below it: Saved to memory, Interview, Thu 2:00 pm." width="1206" height="2622" loading="lazy" decoding="async"></div>
         </div>
       </div>
@@ -344,7 +338,7 @@
   <section class="scene" id="wednesday" data-time="Wed 6:04 pm" aria-labelledby="wed-h">
     <div class="wrap scene-grid">
       <div class="phone-col">
-        <div class="iphone" aria-label="Example lock screen notification on Wednesday evening" role="img"><span class="btn-s act"></span><span class="btn-s vup"></span><span class="btn-s vdn"></span><span class="btn-s pwr"></span><span class="btn-s camc"></span><span class="glass"></span>
+        <div class="iphone" aria-label="Example lock screen notification on Wednesday evening" role="img">
           <div class="scr lock">
             <span class="island"></span>
             <div class="status"><span>6:04</span><span class="icons"><svg viewBox="0 0 18 12"><use href="#i-bars"/></svg><svg viewBox="0 0 16 12"><use href="#i-wifi"/></svg><svg viewBox="0 0 27 12"><use href="#i-batt"/></svg></span></div>
@@ -374,7 +368,7 @@
         <p class="copy">"How did it go?" from someone who knows it was Dana, and that you were nervous. That's the whole app.</p>
       </div>
       <div class="phone-col">
-        <div class="iphone" ><span class="btn-s act"></span><span class="btn-s vup"></span><span class="btn-s vdn"></span><span class="btn-s pwr"></span><span class="btn-s camc"></span><span class="glass"></span>
+        <div class="iphone">
           <div class="scr shot"><img src="art/landing-app/thu.jpg" alt="Yuki cheering in her room at night. Her message reads: So? How did it go? I want every detail." width="1206" height="2622" loading="lazy" decoding="async"></div>
         </div>
       </div>
