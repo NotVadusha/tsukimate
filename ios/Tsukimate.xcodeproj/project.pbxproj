@@ -1,0 +1,477 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		01176BB23203DC569A2B584A /* StageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AFB7CF30FF17119DFDC0B32 /* StageTests.swift */; };
+		09C697665289E2B7B660E047 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 185E8DDDFF2F1A38E0F4DE16 /* Assets.xcassets */; };
+		35A75477CEE5594A28D90E72 /* overlays.json in Resources */ = {isa = PBXBuildFile; fileRef = F9B7A9CFAF5CC96357335723 /* overlays.json */; };
+		42C96F3784F370CAC5B8ACE8 /* FakeReplySource.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1D8CEAD8D60C533EF6F5CF0 /* FakeReplySource.swift */; };
+		4FFE41BEFCC795A6FA81960C /* StageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCE25A97D96C5042F042F75C /* StageModel.swift */; };
+		504F0DFB33A7F00716922A17 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56364408D756895F291F84B7 /* HomeView.swift */; };
+		7797938DEADB286C25659CF7 /* StageArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61C4F2AE82142E74EA8CC813 /* StageArt.swift */; };
+		8A202EC76D1391EA03A10C80 /* poses.json in Resources */ = {isa = PBXBuildFile; fileRef = A4848525519F505F3541E43C /* poses.json */; };
+		8DB1CD2C315302BFE0CB7D51 /* YukiView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CDFAA20995413C3BCCF71DA /* YukiView.swift */; };
+		BB19E8ACDF485A4852B70991 /* TsukimateApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3ED36BCB7B61BD427ACFACB /* TsukimateApp.swift */; };
+		D851E2C4B4051683FEFAB49E /* StageLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91F33755CB0B98433F84BA1B /* StageLayout.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		07321803C50E04824E39D5E5 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E729DE2629855AFD2F2BA362 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2641C5D157DA8ED781BDBD4A;
+			remoteInfo = Tsukimate;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0AFB7CF30FF17119DFDC0B32 /* StageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StageTests.swift; sourceTree = "<group>"; };
+		185E8DDDFF2F1A38E0F4DE16 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		56364408D756895F291F84B7 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		61C4F2AE82142E74EA8CC813 /* StageArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StageArt.swift; sourceTree = "<group>"; };
+		91F33755CB0B98433F84BA1B /* StageLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StageLayout.swift; sourceTree = "<group>"; };
+		9CDFAA20995413C3BCCF71DA /* YukiView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YukiView.swift; sourceTree = "<group>"; };
+		A3B1F37963B77DBCBB798711 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A4848525519F505F3541E43C /* poses.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = poses.json; sourceTree = "<group>"; };
+		B3ED36BCB7B61BD427ACFACB /* TsukimateApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TsukimateApp.swift; sourceTree = "<group>"; };
+		BCE25A97D96C5042F042F75C /* StageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StageModel.swift; sourceTree = "<group>"; };
+		CBFDC110748A6C0226A1D28F /* TsukimateTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TsukimateTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F1D8CEAD8D60C533EF6F5CF0 /* FakeReplySource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeReplySource.swift; sourceTree = "<group>"; };
+		F9B7A9CFAF5CC96357335723 /* overlays.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = overlays.json; sourceTree = "<group>"; };
+		FAF0F38181BAB119325F11AE /* Tsukimate.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Tsukimate.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0AA74237FD22DAF0A7C0ADF4 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				B3ED36BCB7B61BD427ACFACB /* TsukimateApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		2551DAA066F2C2176FCEB6C4 /* TsukimateTests */ = {
+			isa = PBXGroup;
+			children = (
+				0AFB7CF30FF17119DFDC0B32 /* StageTests.swift */,
+			);
+			path = TsukimateTests;
+			sourceTree = "<group>";
+		};
+		604B15EC8B811FF0B3756848 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				F1D8CEAD8D60C533EF6F5CF0 /* FakeReplySource.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		803C5D10951EDB84564601F8 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				185E8DDDFF2F1A38E0F4DE16 /* Assets.xcassets */,
+				F9B7A9CFAF5CC96357335723 /* overlays.json */,
+				A4848525519F505F3541E43C /* poses.json */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		8AB1A400E1C144DC25C8F91C = {
+			isa = PBXGroup;
+			children = (
+				AD040B0CD3F831B4D7701C8B /* Tsukimate */,
+				2551DAA066F2C2176FCEB6C4 /* TsukimateTests */,
+				A8EF8766A151E7E4F25A95DF /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A8EF8766A151E7E4F25A95DF /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				FAF0F38181BAB119325F11AE /* Tsukimate.app */,
+				CBFDC110748A6C0226A1D28F /* TsukimateTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AD040B0CD3F831B4D7701C8B /* Tsukimate */ = {
+			isa = PBXGroup;
+			children = (
+				A3B1F37963B77DBCBB798711 /* Info.plist */,
+				0AA74237FD22DAF0A7C0ADF4 /* App */,
+				604B15EC8B811FF0B3756848 /* Core */,
+				803C5D10951EDB84564601F8 /* Resources */,
+				DBE35B08D7E8D54892C56764 /* Stage */,
+			);
+			path = Tsukimate;
+			sourceTree = "<group>";
+		};
+		DBE35B08D7E8D54892C56764 /* Stage */ = {
+			isa = PBXGroup;
+			children = (
+				56364408D756895F291F84B7 /* HomeView.swift */,
+				61C4F2AE82142E74EA8CC813 /* StageArt.swift */,
+				91F33755CB0B98433F84BA1B /* StageLayout.swift */,
+				BCE25A97D96C5042F042F75C /* StageModel.swift */,
+				9CDFAA20995413C3BCCF71DA /* YukiView.swift */,
+			);
+			path = Stage;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2641C5D157DA8ED781BDBD4A /* Tsukimate */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5213A908013804976D0AE0BE /* Build configuration list for PBXNativeTarget "Tsukimate" */;
+			buildPhases = (
+				43CBE3CF84E26DA6AB7EAFBD /* Sources */,
+				3DF4441A97D7915943204FDD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Tsukimate;
+			packageProductDependencies = (
+			);
+			productName = Tsukimate;
+			productReference = FAF0F38181BAB119325F11AE /* Tsukimate.app */;
+			productType = "com.apple.product-type.application";
+		};
+		E87454DA90A0D8EE549ABBDA /* TsukimateTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 54E907CC9CBCD8B0B0EA26B1 /* Build configuration list for PBXNativeTarget "TsukimateTests" */;
+			buildPhases = (
+				02D76885D4484EBE23DD2D93 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B9E6EEFB54F0D1E656489291 /* PBXTargetDependency */,
+			);
+			name = TsukimateTests;
+			packageProductDependencies = (
+			);
+			productName = TsukimateTests;
+			productReference = CBFDC110748A6C0226A1D28F /* TsukimateTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		E729DE2629855AFD2F2BA362 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					2641C5D157DA8ED781BDBD4A = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					E87454DA90A0D8EE549ABBDA = {
+						DevelopmentTeam = "";
+					};
+				};
+			};
+			buildConfigurationList = A5D1780829A667FB5555117E /* Build configuration list for PBXProject "Tsukimate" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 8AB1A400E1C144DC25C8F91C;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A8EF8766A151E7E4F25A95DF /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				2641C5D157DA8ED781BDBD4A /* Tsukimate */,
+				E87454DA90A0D8EE549ABBDA /* TsukimateTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		3DF4441A97D7915943204FDD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				09C697665289E2B7B660E047 /* Assets.xcassets in Resources */,
+				35A75477CEE5594A28D90E72 /* overlays.json in Resources */,
+				8A202EC76D1391EA03A10C80 /* poses.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		02D76885D4484EBE23DD2D93 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				01176BB23203DC569A2B584A /* StageTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		43CBE3CF84E26DA6AB7EAFBD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				42C96F3784F370CAC5B8ACE8 /* FakeReplySource.swift in Sources */,
+				504F0DFB33A7F00716922A17 /* HomeView.swift in Sources */,
+				7797938DEADB286C25659CF7 /* StageArt.swift in Sources */,
+				D851E2C4B4051683FEFAB49E /* StageLayout.swift in Sources */,
+				4FFE41BEFCC795A6FA81960C /* StageModel.swift in Sources */,
+				BB19E8ACDF485A4852B70991 /* TsukimateApp.swift in Sources */,
+				8DB1CD2C315302BFE0CB7D51 /* YukiView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B9E6EEFB54F0D1E656489291 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2641C5D157DA8ED781BDBD4A /* Tsukimate */;
+			targetProxy = 07321803C50E04824E39D5E5 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		2604AC6C3D865E80429E52FD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		7798571215772194D0147D2C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = Tsukimate/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.tsukimate.ios;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		83EC41B5393889A110ED6ADA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.tsukimate.TsukimateTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Tsukimate.app/Tsukimate";
+			};
+			name = Debug;
+		};
+		ECE82CEA0C3496E6C545B391 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		F601357C6DB276878EEDA32C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = Tsukimate/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.tsukimate.ios;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		F8A4AC2CD07F97EE851B2BC4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.tsukimate.TsukimateTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Tsukimate.app/Tsukimate";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		5213A908013804976D0AE0BE /* Build configuration list for PBXNativeTarget "Tsukimate" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7798571215772194D0147D2C /* Debug */,
+				F601357C6DB276878EEDA32C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		54E907CC9CBCD8B0B0EA26B1 /* Build configuration list for PBXNativeTarget "TsukimateTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				83EC41B5393889A110ED6ADA /* Debug */,
+				F8A4AC2CD07F97EE851B2BC4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A5D1780829A667FB5555117E /* Build configuration list for PBXProject "Tsukimate" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				ECE82CEA0C3496E6C545B391 /* Debug */,
+				2604AC6C3D865E80429E52FD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = E729DE2629855AFD2F2BA362 /* Project object */;
+}

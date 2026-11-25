@@ -1,0 +1,52 @@
+name: Tsukimate
+options:
+  bundleIdPrefix: app.tsukimate
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+targets:
+  Tsukimate:
+    type: application
+    platform: iOS
+    sources:
+      - path: Tsukimate
+    info:
+      path: Tsukimate/Info.plist
+      properties:
+        CFBundleDisplayName: Tsukimate
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.tsukimate.ios
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""  # shortcut: no app icon yet, add AppIcon before TestFlight
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+  TsukimateTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: TsukimateTests
+    dependencies:
+      - target: Tsukimate
+    settings:
+      base:
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Tsukimate.app/Tsukimate"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Tsukimate:
+    build:
+      targets:
+        Tsukimate: all
+        TsukimateTests: [test]
+    test:
+      targets: [TsukimateTests]
