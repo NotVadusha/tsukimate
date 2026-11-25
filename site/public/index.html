@@ -12,7 +12,8 @@
 <meta property="og:description" content="Mention the interview once. Yuki checks in before it, and asks how it went after. Coming to iPhone. 18+.">
 <meta name="twitter:card" content="summary_large_image">
 <!-- add og:url and og:image (absolute URLs, 1200x630) once the domain exists: see site/README.md -->
-<link rel="preload" as="image" href="assets/yuki-cut.webp" type="image/webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/yuki-cut.webp" type="image/webp" fetchpriority="high" media="(min-width: 561px)">
+<link rel="preload" as="image" href="assets/yuki-peek.webp" type="image/webp" fetchpriority="high" media="(max-width: 560px)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
@@ -142,9 +143,11 @@
     .mark-wrap { margin-top: 158px; }
     /* phones: Yuki peeks out from behind the wordmark, hands on the letters, everything below them hidden */
     .mark { position: relative; z-index: 2; }
-    .perch.solo { --w: 2.7em; z-index: 1; clip-path: inset(-60px -60px 37% -60px); }
-    .perch.solo.hop { animation: wiggle .6s var(--ease); transform-origin: 50% 63%; }
-    .hero-copy { margin-top: 26px; }
+    /* yuki-peek: arms folded on top of the letters; the bottom 18% (cut edge) hides behind them */
+    .perch.solo { --w: 3.1em; aspect-ratio: 720 / 570; z-index: 1; bottom: calc(100% - var(--seat) - var(--w) * 570 / 720 * .1); }
+    .perch.solo .tag { top: -8px; }
+    .perch.solo.hop { animation: wiggle .6s var(--ease); transform-origin: 50% 100%; }
+    .hero-copy { margin-top: 22px; }
     .hero-copy .eyebrow { font-size: 12px; margin-bottom: 8px; }
     .hero-copy h1 { font-size: 27px; }
     .hero-copy p { margin-top: 8px; font-size: 16px; line-height: 1.5; }
@@ -365,7 +368,7 @@
     <div class="wrap">
       <div class="mark-wrap">
         <div class="mark" aria-hidden="true"><span>t</span><span>s</span><span>u</span><span>k</span><span>i</span><span>m</span><span>a</span><span>t</span><span>e</span></div>
-        <div class="perch solo" style="left:59%;--seat:.27em;--slot:#dbe3f3"><span class="tag" data-tag>Yuki</span><div class="plate"><b>Y</b></div><picture><source srcset="assets/yuki-cut.webp" type="image/webp"><img src="assets/yuki-cut.png" alt="" width="672" height="900" fetchpriority="high" onerror="this.remove()"></picture></div>
+        <div class="perch solo" style="left:59%;--seat:.27em;--slot:#dbe3f3"><span class="tag" data-tag>Yuki</span><div class="plate"><b>Y</b></div><picture><source media="(max-width: 560px)" srcset="assets/yuki-peek.webp" type="image/webp"><source media="(max-width: 560px)" srcset="assets/yuki-peek.png"><source srcset="assets/yuki-cut.webp" type="image/webp"><img src="assets/yuki-cut.png" alt="" width="672" height="900" fetchpriority="high" onerror="this.remove()"></picture></div>
       </div>
       <div class="hero-copy">
         <p class="eyebrow">An AI companion app for iPhone</p>

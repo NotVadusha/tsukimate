@@ -91,6 +91,7 @@ Cost: GPT 4 credits, Seedream 7. Both models need the hex palette in the prompt 
 
 - `design/drafts/art/yuki-cut.png` — sitting on the "m" of the wordmark (wide flat top, both hands rest on it), legs over the letter. Transparent background straight from GPT (Background: Transparent). Source variants: `art/landing-v/cut-a.png` (in use), `cut-b.png`.
 - `design/drafts/art/yuki.jpg` — "Meet Yuki" portrait: cozy night room, desk by the moonlit window, blanket on the armchair, writing in the notebook. Variant `art/landing-v/meet-i.png` (in use: `meet-f` with the mug made twice as big by an edit pass), `meet-f.png`, `meet-e.png`. Edits need blunt numbers ("TWICE as big"); "bigger" changed it only ~10%. Made by giving `meet-a` as a reference and asking for the same scene with fixes. Rejected: `meet-a/b` (notebook through the desk, asymmetric chair), `meet-c/d` (clean but empty, no cosy feeling). Rule: keep the room, but few objects with clear contacts, and name the likely mistakes in the prompt.
+- `design/drafts/art/landing-v/peek-a.png` (2026-11-25) — phone hero: head, shoulders and folded forearms with a flat cut under the arms, transparent. Refs: turnaround sheet + front pose. Used as `site/public/assets/yuki-peek.webp` behind the wordmark on phones (letters hide the cut).
 - Perch: `--w: 1.48em` so her hands (57% of the image width) land on both ends of the "m".
 
 ## App art (2026-11-24, GPT Image 2.6, 8 credits)
