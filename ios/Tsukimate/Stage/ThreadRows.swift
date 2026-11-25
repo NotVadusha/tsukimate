@@ -83,14 +83,17 @@ struct CrisisCard: View {
             Text("\(service.name) · free, confidential, 24/7")
                 .font(.footnote).foregroundStyle(Theme.ink.opacity(0.7))
             HStack(spacing: 8) {
-                if let call = service.call { action("Call", "phone.fill", primary: true) { openURL(URL(string: "tel:\(call.filter(\.isNumber))")!) } }
+                if let call = service.call {
+                    Button { openURL(URL(string: "tel:\(call.filter(\.isNumber))")!) } label: { Label("Call", systemImage: "phone.fill") }
+                        .buttonStyle(.crisisCall)
+                }
                 if let text = service.text { action("Text", "message.fill") { openURL(URL(string: "sms:\(text.filter(\.isNumber))")!) } }
                 if let chat = service.chatURL { action("Chat", "bubble.left.and.bubble.right.fill") { openURL(chat) } }
             }
             HStack {
                 Button("\(service.countryName) · Change") { router.open(.help) }
                 Spacer()
-                Button("Our safety protocol") {}
+                Button("Our safety protocol") { openURL(Links.safety) }
             }
             .font(.caption.weight(.semibold)).foregroundStyle(Theme.indigo)
         }

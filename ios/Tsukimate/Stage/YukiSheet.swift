@@ -57,13 +57,14 @@ struct YukiSheet: View {
     }
 
     private var portrait: some View {
-        ZStack(alignment: .bottom) {
-            Image("room-night").resizable().scaledToFill()
-                .frame(height: 300).offset(y: -22)
-                .frame(height: 260).frame(maxWidth: .infinity).clipped()
-            Image("pose-idle").resizable().scaledToFit().frame(height: 300).offset(y: 70)
-        }
-        .frame(height: 260)
+        Image("room-night").resizable().scaledToFill()
+            .frame(height: 300).offset(y: -22)
+            .frame(height: 260).frame(maxWidth: .infinity).clipped()
+            // pose as an overlay so its taller frame never pushes the room down (no dark band on top)
+            .overlay(alignment: .bottom) {
+                Image("pose-idle").resizable().scaledToFit().frame(height: 300).offset(y: 70)
+            }
+            .frame(height: 260)
         .clipShape(.rect(cornerRadius: 28))
         .overlay(RoundedRectangle(cornerRadius: 28).strokeBorder(Theme.nightLine))
         .accessibilityHidden(true)

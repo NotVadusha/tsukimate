@@ -170,9 +170,14 @@ struct HomeView: View {
                     .padding(.horizontal, 12)
                 }
                 .defaultScrollAnchor(.bottom)
-                .scrollEdgeEffectStyle(.soft, for: .top)
-                .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.12)], startPoint: .top, endPoint: .bottom))
-                .contentMargins(.top, 8, for: .scrollContent)
+                // fixed 32 pt fade at the top, so a short peek never shows a sliced bubble edge
+                .contentMargins(.top, 28, for: .scrollContent)
+                .mask {
+                    VStack(spacing: 0) {
+                        LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 32)
+                        Rectangle()
+                    }
+                }
                 .onChange(of: model.messages.count) { _, _ in withAnimation { proxy.scrollTo(model.messages.last?.id, anchor: .bottom) } }
             }
             .frame(minHeight: 0)

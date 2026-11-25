@@ -44,7 +44,7 @@ struct CrisisResourcesView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
 
-                    Button("How Tsukimate handles safety") { openURL(Legal.safety) }
+                    Button("Our safety protocol") { openURL(Legal.safety) }
                         .buttonStyle(.textLink)
                 }
                 .padding(.horizontal, 16)   // lines up with the system large title
@@ -120,12 +120,7 @@ struct CrisisResourcesView: View {
         // "Call" is the primary action everywhere crisis help appears (same role as the C5 card): a filled capsule.
         Group {
             if title == "Call" {
-                Button(action: run) {
-                    Label(title, systemImage: icon).font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .foregroundStyle(Theme.ink)
-                        .background(Theme.lilac, in: .capsule)
-                }
+                Button(action: run) { Label(title, systemImage: icon) }.buttonStyle(.crisisCall)
             } else {
                 Button(action: run) {
                     Label(title, systemImage: icon).font(.subheadline.weight(.semibold))
