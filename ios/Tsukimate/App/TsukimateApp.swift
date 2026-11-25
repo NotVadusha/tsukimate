@@ -11,6 +11,13 @@ struct TsukimateApp: App {
             MainActor.assumeIsolated { for e in ScreenCatalog.all { print("SCREEN \(e.id)") } }
             fflush(stdout); exit(0)
         }
+        // Navigation titles in SF Pro Rounded, like the rest of the app's headings.
+        let rounded = { (style: UIFont.TextStyle, weight: UIFont.Weight) -> UIFont in
+            let base = UIFont.systemFont(ofSize: UIFont.preferredFont(forTextStyle: style).pointSize, weight: weight)
+            return UIFont(descriptor: base.fontDescriptor.withDesign(.rounded) ?? base.fontDescriptor, size: 0)
+        }
+        UINavigationBar.appearance().largeTitleTextAttributes = [.font: rounded(.largeTitle, .bold)]
+        UINavigationBar.appearance().titleTextAttributes = [.font: rounded(.headline, .semibold)]
     }
 
     var body: some Scene {
