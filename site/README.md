@@ -1,28 +1,28 @@
 # site/
 
-Static site for Cloudflare Pages (mvp-spec §2). Pages serves `safety.html` at `/safety`, and so on.
-
-Static files live in `public/`. `functions/` holds the one API route.
+Landing page, legal pages and the waitlist API, hosted on Railway as one small Node service (no dependencies).
 
 | File | What |
 |---|---|
-| `functions/api/waitlist.ts` | `POST /api/waitlist`: saves `{email, page}` to D1 (`migrations/0001_waitlist.sql`). Honeypot field `website`, same-origin check, 2 KB limit, no IP stored |
-| `public/index.html` | Landing (from `design/drafts/landing-c.html`; images point to `assets/`) |
-| `safety.html` | Public crisis protocol (CA SB 243 §22602(b)(2), WA ESHB 2225, OR, CT, GA) |
-| `privacy.html` | Privacy policy (GDPR Art. 13, UK GDPR) + WA consumer health data section (`#health`, linked from the landing footer) |
-| `terms.html` | Terms of use, with the Apple 3.1.2 subscription text |
-| `legal.css` | Shared style for the three legal pages |
+| `server.ts` | `node:http` server: static files from `public/` (clean URLs: `/safety` → `safety.html`), `POST /api/waitlist`, `GET /healthz`. Per-IP limit of 10 signups / 10 min, same-origin check, 2 KB body limit, no IP stored |
+| `waitlist.ts` | Validation and insert for one signup (`{email, page}`, lower case, deduplicated, honeypot field `website`) |
+| `migrations/0001_waitlist.sql` | SQLite table, applied at start-up |
+| `public/index.html` | Landing (from `design/drafts/landing-c.html`) |
+| `public/safety.html` | Public crisis protocol (CA SB 243 §22602(b)(2), WA ESHB 2225, OR, CT, GA) |
+| `public/privacy.html` | Privacy policy (GDPR Art. 13, UK GDPR) + WA consumer health data section (`#health`) |
+| `public/terms.html` | Terms of use, with the Apple 3.1.2 subscription text |
+| `railway.json` | Railpack build, `node server.ts`, health check, 1 replica (SQLite needs a single instance) |
 
-Commands (run in `site/`):
+Commands (run in `site/`, Node 24+ runs the `.ts` files directly):
 
 ```bash
-node --test test/                                  # waitlist tests
-pnpm dlx wrangler@4 d1 migrations apply tsukimate-waitlist --local
-pnpm dlx wrangler@4 pages dev --d1 DB=00000000-0000-0000-0000-000000000000   # local; pages dev does not pick up the D1 binding from wrangler.toml
-pnpm dlx wrangler@4 d1 create tsukimate-waitlist   # once: put the id in wrangler.toml
-pnpm dlx wrangler@4 d1 migrations apply tsukimate-waitlist --remote
-pnpm dlx wrangler@4 pages deploy                   # uses wrangler.toml
+npm test                      # 10 tests: waitlist logic + real HTTP server on SQLite
+npm start                     # http://localhost:8080, database in site/data/waitlist.db
 ```
+
+Railway setup (once): new service from this repo, root directory `/site`, add a volume mounted at `/data`
+(the server reads `RAILWAY_VOLUME_MOUNT_PATH`), then generate a domain. Optional `DB_PATH` overrides the file path.
+Read the list: `railway ssh` into the service and run `sqlite3 /data/waitlist.db 'select * from waitlist'`, or add an export route later.
 
 ## Before launch
 
@@ -45,3 +45,4 @@ Also check:
 - Once the domain exists: add `og:url` and `og:image` (absolute URL to a 1200×630 share image) to `public/index.html`.
 - After the launch email: delete every waitlist row (privacy §7).
 - Without JavaScript the form still posts, but the visitor sees a JSON reply instead of a thank-you page.
+- Accept Railway's data processing terms and fill `[SAFEGUARD]` for Railway in privacy §6.

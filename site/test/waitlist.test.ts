@@ -1,7 +1,7 @@
 // node --test site/test/  (Node 23+ runs TypeScript directly)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { handleWaitlist } from '../functions/api/waitlist.ts';
+import { handleWaitlist } from '../waitlist.ts';
 
 function fakeDB(fail = false) {
   const rows = new Map<string, { source: string; created_at: string }>();

@@ -63,7 +63,7 @@ An English-speaking adult (US, CA, UK, AU) talks to one anime character. The cha
 | Push | FCM HTTP v1 → APNs | Service account key in Worker secret |
 | Billing | RevenueCat, webhook → Worker | Entitlement `premium` |
 | Analytics | PostHog (cloud, free tier) | No message text, no PII |
-| Landing + `/safety` + privacy | Static HTML on Cloudflare Pages | `site/` |
+| Landing + `/safety` + privacy + waitlist | Node 24 server (`node:http` + `node:sqlite`) on Railway with a volume | `site/` |
 | Tests | XCTest / Swift Testing (iOS), Vitest + `@cloudflare/vitest-pool-workers` (Worker) | — |
 
 ---
@@ -89,7 +89,7 @@ xcodebuild -project ios/Tsukimate.xcodeproj -scheme Tsukimate \
 pnpm --dir worker eval
 
 # Site
-(cd site && pnpm dlx wrangler@4 pages deploy)   # details: site/README.md
+(cd site && npm test)          # deploy: Railway service, root /site, see site/README.md
 ```
 
 ---
@@ -123,7 +123,7 @@ tsukimate/
     migrations/0001_init.sql
     test/                      → vitest specs
     eval/                      → scripted conversations + assertions
-  site/                        → public/ (index, safety, privacy, terms), functions/api/waitlist.ts, migrations/
+  site/                        → server.ts, waitlist.ts, public/ (index, safety, privacy, terms), migrations/
 ```
 
 ---
