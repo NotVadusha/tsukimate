@@ -50,6 +50,18 @@ import SwiftUI
                 model.setChipsForPreview(FirstRunReplySource.weekChips)
                 return HomeWithSheets(model: model, notice: true)
             },
+            // Landing phones (design/drafts/landing-c.html): same story as the page copy.
+            ScreenEntry("L-mon", "Landing: Monday, plan saved") { _ in
+                home(m([
+                    Message(role: .user, text: "final interview at northwind on thursday at 2 😭", day: "Today 10:12"),
+                    Message(role: .yuki, text: "Final round!! Is it with Dana, the team lead you liked?"),
+                    Message(role: .user, text: "yes. scared of the \"why us\" question"),
+                    Message(role: .yuki, text: "Then that's the one we prepare. You have three days.", savedNote: "Interview · Thu 2:00 pm"),
+                ], pose: .write), room: .day)
+            },
+            ScreenEntry("L-thu", "Landing: Thursday follow-up") { _ in
+                home(m([Message(role: .yuki, text: "So? How did it go? I want every detail.", isFollowup: true, day: "Today 19:30")], pose: .happy))
+            },
             ScreenEntry("C2", "About Yuki") { _ in YukiSheet() },
             ScreenEntry("C4", "Report message") { _ in ReportSheet(message: convo[2], reason: "Wrong or made up", phase: .editing) },
             ScreenEntry("C4-failed", "Report failed") { _ in ReportSheet(message: convo[2], reason: "Harmful", phase: .failed) },
