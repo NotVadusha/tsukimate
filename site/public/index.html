@@ -117,6 +117,7 @@
   .perch .tag { transition: transform .3s var(--ease), background .3s; }
   .perch.hop { animation: hop .6s var(--ease); }
   @keyframes hop { 0%, 100% { translate: 0 0; } 35% { translate: 0 -14px; } }
+  @keyframes wiggle { 0%, 100% { rotate: 0deg; } 30% { rotate: -4deg; } 65% { rotate: 3deg; } }
   @keyframes breathe { 0%, 100% { scale: 1 1; } 50% { scale: 1.012 1.018; } }
   .perch img { transform-origin: 50% 100%; animation: breathe 4.2s ease-in-out infinite; }
   .reply { max-width: 470px; margin: 22px auto 0; display: grid; gap: 12px; text-align: left; }
@@ -139,8 +140,11 @@
   @media (max-width: 560px) {
     .hero { padding: 76px 0 28px; justify-content: flex-start; }
     .mark-wrap { margin-top: 158px; }
-    .perch.solo { --w: 2em; }
-    .hero-copy { margin-top: 40px; }
+    /* phones: Yuki peeks out from behind the wordmark, hands on the letters, everything below them hidden */
+    .mark { position: relative; z-index: 2; }
+    .perch.solo { --w: 2.7em; z-index: 1; clip-path: inset(-60px -60px 37% -60px); }
+    .perch.solo.hop { animation: wiggle .6s var(--ease); transform-origin: 50% 63%; }
+    .hero-copy { margin-top: 26px; }
     .hero-copy .eyebrow { font-size: 12px; margin-bottom: 8px; }
     .hero-copy h1 { font-size: 27px; }
     .hero-copy p { margin-top: 8px; font-size: 16px; line-height: 1.5; }
@@ -161,6 +165,7 @@
   .night { color: var(--n-ink); }
   .night h2, .night h3 { color: var(--n-ink); }
   .night .copy { color: var(--n-2); }
+  #thursday .copy { color: #fff; text-shadow: 0 1px 14px rgba(29,28,70,.55); }
   .night .when { background: rgba(255,255,255,.1); color: var(--n-ink); }
   .night .when i { background: var(--moon); box-shadow: inset -5px -2px 0 0 #b9b0ea; }
   .night .when span { color: var(--n-2); }
@@ -399,7 +404,7 @@
         <div class="iphone" aria-label="Example lock screen notification on Wednesday evening" role="img">
           <div class="scr lock">
             <span class="island"></span>
-            <div class="status"><span>6:04</span><span class="icons"><svg viewBox="0 0 18 12"><use href="#i-bars"/></svg><svg viewBox="0 0 16 12"><use href="#i-wifi"/></svg><svg viewBox="0 0 27 12"><use href="#i-batt"/></svg></span></div>
+            <div class="status"><span data-clock>6:04</span><span class="icons"><svg viewBox="0 0 18 12"><use href="#i-bars"/></svg><svg viewBox="0 0 16 12"><use href="#i-wifi"/></svg><svg viewBox="0 0 27 12"><use href="#i-batt"/></svg></span></div>
             <div class="date">Wednesday, March 11</div>
             <div class="clock" data-clock>6:04</div>
             <div class="stack">
@@ -608,7 +613,12 @@
       btn.disabled = true; f.setAttribute('aria-busy', 'true');
       try {
         const r = await fetch(f.action, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, website: f.website.value, page }) });
-        if (r.ok) { if (inHero) { setTag('yay!'); hop(); } signedUp = true; cta?.classList.add('away'); star(); reply(f); }
+        if (r.ok) {
+          if (inHero) { setTag('yay!'); hop(); }
+          signedUp = true; cta?.classList.add('away'); star(); reply(f);
+          document.querySelectorAll('[data-form]').forEach(o => { if (o === f || o.hidden) return; o.hidden = true; const m = o.nextElementSibling; m.className = 'form-msg ok'; m.textContent = "You're on the list. See you at launch."; });
+          document.querySelectorAll('[data-cta-link]').forEach(a => a.hidden = true);
+        }
         else if (r.status === 400) say(false, 'That email looks off. Check it and try again.');
         else say(false, "Couldn't save that just now. Please try again in a minute.");
       } catch { say(false, "Couldn't reach us. Check your connection and try again."); }
@@ -789,8 +799,8 @@
     });
     gsap.timeline({ defaults: { ease: 'expo.out' } })
       .from('.mark span', { yPercent: 40, opacity: 0, duration: 1.1, stagger: .045 })
-      .from('.perch', { y: -40, duration: .9, stagger: .09, ease: 'back.out(1.8)' }, '-=.6');
-    gsap.to('.perch', { y: -5, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: { each: .4, from: 'random' }, delay: 1.8 });
+      .from('.perch', { y: matchMedia('(max-width: 560px)').matches ? 60 : -40, duration: .9, stagger: .09, ease: 'back.out(1.8)' }, '-=.6');
+    if (!matchMedia('(max-width: 560px)').matches) gsap.to('.perch', { y: -5, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: { each: .4, from: 'random' }, delay: 1.8 });
     if (window.ScrollTrigger) {
       gsap.registerPlugin(window.ScrollTrigger);
       document.querySelectorAll('.iphone').forEach(ph => gsap.fromTo(ph, { y: 40 }, { y: -40, ease: 'none', scrollTrigger: { trigger: ph, start: 'top bottom', end: 'bottom top', scrub: true } }));
@@ -806,8 +816,8 @@
       if (onView(th, () => tl.play())) gsap.set(items, { opacity: 0, y: 10 });
     });
     const noti = document.querySelector('[data-noti]');
-    const clock = document.querySelector('[data-clock]');
-    if (onView(noti, () => gsap.to(noti, { y: 0, opacity: 1, scale: 1, duration: 1, ease: 'expo.out', delay: .9, onStart: () => { clock.textContent = '6:04'; } }))) { gsap.set(noti, { y: -40, opacity: 0, scale: .94 }); clock.textContent = '6:03'; }
+    const clocks = document.querySelectorAll('[data-clock]'), setClock = t => clocks.forEach(c => c.textContent = t);
+    if (onView(noti, () => gsap.to(noti, { y: 0, opacity: 1, scale: 1, duration: 1, ease: 'expo.out', delay: .9, onStart: () => setClock('6:04') }))) { gsap.set(noti, { y: -40, opacity: 0, scale: .94 }); setClock('6:03'); }
     const ledger = document.querySelector('.ledger'), rowsEls = ledger.querySelectorAll('.row');
     if (onView(ledger, () => gsap.to(rowsEls, { opacity: 1, x: 0, duration: .6, stagger: .05, ease: 'expo.out' }))) gsap.set(rowsEls, { opacity: 0, x: -12 });
     const members = document.querySelectorAll('.meet > *');
