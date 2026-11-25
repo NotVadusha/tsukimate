@@ -5,12 +5,24 @@ import SwiftUI
 
 /// "Help now" link that opens H1 in a sheet. Use it on every gate.
 struct HelpNowLink: View {
+    /// A 44 pt glass circle for top bars instead of a text link.
+    var iconOnly = false
     @State private var showing = false
     var body: some View {
-        Button { showing = true } label: { Label("Help now", systemImage: "heart.text.square") }
-            .buttonStyle(.textLink)
-            .accessibilityHint("Shows crisis lines for your country")
-            .sheet(isPresented: $showing) { NavigationStack { CrisisResourcesView() } }
+        Group {
+            if iconOnly {
+                Button { showing = true } label: {
+                    Image(systemName: "heart.fill").font(.body.weight(.semibold)).frame(width: 44, height: 44)
+                }
+                .glassEffect(.regular.interactive(), in: .circle)
+                .accessibilityLabel("Help now")
+            } else {
+                Button { showing = true } label: { Label("Help now", systemImage: "heart.fill") }
+                    .buttonStyle(.textLink)
+            }
+        }
+        .accessibilityHint("Shows crisis lines for your country")
+        .sheet(isPresented: $showing) { NavigationStack { CrisisResourcesView() } }
     }
 }
 
@@ -30,13 +42,12 @@ private struct GateCopy: View {
 
 private struct GateIcon: View {
     let systemName: String
-    var body: some View { IconBadge(systemName: systemName).padding(.top, 48).accessibilityHidden(true) }
+    var body: some View { IconBadge(systemName: systemName).padding(.top, 96).accessibilityHidden(true) }
 }
 
 /// G1 Adults only. Server lock; only support unlocks it.
 struct AdultsOnlyGate: View {
     @Environment(\.openURL) private var openURL
-    @State private var confirmDelete = false
 
     var body: some View {
         PageScaffold {
@@ -46,17 +57,13 @@ struct AdultsOnlyGate: View {
                      message: "Based on the age range on this iPhone, Tsukimate can't be used here. If you think this is a mistake, contact support.")
         } actions: {
             Button("Contact support") { openURL(Legal.support) }.buttonStyle(.secondary)
-            HStack(spacing: 0) {
-                Button("Delete my data") { confirmDelete = true }.frame(maxWidth: .infinity)
-                HelpNowLink().frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.textLink)
-        }
-        .confirmationDialog("Delete all your Tsukimate data?", isPresented: $confirmDelete, titleVisibility: .visible) {
-            // shortcut: no-op until the account delete endpoint exists (S7 owns the real flow).
-            Button("Delete my data", role: .destructive) {}
-        } message: {
-            Text("This deletes your chats and memories from this device and our servers. You can't undo this.")
+            HelpNowLink()
+            // shortcut: an email request until the account delete endpoint exists; the UI never claims a deletion it does not do.
+            Button("Email support to delete my data") { openURL(Legal.deleteRequest) }
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(Theme.textSecondary)
+                .frame(minHeight: 44)
+                .accessibilityHint("Opens an email to support asking to delete your data")
         }
     }
 }
@@ -67,6 +74,7 @@ struct BasicModeExplainer: View {
     var reason: AppState.BasicReason? = nil
     @Environment(AppState.self) private var app
     @Environment(\.dismiss) private var dismiss
+    @State private var sharing = false
 
     private var current: AppState.BasicReason {
         if let reason { return reason }
@@ -85,6 +93,17 @@ struct BasicModeExplainer: View {
         }
     }
 
+    // shortcut: fakes the Declared Age Range request (adult result); call the real API with onboarding's O2 code.
+    private func shareAgeRange() {
+        sharing = true
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            app.mode = .companion
+            sharing = false
+            dismiss()
+        }
+    }
+
     var body: some View {
         PageScaffold {
             GateIcon(systemName: "moon.circle")
@@ -95,18 +114,22 @@ struct BasicModeExplainer: View {
                     .textCase(.uppercase)
                 ModeRow(included: true, text: "Chat with Yuki")
                 ModeRow(included: true, text: "Help now, any time")
-                ModeRow(included: false, text: "Memory lasts this session only")
-                ModeRow(included: false, text: "No follow-ups")
+                ModeRow(included: false, text: "Long-term memory")
+                ModeRow(included: false, text: "Follow-ups")
             }
             .padding(.top, 8)
         } actions: {
             switch current {
             case .ageNotShared:
-                // shortcut: dismisses only; wire to the Declared Age Range request when onboarding exposes it.
-                Button("Share age range") { dismiss() }.buttonStyle(.primary)
+                Button { shareAgeRange() } label: {
+                    if sharing { ProgressView().tint(Theme.ink) } else { Text("Share age range") }
+                }
+                .buttonStyle(.primary)
+                .disabled(sharing)
+                .accessibilityLabel(sharing ? "Sharing age range" : "Share age range")
                 Button("Not now") { dismiss() }.buttonStyle(.textLink)
             case .sensitiveOff:
-                Button("Allow sensitive topics") { app.sensitiveTopics = true; dismiss() }.buttonStyle(.primary)
+                Button("Allow sensitive topics") { app.sensitiveTopics = true; app.mode = .companion; dismiss() }.buttonStyle(.primary)
                 Button("Not now") { dismiss() }.buttonStyle(.textLink)
             case .newYork:
                 Button("OK") { dismiss() }.buttonStyle(.secondary)
@@ -155,7 +178,7 @@ struct NoFreeDaysGate: View {
             GateIcon(systemName: "moon.zzz")
         } content: {
             GateCopy(title: "Free days were already used on this device",
-                     message: "This iPhone used its 14 free days before Tsukimate was reinstalled. You can still talk with Yuki with Premium.")
+                     message: "This iPhone used its 14 free days before Tsukimate was reinstalled. Premium lets you keep talking with Yuki.")
         } actions: {
             Button("See Premium") { showPaywall = true }.buttonStyle(.primary)
             HelpNowLink()
