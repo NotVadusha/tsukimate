@@ -8,7 +8,20 @@ struct SettingsView: View {
     var body: some View {
         List {
             Section {
-                NavigationLink { MembershipView() } label: { MembershipHeader(membership: app.membership) }
+                if app.membership == .billingRetry {
+                    // the fix lives in Apple, so skip the extra step through S2
+                    Link(destination: Links.manageSubscription) {
+                        HStack {
+                            MembershipHeader(membership: app.membership)
+                            Spacer(minLength: 0)
+                            Image(systemName: "arrow.up.right").font(.footnote.weight(.semibold))
+                                .foregroundStyle(Theme.textTertiary).accessibilityHidden(true)
+                        }
+                    }
+                        .accessibilityHint("Opens your Apple subscriptions")
+                } else {
+                    NavigationLink { MembershipView() } label: { MembershipHeader(membership: app.membership) }
+                }
             }
             .listRowBackground(MembershipHeader.background(app.membership))
 
@@ -100,7 +113,7 @@ struct MembershipHeader: View {
 
     private var subtitle: String {
         switch membership {
-        case .freeDays: "Then Premium from $9.99/mo"  // shortcut: fixed price; StoreKit gives the localized one
+        case .freeDays: "Then Premium\(Price.fromMonthly)"
         case .premium: "Memory, follow-ups, up to 200 messages a day"
         case .cancelled: "You won't be charged again"
         case .billingRetry: "Update your payment in Apple"
@@ -108,7 +121,7 @@ struct MembershipHeader: View {
         }
     }
 
-    static func short(_ d: Date) -> String { d.formatted(.dateTime.day().month(.abbreviated)) }
+    static func short(_ d: Date) -> String { d.formatted(.dateTime.day().month(.wide)) }
 
     static func background(_ m: AppState.Membership) -> some View {
         LinearGradient(colors: m == .billingRetry ? [Theme.danger.opacity(0.22), Theme.nightRaised]

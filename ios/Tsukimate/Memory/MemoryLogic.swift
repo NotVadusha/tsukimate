@@ -22,6 +22,12 @@ enum MemoryText {
         }
     }
 
+    /// Forget confirmation: says that a scheduled follow-up goes too.
+    static func forgetMessage(_ m: Memory) -> String {
+        if case .scheduled = m.followup { return "Yuki won't use this in future replies, and won't message you about it." }
+        return "Yuki won't use this in future replies."
+    }
+
     /// When Yuki follows up on a plan: the same evening for daytime plans, the next morning for evening ones.
     /// shortcut: mirrors the fixture rule; the server owns the real schedule (quiet hours, 2-a-day cap).
     static func followupTime(after plan: Date, calendar: Calendar = .current) -> Date {

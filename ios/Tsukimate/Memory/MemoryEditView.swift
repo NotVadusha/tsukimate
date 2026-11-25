@@ -9,6 +9,7 @@ struct MemoryEditView: View {
     @State private var date: Date
     @State private var saving = false
     @State private var confirmingForget: Bool
+    @State private var confirmingDiscard = false
 
     init(memory: Memory, draftDate: Date? = nil, confirmingForget: Bool = false) {
         self.memory = memory
@@ -28,6 +29,8 @@ struct MemoryEditView: View {
                     .lineLimit(1...6)
                     .frame(minHeight: 44)
                     .accessibilityLabel("Memory text")
+            } header: {
+                Text("What Yuki remembers")
             } footer: {
                 Text(memory.source)
             }
@@ -58,7 +61,7 @@ struct MemoryEditView: View {
                         dismiss()
                     }
                 } message: {
-                    Text("Yuki won't use this in future replies.")
+                    Text(MemoryText.forgetMessage(memory))
                 }
             } footer: {
                 Text("Forgetting removes it from everything Yuki says from now on.")
@@ -68,7 +71,18 @@ struct MemoryEditView: View {
         .nightList()
         .navigationTitle(memory.planDate == nil ? "Memory" : "Plan")
         .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(changed)
+        .interactiveDismissDisabled(changed)
         .toolbar {
+            if changed {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { confirmingDiscard = true }
+                        .confirmationDialog("Discard changes?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
+                            Button("Discard", role: .destructive) { dismiss() }
+                            Button("Keep editing", role: .cancel) {}
+                        }
+                }
+            }
             ToolbarItem(placement: .confirmationAction) {
                 if saving { ProgressView().accessibilityLabel("Saving") }
                 else { Button("Save") { Task { await save() } }.disabled(!changed || trimmed.isEmpty) }

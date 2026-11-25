@@ -19,9 +19,11 @@ struct NotificationsView: View {
                 .tint(Theme.violet)
                 .frame(minHeight: 44)
             } footer: {
-                Text("Yuki messages you after plans you tell her about. At most 2 a day.")
+                Text(blocked ? "Allow notifications in iOS first." : "Yuki messages you after plans you tell her about. At most 2 a day.")
             }
             .nightRow()
+            .disabled(blocked)
+            .opacity(blocked ? 0.5 : 1)
 
             Section {
                 DatePicker(selection: hour($app.quietStart), displayedComponents: .hourAndMinute) {
@@ -38,7 +40,8 @@ struct NotificationsView: View {
                 Text("Yuki never messages between \(time(app.quietStart)) and \(time(app.quietEnd)).")
             }
             .nightRow()
-            .disabled(!app.followupsOn)
+            .disabled(blocked || !app.followupsOn)
+            .opacity(blocked ? 0.5 : 1)
         }
         .nightList()
         .navigationTitle("Notifications")
@@ -82,6 +85,9 @@ struct NotificationsView: View {
         }
     }
 
+    /// iOS blocks delivery: keep the stored values, but nothing here can take effect.
+    private var blocked: Bool { app.notificationPermission == .denied }
+
     private func hour(_ c: Binding<DateComponents>) -> Binding<Date> {
         Binding(
             get: { Calendar.current.date(from: DateComponents(hour: c.wrappedValue.hour, minute: c.wrappedValue.minute)) ?? .now },
@@ -89,7 +95,8 @@ struct NotificationsView: View {
     }
 
     private func time(_ c: DateComponents) -> String {
-        (Calendar.current.date(from: DateComponents(hour: c.hour, minute: c.minute)) ?? .now).formatted(date: .omitted, time: .shortened)
+        (Calendar.current.date(from: DateComponents(hour: c.hour, minute: c.minute)) ?? .now)
+            .formatted(.dateTime.hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits))
     }
 }
 
@@ -180,14 +187,18 @@ struct HelpSafetyView: View {
         List {
             Section {
                 NavigationLink { CrisisResourcesView() } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        SettingsRow(title: "Help now", icon: "heart.fill", tint: RowTint.red)
-                    }
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Help now").font(.body.weight(.semibold))
+                            Text("Crisis lines for your country").font(.subheadline).foregroundStyle(Theme.textSecondary)
+                        }
+                    } icon: { IconTile(systemName: "heart.fill", tint: RowTint.red) }
+                    .frame(minHeight: 52)
                 }
             } footer: {
-                Text("Crisis lines for your country. Works offline.")
+                Text("Works offline.")
             }
-            .nightRow()
+            .listRowBackground(Theme.danger.opacity(0.14))
 
             Section {
                 NavigationLink { HowYukiWorksView() } label: { SettingsRow(title: "How Yuki works (AI)", icon: "sparkles", tint: RowTint.violet) }

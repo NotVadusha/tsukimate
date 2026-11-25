@@ -81,6 +81,16 @@ extension View {
     }
 }
 
+/// Prices formatted from a Decimal in the current locale's currency, the same way PaywallView does.
+/// shortcut: fixed Decimal amounts until StoreKit products are loaded; then use Product.displayPrice.
+enum Price {
+    static let monthly = Decimal(string: "9.99")!
+    static var currencyCode: String { Locale.current.currency?.identifier ?? "USD" }
+    static func format(_ amount: Decimal) -> String { amount.formatted(.currency(code: currencyCode)) }
+    /// " from 9,99 US$ a month", appended to "Then Premium".
+    static var fromMonthly: String { " from \(format(monthly)) a month" }
+}
+
 enum Links {
     static let terms = URL(string: "https://tsukimate.app/terms")!
     static let privacy = URL(string: "https://tsukimate.app/privacy")!

@@ -13,23 +13,22 @@ struct MembershipView: View {
     var body: some View {
         List {
             Section {
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack(spacing: 10) {
-                        Image(systemName: planIcon).font(.title3.weight(.semibold)).foregroundStyle(Theme.moon)
-                            .accessibilityHidden(true)
-                        Text(planName).font(Theme.title)
+                VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(spacing: 10) {
+                            Image(systemName: planIcon).font(.title3.weight(.semibold)).foregroundStyle(Theme.moon)
+                                .accessibilityHidden(true)
+                            Text(planName).font(Theme.title)
+                        }
+                        Text(planDetail).font(.subheadline).foregroundStyle(Theme.textSecondary)
+                        if let status { Pill(text: status.text, tint: status.tint).foregroundStyle(.white) }
                     }
-                    Text(planDetail).font(.subheadline).foregroundStyle(Theme.textSecondary)
-                    if let status { Pill(text: status.text, tint: status.tint).foregroundStyle(.white) }
+                    .accessibilityElement(children: .combine)
+                    if showsPlansButton {
+                        Button("See Premium plans") { showPaywall = true }.buttonStyle(.primary)
+                    }
                 }
                 .padding(.vertical, 8)
-                .accessibilityElement(children: .combine)
-
-                if showsPlansButton {
-                    Button("See Premium plans") { showPaywall = true }
-                        .buttonStyle(.primary).padding(.vertical, 6)
-                        .listRowSeparator(.hidden)
-                }
             }
             .listRowBackground(MembershipHeader.background(app.membership))
 
@@ -47,9 +46,11 @@ struct MembershipView: View {
             }
             .nightRow()
 
-            Section {
-            } footer: {
-                Text("Payment goes through your Apple account. Premium renews automatically until you cancel it in Apple, at least 24 hours before the end of the period.")
+            if let renewalNote {
+                Section {
+                } footer: {
+                    Text(renewalNote)
+                }
             }
         }
         .nightList()
@@ -79,7 +80,7 @@ struct MembershipView: View {
 
     private var planDetail: String {
         switch app.membership {
-        case .freeDays(let left): "\(left) free days left. Then Premium from $9.99 a month. No card needed now."
+        case .freeDays(let left): "\(left) free days left. Then Premium\(Price.fromMonthly). No card needed now."
         case .freeDaysOver: "Your 14 free days have ended. Your memories are kept."
         case .premium(let d): "Renews on \(long(d)). Up to 200 messages a day, memory and follow-ups."
         case .cancelled(let d): "Premium ends on \(long(d)). You won't be charged again. Your memories are kept."
@@ -94,6 +95,15 @@ struct MembershipView: View {
         case .premium: ("ACTIVE", RowTint.teal)
         case .cancelled: ("CANCELLED", RowTint.grey)
         case .billingRetry: ("BILLING PROBLEM", RowTint.red)
+        default: nil
+        }
+    }
+
+    /// Auto-renew terms only where a plan renews; a cancelled plan gets its own line.
+    private var renewalNote: String? {
+        switch app.membership {
+        case .premium, .freeDays: "Payment goes through your Apple account. Premium renews automatically until you cancel it in Apple, at least 24 hours before the end of the period."
+        case .cancelled: "Premium stays on until the end date. Turn it back on in Apple at any time."
         default: nil
         }
     }
