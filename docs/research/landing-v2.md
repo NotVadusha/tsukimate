@@ -81,3 +81,15 @@ Ranked by expected effect on signups / "wow", highest first.
 - A grid of several characters (A1 anti-pattern).
 - Photoreal or 3D renders (break the flat cel style; A2 warns that AI-looking art hurts trust).
 - Any art that makes Yuki look younger or sexualised (18+ app, bible rule).
+
+
+## Phone hero variants for an A/B test (2026-11-25)
+
+Live now: **peek-hands** (`art/landing-v/peek-hands-a.png` → `site/public/assets/yuki-peek.*`): head and shoulders above the wordmark, hands holding the top edge of the letters; the hoodie's straight cut lies on the x-height line. Biggest face on the first screen.
+
+Kept for a test once the page has traffic and measurement (see the measurement question):
+- **sit** (`art/landing-v/sit-a.png`, `sit-b.png`): sits on the "ma" of the wordmark, one hand up. Covers almost nothing, face ~25 px.
+- **stand** (`art/landing-v/stand-a.png`, `stand-b.png`): stands on "ma", leaning. Covers nothing, face smallest.
+- **peek-a** (`art/landing-v/peek-a.png`): arms folded on the letters.
+
+Placement rule for any variant: the part of her that rests on the letters must sit exactly on the x-height line (`--seat + .065em` at the wordmark's font size), in front of the letters. Tall letters (t, k, i dot) rise only ~0.22 em above that line, so a hand can only "hold" them at seat height.

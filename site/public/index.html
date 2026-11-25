@@ -141,8 +141,10 @@
   @media (max-width: 560px) {
     .hero { padding: 76px 0 28px; justify-content: flex-start; }
     .mark-wrap { margin-top: 158px; }
-    /* phones: she lies ON the letters, in front of them, the bottom edge of her arms on the x-height line (--seat) */
-    .perch.solo { --w: 3.1em; aspect-ratio: 720 / 570; z-index: 3; bottom: calc(100% - var(--seat) - .065em); }
+    /* phones (yuki-peek = peek-hands-a): she holds the top edge of the letters. The hoodie's straight cut (94.7% of the
+       image height) lies on the x-height line (--seat + .065em); only her fingers hang over the letters in front. */
+    .perch.solo { --w: 2.74em; left: 64.6% !important; aspect-ratio: 560 / 686; z-index: 3;
+      bottom: calc(100% - var(--seat) - .065em - var(--w) * 686 / 560 * .053); }
     .perch.solo .tag { top: -8px; }
     .perch.solo.hop { animation: wiggle .6s var(--ease); transform-origin: 50% 100%; }
     .hero-copy { margin-top: 22px; }
