@@ -22,7 +22,7 @@ import SwiftUI
             ScreenEntry("M1-basic", "Memory, Basic mode") { app in
                 app.mode = .basic(.sensitiveOff)
                 app.memories = [
-                    Memory(text: "Interview on Thursday", kind: .plan(date: Fixtures.day(2), followup: .none), source: "From your chat, today"),
+                    Memory(text: "Interview on Friday", kind: .plan(date: Fixtures.day(2), followup: .none), source: "From your chat, today"),
                     Memory(text: "Your name is Alex", kind: .person, source: "From your chat, today"),
                 ]
                 return NavigationStack { MemoryView() }

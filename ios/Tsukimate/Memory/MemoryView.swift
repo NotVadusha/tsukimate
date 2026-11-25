@@ -10,6 +10,7 @@ struct MemoryView: View {
     @State private var editing: Memory?
     @State private var forgetting: Memory?
     @State private var showPaywall = false
+    @State private var showBasic = false
 
     init(phase: Phase = .loaded) { _phase = State(initialValue: phase) }
 
@@ -19,6 +20,7 @@ struct MemoryView: View {
             .closeButton(dismiss)
             .navigationDestination(item: $editing) { MemoryEditView(memory: $0) }
             .sheet(isPresented: $showPaywall) { PaywallView(context: .settings) }
+            .navigationDestination(isPresented: $showBasic) { BasicModeExplainer() }
             .animation(.default, value: app.memories)
     }
 
@@ -36,7 +38,14 @@ struct MemoryView: View {
     private var list: some View {
         let s = MemoryText.sections(app.memories)
         return List {
-            if app.isBasic { basicBanner }
+            if app.isBasic { basicBanner } else {
+                Section {
+                    Text("Everything Yuki remembers about you. Edit or forget anything.")
+                        .font(.subheadline).foregroundStyle(Theme.textSecondary)
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(.init(top: 0, leading: 20, bottom: 4, trailing: 20))
+            }
             if !s.upcoming.isEmpty {
                 Section("Upcoming") { ForEach(s.upcoming) { row($0) } }.nightRow()
             }
@@ -45,8 +54,10 @@ struct MemoryView: View {
             } header: {
                 if !s.aboutYou.isEmpty { Text("About you") }
             } footer: {
-                Text(app.isBasic ? "Yuki forgets these when this session ends." : "This is everything Yuki remembers.")
-                    .frame(maxWidth: .infinity).multilineTextAlignment(.center).padding(.top, 8)
+                if app.isBasic {
+                    Text("Yuki forgets these when this session ends.")
+                        .frame(maxWidth: .infinity).multilineTextAlignment(.center).padding(.top, 8)
+                }
             }
             .nightRow()
         }
@@ -62,7 +73,7 @@ struct MemoryView: View {
             .confirmationDialog("Forget “\(m.text)”?", isPresented: forgetBinding(m), titleVisibility: .visible) {
                 Button("Forget", role: .destructive) { app.memories.removeAll { $0.id == m.id } }
             } message: {
-                Text("Yuki won't use this in future replies.")
+                Text(MemoryText.forgetMessage(m))
             }
     }
 
@@ -84,9 +95,8 @@ struct MemoryView: View {
                     Text("Basic mode keeps nothing long-term").font(Theme.headline)
                     Text("Yuki remembers this session only. Memory and follow-ups need Companion mode.")
                         .font(.subheadline).foregroundStyle(Theme.textSecondary)
-                    NavigationLink("Why?") { BasicModeExplainer() }
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.lilac)
-                        .frame(minHeight: 44)
+                    Button("Why, and how to turn on memory") { showBasic = true }
+                        .buttonStyle(.textLink)
                 }
             }
             .padding(.vertical, 6)
@@ -98,7 +108,9 @@ struct MemoryView: View {
 
     private var empty: some View {
         StateMessage(icon: "moon.stars", title: "Nothing yet",
-                     message: "Tell Yuki about your week and it shows up here.")
+                     message: "Tell Yuki about your week and it shows up here. You can edit or forget anything she remembers.") {
+            Button("Talk to Yuki") { dismiss() }.buttonStyle(.primary).frame(maxWidth: 220)
+        }
     }
 
     private var failed: some View {
@@ -158,7 +170,7 @@ struct MemoryRow: View {
                         Text(memory.text).font(.body.weight(.medium)).foregroundStyle(Theme.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                         if let date = memory.planDate {
-                            Text(MemoryText.when(date)).font(.subheadline).foregroundStyle(Theme.textSecondary)
+                            Text(date.formatted(date: .omitted, time: .shortened)).font(.subheadline).foregroundStyle(Theme.textSecondary)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -181,6 +193,7 @@ struct MemoryRow: View {
             .accessibilityLabel("More for \(memory.text)")
         }
         .padding(.vertical, 2)
+        .alignmentGuide(.listRowSeparatorLeading) { _ in tile + 14 }
     }
 
     @ViewBuilder private var leading: some View {
@@ -249,7 +262,7 @@ struct MemoryRow: View {
         switch memory.followup {
         case .scheduled: Theme.lilac
         case .notificationsOff, .needsPremium: Theme.moon
-        default: Theme.textTertiary
+        default: Theme.textSecondary
         }
     }
 

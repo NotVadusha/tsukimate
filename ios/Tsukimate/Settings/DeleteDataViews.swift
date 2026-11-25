@@ -31,11 +31,12 @@ struct DeletePage: View {
                     Label(doneText, systemImage: "checkmark.circle.fill")
                         .foregroundStyle(RowTint.teal).frame(minHeight: 44)
                 case .failed:
-                    VStack(alignment: .leading, spacing: 12) {
-                        Label(failedText, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Theme.danger)
-                        Button("Retry") { Task { await run() } }.buttonStyle(.primary)
+                    Label(failedText, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Theme.danger)
+                        .padding(.vertical, 6)
+                    Button(role: .destructive) { Task { await run() } } label: {
+                        Text("Try again").fontWeight(.semibold).frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .padding(.vertical, 6)
+                    .foregroundStyle(Theme.danger)
                 case .idle, .deleting:
                     Button(role: .destructive) { confirming = true } label: {
                         HStack(spacing: 10) {
@@ -83,7 +84,7 @@ struct DeleteChatHistoryView: View {
         DeletePage(
             title: "Delete chat history",
             goes: [("bubble.left.and.bubble.right.fill", "All messages with Yuki"), ("text.quote", "The summary of your chats")],
-            stays: [("moon.stars.fill", "Memories (edit them in Memory)"), ("sparkles", "Your membership")],
+            stays: [("moon.stars.fill", "Everything Yuki remembers"), ("sparkles", "Your membership")],
             button: "Delete chat history",
             confirmTitle: "Delete all messages?",
             confirmMessage: "This can't be undone. Your memories stay.",
@@ -110,7 +111,7 @@ struct DeleteAccountView: View {
             confirmTitle: "Delete your account?",
             confirmMessage: "Everything goes and can't be restored. Your Apple subscription continues until you cancel it.",
             doneText: "Account deleted. Tsukimate will restart.",
-            failedText: "Couldn't delete your account. Nothing was removed. Try again.",
+            failedText: "Couldn't delete your account. Nothing was removed.",
             onDone: resetApp,
             phase: phase)
     }

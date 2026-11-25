@@ -43,6 +43,17 @@ struct MemorySettingsTests {
         #expect(s.aboutYou.map(\.text) == ["Mia", "Tea"])
     }
 
+    @Test func forgetSaysFollowupGoesToo() {
+        let planned = Memory(text: "A", kind: .plan(date: date(26, 9), followup: .scheduled(date(26, 19))), source: "")
+        let quiet = Memory(text: "B", kind: .plan(date: date(26, 9), followup: .followupsOff), source: "")
+        #expect(MemoryText.forgetMessage(planned).contains("won't message you about it"))
+        #expect(!MemoryText.forgetMessage(quiet).contains("message you"))
+    }
+
+    @Test func priceUsesLocaleCurrency() {
+        #expect(Price.fromMonthly == " from \(Decimal(string: "9.99")!.formatted(.currency(code: Price.currencyCode))) a month")
+    }
+
     @Test func membershipHeaderCopy() {
         #expect(MembershipHeader(membership: .freeDays(left: 9)).title == "Free days · 9 left")
         #expect(MembershipHeader(membership: .billingRetry).title == "Billing problem")
