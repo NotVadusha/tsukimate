@@ -1,0 +1,14 @@
+{
+  "_note": "floor = fraction of image height where the feet/seat touch the floor (pin this to the room floor line). edge = fraction where the sheet's top edge goes (ledge poses). Canvas 2:3 except lean/climb 1:1. Source variants in ../poses-v/ and ../app-v/.",
+  "idle":   { "floor": 0.979 },
+  "listen": { "floor": 0.967 },
+  "think":  { "floor": 0.968 },
+  "talk":   { "floor": 0.986 },
+  "happy":  { "floor": 0.940, "airborne": true },
+  "wave":   { "floor": 0.991 },
+  "write":  { "floor": 0.999 },
+  "asleep": { "floor": 0.999 },
+  "calm":   { "floor": 0.998 },
+  "lean":   { "edge": 0.725 },
+  "climb":  { "edge": 0.735 }
+}
