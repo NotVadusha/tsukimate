@@ -44,11 +44,11 @@ struct MeetYukiView: View {
     private var portrait: some View {
         ZStack(alignment: .bottomLeading) {
             Image("room-night").resizable().scaledToFill()
-                .frame(height: 300).frame(maxWidth: .infinity)
+                .frame(height: 260).frame(maxWidth: .infinity)
                 .clipped()
             Image("pose-idle").resizable().scaledToFit()
-                .frame(height: 600)
-                .frame(maxWidth: .infinity, maxHeight: 300, alignment: .top)
+                .frame(height: 520)
+                .frame(maxWidth: .infinity, maxHeight: 260, alignment: .top)
                 .offset(y: 16)
                 .clipped()
             LinearGradient(colors: [.clear, Theme.night.opacity(0.85)], startPoint: .center, endPoint: .bottom)
@@ -58,7 +58,7 @@ struct MeetYukiView: View {
             }
             .padding(18)
         }
-        .frame(height: 300)
+        .frame(height: 260)
         .clipShape(.rect(cornerRadius: 28))
         .overlay(RoundedRectangle(cornerRadius: 28).strokeBorder(Theme.nightLine))
         .accessibilityElement(children: .ignore)
@@ -72,7 +72,7 @@ struct MeetYukiView: View {
         return Button { app.romance = mode } label: {
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(mode == .sweeter ? "Something sweeter (SFW)" : "Friend").font(.body.weight(.semibold))
+                    Text(mode == .sweeter ? "Something sweeter" : "Friend").font(.body.weight(.semibold))
                     Text(detail).font(.subheadline).foregroundStyle(Theme.textSecondary)
                 }
                 Spacer(minLength: 8)

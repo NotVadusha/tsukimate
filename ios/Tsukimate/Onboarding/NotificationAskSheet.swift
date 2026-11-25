@@ -5,6 +5,23 @@ struct FollowupTime: Identifiable, Hashable {
     let when: String
     let what: String
     var id: String { when + what }
+
+    init(when: String, what: String) { self.when = when; self.what = what }
+    /// Locale-formatted, e.g. "Thu 7:00 PM" (en_US) or "Do., 19:00" (de_DE).
+    init(date: Date, what: String) {
+        self.init(when: date.formatted(.dateTime.weekday(.abbreviated).hour().minute()), what: what)
+    }
+}
+
+extension AppState {
+    /// Quiet hours in the user's locale, e.g. "10:00 PM–9:00 AM". Word joiners keep the range on one line.
+    var quietHoursText: String {
+        let style = Date.FormatStyle.dateTime.hour().minute()
+        func time(_ c: DateComponents) -> String {
+            Calendar.current.date(bySettingHour: c.hour ?? 0, minute: c.minute ?? 0, second: 0, of: .now)?.formatted(style) ?? ""
+        }
+        return time(quietStart) + "\u{2060}–\u{2060}" + time(quietEnd)
+    }
 }
 
 /// O6 Notifications ask (sheet). Shown from the chat after the first saved plan or a requested follow-up.
@@ -48,7 +65,7 @@ struct NotificationAskSheet: View {
             }
             .padding(.horizontal, 16)
             .background(Theme.nightRaised, in: .rect(cornerRadius: Theme.cardRadius))
-            InfoRow(icon: "moon.zzz", text: "No messages during quiet hours, 22:00\u{2060}–\u{2060}09:00.")
+            InfoRow(icon: "moon.zzz", text: "No messages during quiet hours, \(app.quietHoursText).")
 
             if app.notificationPermission == .denied {
                 deniedHint
@@ -103,8 +120,8 @@ struct NotificationAskPreview: View {
             .overlay { Color.black.opacity(0.35).ignoresSafeArea().allowsHitTesting(false) }
             .sheet(isPresented: .constant(true)) {
                 NotificationAskSheet(question: "Want me to message you after your interview?", times: [
-                    FollowupTime(when: "Wed, 8:00 PM", what: "The evening before, to wish you luck"),
-                    FollowupTime(when: "Thu, 7:00 PM", what: "After your interview, to ask how it went"),
+                    FollowupTime(date: Fixtures.day(1, hour: 20), what: "The evening before, to wish you luck"),
+                    FollowupTime(date: Fixtures.day(2, hour: 19), what: "After your interview, to ask how it went"),
                 ])
                 .interactiveDismissDisabled()
             }
