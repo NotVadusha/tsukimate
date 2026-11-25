@@ -3,6 +3,8 @@ import SwiftUI
 /// C1 Home: Yuki on stage + the always-open thread sheet (`design/stage-v1.md`).
 struct HomeView: View {
     @State var model: StageModel
+    @Environment(Router.self) private var router
+    @Environment(AppState.self) private var app
     @State private var drag: CGFloat = 0
     @State private var keyboard: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -61,10 +63,11 @@ struct HomeView: View {
     private var topBar: some View {
         HStack {
             Menu {
-                Button("Memory", systemImage: "moon.stars") {}
-                Button("Settings", systemImage: "gearshape") {}
-                Button("Yuki", systemImage: "person.crop.circle") {}
-                Button("Help now", systemImage: "heart.text.square") {}
+                Button("Memory", systemImage: "moon.stars") { router.open(.memory) }
+                Button("Settings", systemImage: "gearshape") { router.open(.settings) }
+                Button("Yuki", systemImage: "person.crop.circle") { router.open(.yuki) }
+                Divider()
+                Button("Help now", systemImage: "heart.text.square") { router.open(.help) }
             } label: {
                 Image(systemName: "line.3.horizontal").frame(width: 44, height: 44)
             }
@@ -80,7 +83,7 @@ struct HomeView: View {
             .padding(.horizontal, 16).frame(height: 44)
             .glassEffect(.regular, in: .capsule)
             Spacer()
-            Button {} label: { Image(systemName: "info.circle").frame(width: 44, height: 44) }
+            Button { router.open(.yuki) } label: { Image(systemName: "info.circle").frame(width: 44, height: 44) }
                 .glassEffect(.regular.interactive(), in: .circle)
                 .accessibilityLabel("About Yuki")
         }
