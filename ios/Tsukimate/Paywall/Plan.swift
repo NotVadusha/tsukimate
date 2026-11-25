@@ -42,6 +42,13 @@ struct Plan: Identifiable, Hashable, Sendable {
     var priceText: String { format(price) }
     var monthlyEquivalentText: String { format(monthlyEquivalent) }
 
+    /// "$79.99/year". One localizable key per period, so translators can reorder it.
+    var pricePerPeriod: String {
+        period == .year ? String(localized: "\(priceText)/year") : String(localized: "\(priceText)/month")
+    }
+    /// "per year" under the price on a plan card.
+    var perPeriod: String { period == .year ? String(localized: "per year") : String(localized: "per month") }
+
     func renewalDate(from start: Date = .now) -> Date {
         Calendar.current.date(byAdding: period == .year ? .year : .month, value: 1, to: start) ?? start
     }

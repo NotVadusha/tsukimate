@@ -12,6 +12,10 @@ import SwiftUI
             ScreenEntry("P2-activating", "Purchase, activating") { _ in PurchaseStatusView(state: .activating) },
             ScreenEntry("P2-failed", "Purchase, activation failed") { _ in PurchaseStatusView(state: .activationFailed) },
             ScreenEntry("P2-done", "Purchase, done") { _ in PurchaseStatusView(state: .done) },
+            ScreenEntry("P2-done-basic", "Purchase, done in Basic mode") { _ in PurchaseStatusView(state: .done, isBasic: true) },
+            ScreenEntry("P2-restoring", "Restore, checking") { _ in PurchaseStatusView(state: .restoring) },
+            ScreenEntry("P2-nothing-to-restore", "Restore, nothing found") { _ in PurchaseStatusView(state: .nothingToRestore) },
+            ScreenEntry("P2-restored", "Restore, done") { _ in PurchaseStatusView(state: .restored) },
         ]
     }
 }

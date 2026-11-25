@@ -47,7 +47,7 @@ struct CrisisResourcesView: View {
                     Button("How Tsukimate handles safety") { openURL(Legal.safety) }
                         .buttonStyle(.textLink)
                 }
-                .padding(.horizontal, Theme.gutter)
+                .padding(.horizontal, 16)   // lines up with the system large title
                 .padding(.vertical, 12)
             }
         }
@@ -92,8 +92,8 @@ struct CrisisResourcesView: View {
             .accessibilityLabel("Call emergency services, \(number)")
         }
         .padding(18)
-        .background(Theme.danger.opacity(0.12), in: .rect(cornerRadius: Theme.cardRadius))
-        .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).strokeBorder(Theme.danger.opacity(0.35)))
+        .background(Theme.nightRaised, in: .rect(cornerRadius: Theme.cardRadius))
+        .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).strokeBorder(Theme.nightLine))
     }
 
     private func serviceCard(_ s: CrisisService) -> some View {

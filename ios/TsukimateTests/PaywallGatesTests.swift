@@ -73,6 +73,30 @@ struct PurchaseFlowTests {
         #expect(flow.state == .done)
     }
 
+    @Test func restoreWithNothingSaysSo() async {
+        let flow = PurchaseFlow(service: .init(hasPurchaseToRestore: false), sleep: noSleep)
+        await flow.restore()
+        #expect(flow.state == .nothingToRestore)
+        #expect(flow.state.showsStatus)
+    }
+
+    @Test func restoreFindsPurchase() async {
+        let seen = Recorder()
+        let flow = PurchaseFlow(service: .init(hasPurchaseToRestore: true), sleep: { _ in await seen.mark() })
+        seen.flow = flow
+        await flow.restore()
+        #expect(seen.states == [.restoring, .restoring])   // never shows the "payment went through" activating copy
+        #expect(flow.state == .restored)
+    }
+
+    @Test func restoreSyncFailureCanRetry() async {
+        let flow = PurchaseFlow(service: .init(hasPurchaseToRestore: true, syncFailures: 1), sleep: noSleep)
+        await flow.restore()
+        #expect(flow.state == .activationFailed)
+        await flow.activate()
+        #expect(flow.state == .done)
+    }
+
     @Test func resetReturnsToIdle() async {
         let flow = PurchaseFlow(service: .init(storeResult: .pending), sleep: noSleep)
         await flow.buy(.yearly)

@@ -3,6 +3,8 @@ import SwiftUI
 /// P2 Purchase status. Speaks as the app, not as Yuki (billing is a system fact).
 struct PurchaseStatusView: View {
     let state: PurchaseState
+    /// Basic mode keeps memory for one session only, so "your memories are kept" would not be true.
+    var isBasic = false
     var onRetry: () -> Void = {}
     var onClose: () -> Void = {}
     @Environment(\.openURL) private var openURL
@@ -31,7 +33,13 @@ struct PurchaseStatusView: View {
         }
         .foregroundStyle(Theme.textPrimary)
         .animation(.easeInOut(duration: 0.25), value: state)
-        .interactiveDismissDisabled(state == .purchasing || state == .activating)
+        .interactiveDismissDisabled(isBusy)
+    }
+
+    private var isBusy: Bool { [.idle, .purchasing, .activating, .restoring].contains(state) }
+
+    private var doneMessage: String {
+        isBasic ? "You can send up to 200 messages a day." : "Your memories are kept."
     }
 
     private var copy: (title: String, message: String) {
@@ -43,39 +51,50 @@ struct PurchaseStatusView: View {
         case .activating:
             ("Activating Premium", "Your payment went through. This takes a few seconds.")
         case .activationFailed:
-            ("Premium isn't active yet", "Your payment went through and you won't be charged again. We couldn't confirm it with our server. Check your connection and try again.")
+            ("Premium isn't active yet", "Your purchase is safe and you won't be charged again. We couldn't confirm it with our server. You can close this and we'll keep trying.")
         case .cancelled:
             ("Purchase cancelled", "You weren't charged.")
         case .done:
-            ("You're on Premium.", "Your memories are kept.")
+            ("You're on Premium", doneMessage)
+        case .restoring:
+            ("Restoring purchases", "Checking your Apple Account.")
+        case .nothingToRestore:
+            ("Nothing to restore", "No purchases to restore on this Apple ID.")
+        case .restored:
+            ("Restored \u{2014} you're on Premium", doneMessage)
         }
     }
 
     @ViewBuilder private var symbol: some View {
         switch state {
-        case .idle, .purchasing, .activating:
+        case .idle, .purchasing, .activating, .restoring:
             ProgressView().controlSize(.large).tint(Theme.lilac)
                 .frame(width: 72, height: 72)
                 .background(Theme.lilac.opacity(0.14), in: .circle)
         case .waitingForApproval: IconBadge(systemName: "person.2.fill")
         case .activationFailed: IconBadge(systemName: "arrow.clockwise", tint: Theme.moon)
         case .cancelled: IconBadge(systemName: "xmark")
-        case .done: IconBadge(systemName: "moon.stars.fill", tint: Theme.moon)
+        case .nothingToRestore: IconBadge(systemName: "magnifyingglass")
+        case .done, .restored: IconBadge(systemName: "moon.stars.fill", tint: Theme.moon)
         }
     }
 
     @ViewBuilder private var actions: some View {
         switch state {
-        case .idle, .purchasing, .activating:
+        case .idle, .purchasing, .activating, .restoring:
             EmptyView()
-        case .waitingForApproval, .cancelled:
+        case .waitingForApproval, .cancelled, .nothingToRestore:
             Button("OK", action: onClose).buttonStyle(.secondary)
         case .activationFailed:
             VStack(spacing: 4) {
                 Button("Retry activation", action: onRetry).buttonStyle(.primary)
-                Button("Contact support") { openURL(Legal.support) }.buttonStyle(.textLink)
+                HStack(spacing: 0) {
+                    Button("Not now", action: onClose).frame(maxWidth: .infinity)
+                    Button("Contact support") { openURL(Legal.support) }.frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.textLink)
             }
-        case .done:
+        case .done, .restored:
             Button("Continue", action: onClose).buttonStyle(.primary)
         }
     }
