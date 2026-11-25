@@ -42,5 +42,6 @@ Also check:
 
 - Every crisis number on `/safety` (spec decision 5) and in `Fixtures.crisisServices` in the app.
 - Anthropic's current API terms still say API data is not used for training (privacy §6).
+- Once the domain exists: add `og:url` and `og:image` (absolute URL to a 1200×630 share image) to `public/index.html`.
 - After the launch email: delete every waitlist row (privacy §7).
 - Without JavaScript the form still posts, but the visitor sees a JSON reply instead of a thank-you page.
