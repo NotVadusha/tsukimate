@@ -15,9 +15,9 @@
 <!-- add og:url and og:image (absolute URLs, 1200x630) once the domain exists: see site/README.md -->
 <link rel="preload" as="image" href="assets/yuki-cut.webp" type="image/webp" fetchpriority="high" media="(min-width: 561px)">
 <link rel="preload" as="image" href="assets/yuki-peek.webp" type="image/webp" fetchpriority="high" media="(max-width: 560px)">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/m-plus-rounded-1c-800-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/zen-maru-gothic-400-latin.woff2" crossorigin>
+<link rel="stylesheet" href="/fonts.css">
 <style>
   :root {
     --ink: #1d1c38; --ink-2: #45436a; --ink-3: #5b5978;
@@ -422,7 +422,7 @@
           <button class="btn" type="submit">Save my spot</button>
         </form>
         <p class="form-msg" role="status" aria-live="polite"></p>
-        <p class="fine"><span class="nw">18+ ·</span> <span class="nw">One email at launch.</span> <span class="nw">Never sold.</span></p>
+        <p class="fine"><span class="nw">18+ ·</span> <span class="nw">One email at launch.</span> <span class="nw">Never sold.</span> <a class="nw" href="/privacy">Privacy</a></p>
       </div>
     </div>
   </section>
@@ -482,8 +482,9 @@
     </div>
   </section>
 
-  <section class="night tagline" id="promise" data-time="Thu 8:15 pm" aria-label="Most apps forget you the moment you close them. Yuki remembers Thursday, and asks how it went.">
+  <section class="night tagline" id="promise" data-time="Thu 8:15 pm">
     <div class="wrap">
+      <p class="sr">Most apps forget you the moment you close them. Yuki remembers Thursday, and asks how it went.</p>
       <p class="reveal" data-reveal aria-hidden="true">Most apps forget you the moment you close them.<br><em>Yuki remembers Thursday,</em> and asks how it went.</p>
     </div>
   </section>
@@ -567,7 +568,7 @@
             <button type="button" aria-pressed="false" data-plan="y">Yearly<em>−33%</em></button>
           </div>
           <div class="amount" aria-live="polite"><b data-amt>$9.99</b><span data-unit>/ month</span></div>
-          <p class="per" data-per>Unlimited everyday chat, memory and follow-ups.</p>
+          <p class="per" data-per>Up to 200 messages a day, memory and follow-ups.</p>
           <p class="price-note">Planned launch pricing in USD. Billed by Apple, cancel any time.</p>
           <a class="btn moon-btn" href="#join" data-cta-link>Save my spot</a>
         </div>
@@ -583,8 +584,8 @@
         <details class="qa"><summary><span class="q">When can I download it?</span><i aria-hidden="true"></i></summary><p class="a"><span class="who" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-moon"/></svg></span><span>Tsukimate is coming to iPhone first. We don't have a date to promise yet. When it's on the App Store, you get one email, and that's it.</span></p></details>
         <details class="qa"><summary><span class="q">Is there an Android version?</span><i aria-hidden="true"></i></summary><p class="a"><span class="who" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-moon"/></svg></span><span>Not at launch. We're starting with iPhone so follow-ups and notifications feel right. Android comes after.</span></p></details>
         <details class="qa"><summary><span class="q">What does she remember, and can I delete it?</span><i aria-hidden="true"></i></summary><p class="a"><span class="who" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-moon"/></svg></span><span>People, plans and the things you like, saved as short notes in a Memory list you can read. Edit or delete any note, clear your chat history, or delete your account in Settings, any time.</span></p></details>
-        <details class="qa"><summary><span class="q">Who can read my chats?</span><i aria-hidden="true"></i></summary><p class="a"><span class="who" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-moon"/></svg></span><span>We never sell your chats or use them for ads. Your messages go to our AI provider only so Yuki can reply. The <a href="/privacy">privacy policy</a> has every detail.</span></p></details>
-        <details class="qa"><summary><span class="q">Will she message me all the time?</span><i aria-hidden="true"></i></summary><p class="a"><span class="who" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-moon"/></svg></span><span>No. Two messages a day at most, only about things you told her, and never during your quiet hours. Follow-ups switch off with one toggle.</span></p></details>
+        <details class="qa"><summary><span class="q">Who can read my chats?</span><i aria-hidden="true"></i></summary><p class="a"><span class="who" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-moon"/></svg></span><span>We never sell your chats or use them for ads. They're stored with our hosting provider and sent to our AI provider only so Yuki can reply, and it doesn't train on them. A person sees a message only if you report it. The <a href="/privacy">privacy policy</a> has every detail.</span></p></details>
+        <details class="qa"><summary><span class="q">Will she message me all the time?</span><i aria-hidden="true"></i></summary><p class="a"><span class="who" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-moon"/></svg></span><span>Only if you want her to. Follow-ups start when you turn them on, then it's two messages a day at most, only about things you told her, and never during your quiet hours. One toggle turns them off.</span></p></details>
         <details class="qa"><summary><span class="q">Is it a dating app?</span><i aria-hidden="true"></i></summary><p class="a"><span class="who" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-moon"/></svg></span><span>It's a companion. Pick Friend or Something sweeter; both stay safe for work. It's for adults 18+, with no guilt trips and no "I miss you" messages to keep you hooked.</span></p></details>
         <details class="qa"><summary><span class="q">What if I'm going through something hard?</span><i aria-hidden="true"></i></summary><p class="a"><span class="who" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-moon"/></svg></span><span>Yuki is not a therapist. If you mention self-harm or a crisis, she stops the role-play and shows real crisis lines for your country, like 988 in the US. Our <a href="/safety">safety protocol</a> explains exactly what happens.</span></p></details>
         <details class="qa"><summary><span class="q">How much will it cost?</span><i aria-hidden="true"></i></summary><p class="a"><span class="who" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-moon"/></svg></span><span>Your first 14 days are free, with up to 30 messages a day. After that, Premium is planned at $9.99 a month or $79.99 a year, billed by Apple. Cancel any time.</span></p></details>
@@ -592,7 +593,7 @@
       </div>
     </div>
   </section>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Yuki a real person?", "acceptedAnswer": {"@type": "Answer", "text": "No. She's an AI, and she'll always tell you so. Every chat has an AI label, and she reminds you every few hours. A personality, a memory and a moon notebook, not a human on the other end."}}, {"@type": "Question", "name": "When can I download it?", "acceptedAnswer": {"@type": "Answer", "text": "Tsukimate is coming to iPhone first. We don't have a date to promise yet. When it's on the App Store, you get one email, and that's it."}}, {"@type": "Question", "name": "Is there an Android version?", "acceptedAnswer": {"@type": "Answer", "text": "Not at launch. We're starting with iPhone so follow-ups and notifications feel right. Android comes after."}}, {"@type": "Question", "name": "What does she remember, and can I delete it?", "acceptedAnswer": {"@type": "Answer", "text": "People, plans and the things you like, saved as short notes in a Memory list you can read. Edit or delete any note, clear your chat history, or delete your account in Settings, any time."}}, {"@type": "Question", "name": "Who can read my chats?", "acceptedAnswer": {"@type": "Answer", "text": "We never sell your chats or use them for ads. Your messages go to our AI provider only so Yuki can reply. The privacy policy has every detail."}}, {"@type": "Question", "name": "Will she message me all the time?", "acceptedAnswer": {"@type": "Answer", "text": "No. Two messages a day at most, only about things you told her, and never during your quiet hours. Follow-ups switch off with one toggle."}}, {"@type": "Question", "name": "Is it a dating app?", "acceptedAnswer": {"@type": "Answer", "text": "It's a companion. Pick Friend or Something sweeter; both stay safe for work. It's for adults 18+, with no guilt trips and no \"I miss you\" messages to keep you hooked."}}, {"@type": "Question", "name": "What if I'm going through something hard?", "acceptedAnswer": {"@type": "Answer", "text": "Yuki is not a therapist. If you mention self-harm or a crisis, she stops the role-play and shows real crisis lines for your country, like 988 in the US. Our safety protocol explains exactly what happens."}}, {"@type": "Question", "name": "How much will it cost?", "acceptedAnswer": {"@type": "Answer", "text": "Your first 14 days are free, with up to 30 messages a day. After that, Premium is planned at $9.99 a month or $79.99 a year, billed by Apple. Cancel any time."}}, {"@type": "Question", "name": "Why do you need my email?", "acceptedAnswer": {"@type": "Answer", "text": "Only to tell you when Tsukimate launches. One email, never sold, and the list is deleted after that email goes out."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Yuki a real person?", "acceptedAnswer": {"@type": "Answer", "text": "No. She's an AI, and she'll always tell you so. Every chat has an AI label, and she reminds you every few hours. A personality, a memory and a moon notebook, not a human on the other end."}}, {"@type": "Question", "name": "When can I download it?", "acceptedAnswer": {"@type": "Answer", "text": "Tsukimate is coming to iPhone first. We don't have a date to promise yet. When it's on the App Store, you get one email, and that's it."}}, {"@type": "Question", "name": "Is there an Android version?", "acceptedAnswer": {"@type": "Answer", "text": "Not at launch. We're starting with iPhone so follow-ups and notifications feel right. Android comes after."}}, {"@type": "Question", "name": "What does she remember, and can I delete it?", "acceptedAnswer": {"@type": "Answer", "text": "People, plans and the things you like, saved as short notes in a Memory list you can read. Edit or delete any note, clear your chat history, or delete your account in Settings, any time."}}, {"@type": "Question", "name": "Who can read my chats?", "acceptedAnswer": {"@type": "Answer", "text": "We never sell your chats or use them for ads. They're stored with our hosting provider and sent to our AI provider only so Yuki can reply, and it doesn't train on them. A person sees a message only if you report it. The privacy policy has every detail."}}, {"@type": "Question", "name": "Will she message me all the time?", "acceptedAnswer": {"@type": "Answer", "text": "Only if you want her to. Follow-ups start when you turn them on, then it's two messages a day at most, only about things you told her, and never during your quiet hours. One toggle turns them off."}}, {"@type": "Question", "name": "Is it a dating app?", "acceptedAnswer": {"@type": "Answer", "text": "It's a companion. Pick Friend or Something sweeter; both stay safe for work. It's for adults 18+, with no guilt trips and no \"I miss you\" messages to keep you hooked."}}, {"@type": "Question", "name": "What if I'm going through something hard?", "acceptedAnswer": {"@type": "Answer", "text": "Yuki is not a therapist. If you mention self-harm or a crisis, she stops the role-play and shows real crisis lines for your country, like 988 in the US. Our safety protocol explains exactly what happens."}}, {"@type": "Question", "name": "How much will it cost?", "acceptedAnswer": {"@type": "Answer", "text": "Your first 14 days are free, with up to 30 messages a day. After that, Premium is planned at $9.99 a month or $79.99 a year, billed by Apple. Cancel any time."}}, {"@type": "Question", "name": "Why do you need my email?", "acceptedAnswer": {"@type": "Answer", "text": "Only to tell you when Tsukimate launches. One email, never sold, and the list is deleted after that email goes out."}}]}</script>
 
   <section class="night close" id="join" data-time="Fri 12:00 am" aria-labelledby="join-h">
     <div class="wrap">
@@ -605,7 +606,7 @@
         <button class="btn" type="submit">Save my spot</button>
       </form>
       <p class="form-msg" role="status" aria-live="polite"></p>
-      <p class="fine"><span class="nw">18+ ·</span> <span class="nw">One email at launch.</span> <span class="nw">Never sold.</span></p>
+      <p class="fine"><span class="nw">18+ ·</span> <span class="nw">One email at launch.</span> <span class="nw">Never sold.</span> <a class="nw" href="/privacy">Privacy</a></p>
     </div>
   </section>
 </main>
@@ -618,9 +619,9 @@
   </div>
 </footer>
 
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }</script>
+<script defer src="/vendor/gsap-3.12.5.min.js"></script>
+<script defer src="/vendor/ScrollTrigger-3.12.5.min.js"></script>
+<script type="importmap">{ "imports": { "three": "/vendor/three-0.170.0.module.min.js" } }</script>
 
 <!-- plain UI behaviour: works without WebGL or GSAP -->
 <script>
@@ -733,7 +734,7 @@
     wrap(el);
     const words = el.querySelectorAll('.w');
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return words.forEach(w => w.classList.add('on'));
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -45% 0px' });
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -25% 0px' });
     words.forEach(w => io.observe(w));
   });
 
@@ -749,7 +750,7 @@
     setTimeout(() => { r.remove(); document.querySelectorAll('.group').forEach(g => { if (!document.querySelector(`.row[data-k="${g.dataset.k}"]`)) g.remove(); }); recount(); }, 350);
   }));
 
-  const plans = { m: ['$9.99', '/ month', 'Unlimited everyday chat, memory and follow-ups.'], y: ['$79.99', '/ year', 'About $6.67 a month. Same everything as monthly.'] };
+  const plans = { m: ['$9.99', '/ month', 'Up to 200 messages a day, memory and follow-ups.'], y: ['$79.99', '/ year', 'About $6.67 a month. Same everything as monthly.'] };
   document.querySelectorAll('[data-plan]').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('[data-plan]').forEach(x => x.setAttribute('aria-pressed', x === b));
     const [a, u, p] = plans[b.dataset.plan];

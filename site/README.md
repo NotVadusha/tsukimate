@@ -11,6 +11,9 @@ Landing page, legal pages and the waitlist API, hosted on Railway as one small N
 | `public/safety.html` | Public crisis protocol (CA SB 243 §22602(b)(2), WA ESHB 2225, OR, CT, GA) |
 | `public/privacy.html` | Privacy policy (GDPR Art. 13, UK GDPR) + WA consumer health data section (`#health`) |
 | `public/terms.html` | Terms of use, with the Apple 3.1.2 subscription text |
+| `public/fonts.css`, `public/fonts/` | Self-hosted M PLUS Rounded 1c + Zen Maru Gothic (OFL), latin + latin-ext only, from the Google Fonts css2 API. To add a weight, fetch the css2 URL with a Chrome user agent and keep only the `/* latin */` and `/* latin-ext */` blocks |
+| `public/vendor/` | GSAP 3.12.5 + ScrollTrigger and three.js 0.170.0, self-hosted so no visitor IP goes to a CDN |
+| `public/404.html` | Branded not-found page (served with status 404) |
 | `railway.json` | Railpack build, `node server.ts`, health check, 1 replica (SQLite needs a single instance) |
 
 Commands (run in `site/`, Node 24+ runs the `.ts` files directly):
