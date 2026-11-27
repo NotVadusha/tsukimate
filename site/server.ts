@@ -87,7 +87,10 @@ async function serveStatic(req: IncomingMessage, res: ServerResponse) {
       return res.end(req.method === 'HEAD' ? undefined : data);
     } catch { /* try the next candidate */ }
   }
-  send(res, 404, 'Not found', { 'content-type': 'text/plain; charset=utf-8' });
+  try {
+    const page = await readFile(path.join(PUBLIC, '404.html'));
+    return send(res, 404, req.method === 'HEAD' ? '' : page, { 'content-type': TYPES['.html'], 'cache-control': 'no-cache' });
+  } catch { send(res, 404, 'Not found', { 'content-type': 'text/plain; charset=utf-8' }); }
 }
 
 export function createApp(sqlite: DatabaseSync): Server {

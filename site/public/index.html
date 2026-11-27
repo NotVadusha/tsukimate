@@ -50,7 +50,8 @@
   #wednesday { --bg: linear-gradient(180deg, #f7c4ae, #8a76bf); }
   #thursday { --bg: linear-gradient(180deg, #8a76bf, #2c2a6a); }
   #memory { --bg: linear-gradient(180deg, #2c2a6a, #15153c); }
-  #cast, #rules, #pricing, #join, footer { --bg: #11112f; }
+  #promise { --bg: #2c2a6a; }
+  #cast, #rules, #pricing, #faq, #join, footer { --bg: #11112f; }
   .sky-on main > section, .sky-on footer { background: transparent; }
 
   /* header: a floating capsule that tells the story's time and jumps between days */
@@ -123,6 +124,44 @@
   @keyframes breathe { 0%, 100% { scale: 1 1; } 50% { scale: 1.012 1.018; } }
   .perch img { transform-origin: 50% 100%; animation: breathe 4.2s ease-in-out infinite; }
   .reply { max-width: 470px; margin: 22px auto 0; display: grid; gap: 12px; text-align: left; }
+
+  /* skip link (keyboard users) */
+  .skip { position: absolute; left: 12px; top: -60px; z-index: 50; padding: 10px 16px; border-radius: 999px; background: var(--ink); color: #fff; font: 700 15px var(--body); text-decoration: none; transition: top .3s var(--ease); }
+  .skip:focus { top: 12px; }
+
+  /* tagline reveal: each word lights up as it crosses the middle of the screen */
+  .tagline { padding: clamp(110px, 16vw, 210px) 0; text-align: center; }
+  .reveal { max-width: 900px; margin: 0 auto; font: 800 clamp(32px, 5.4vw, 66px)/1.12 var(--display); letter-spacing: -0.03em; text-wrap: balance; }
+  .reveal em { font-style: normal; }
+  .reveal .w { color: rgba(244,241,255,.22); transition: color .7s var(--ease), text-shadow .7s var(--ease); }
+  .reveal .w.on { color: var(--n-ink); }
+  .reveal em .w.on { color: var(--moon); text-shadow: 0 0 28px rgba(255,241,201,.35); }
+
+  /* FAQ as a chat: your question on the right, Yuki's answer on the left */
+  .faq { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(32px, 6vw, 80px); align-items: start; }
+  .faq .head { position: sticky; top: 120px; margin-bottom: 0; }
+  .faq .qas { display: grid; gap: 14px; }
+  @media (max-width: 860px) { .faq { grid-template-columns: 1fr; } .faq .head { position: static; margin-bottom: 8px; } }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: flex-end; align-items: center; gap: 12px; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .q { max-width: 85%; padding: 13px 18px; border-radius: 22px 22px 6px 22px; background: var(--bubble); color: #fff; font: 700 17px/1.4 var(--body); transition: transform .3s var(--ease), background .3s; }
+  .qa summary:hover .q { background: #6b65da; }
+  .qa summary:active .q { transform: scale(.98); }
+  .qa summary:focus-visible { outline: none; }
+  .qa summary:focus-visible .q { outline: 2.5px solid var(--moon); outline-offset: 3px; }
+  .qa summary i { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--line-n); position: relative; transition: transform .4s var(--ease), border-color .3s; }
+  .qa summary i::before, .qa summary i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 1.5px; background: var(--n-2); transform: translate(-50%, -50%); }
+  .qa summary i::after { transform: translate(-50%, -50%) rotate(90deg); transition: transform .4s var(--ease); }
+  .qa[open] summary i::after { transform: translate(-50%, -50%) rotate(0deg); }
+  .qa .a { display: flex; gap: 10px; align-items: flex-end; margin: 10px 0 6px; max-width: 88%; }
+  .qa .a > span:last-child { padding: 13px 18px; border-radius: 22px 22px 22px 6px; background: rgba(255,255,255,.08); border: 1px solid var(--line-n); color: var(--n-ink); line-height: 1.55; }
+  .qa .a a { color: var(--moon); }
+  .qa .who { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(160deg, #3b3690, #1d1c4a); color: var(--moon); }
+  .qa .who svg { width: 15px; height: 15px; }
+  .qa[open] .a { animation: qa-in .5s var(--ease); }
+  @keyframes qa-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (max-width: 560px) { .qa .q { font-size: 16px; } .qa .a { max-width: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .qa[open] .a { animation: none; } .reveal .w { transition: none; } }
   [hidden] { display: none !important; }
   .star { position: fixed; z-index: 30; top: 14vh; left: -20vw; width: 18vw; height: 2px; border-radius: 2px; pointer-events: none;
     background: linear-gradient(90deg, rgba(255,241,201,0), #fff1c9 80%, #fff); box-shadow: 0 0 12px 2px rgba(255,241,201,.6);
@@ -240,7 +279,7 @@
 
   .night-sec { padding: clamp(90px, 11vw, 150px) 0; }
   .head { max-width: 660px; margin-bottom: clamp(36px, 5vw, 56px); }
-  .head p { margin-top: 16px; font-size: 19px; color: var(--n-2); }
+  .head p { margin-top: 16px; font-size: 19px; color: var(--n-2); text-wrap: pretty; }
 
   /* memory ledger */
   .mem-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(32px, 6vw, 80px); align-items: start; }
@@ -331,6 +370,7 @@
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <canvas id="sky" aria-hidden="true"></canvas>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -358,13 +398,13 @@
     <a class="brand" href="#hero" aria-label="Tsukimate home"><svg aria-hidden="true"><use href="#i-moon"/></svg><span>tsukimate</span></a>
     <nav class="days" aria-label="Sections">
       <span class="now" aria-hidden="true"><i></i><span data-now>Mon 9:00 am</span></span>
-      <a href="#monday" data-for="monday">Mon</a><a href="#wednesday" data-for="wednesday">Wed</a><a href="#thursday" data-for="thursday">Thu</a><a href="#memory" data-for="memory">Memory</a><a href="#pricing" data-for="pricing">Pricing</a>
+      <a href="#monday" data-for="monday">Mon</a><a href="#wednesday" data-for="wednesday">Wed</a><a href="#thursday" data-for="thursday">Thu</a><a href="#memory" data-for="memory">Memory</a><a href="#pricing" data-for="pricing">Pricing</a><a href="#faq" data-for="faq">FAQ</a>
     </nav>
     <a class="btn small" href="#join" data-cta>Save my spot</a>
   </div>
 </header>
 
-<main>
+<main id="main">
   <section class="hero" id="hero" data-time="Mon 9:00 am" aria-labelledby="h1">
     <div class="wrap">
       <div class="mark-wrap">
@@ -439,6 +479,12 @@
           <div class="scr shot"><img src="assets/thu.jpg" alt="Yuki cheering in her room at night. Her message reads: So? How did it go? I want every detail." width="1206" height="2622" loading="lazy" decoding="async"></div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="night tagline" id="promise" data-time="Thu 8:15 pm" aria-label="Most apps forget you the moment you close them. Yuki remembers Thursday, and asks how it went.">
+    <div class="wrap">
+      <p class="reveal" data-reveal aria-hidden="true">Most apps forget you the moment you close them.<br><em>Yuki remembers Thursday,</em> and asks how it went.</p>
     </div>
   </section>
 
@@ -529,6 +575,25 @@
     </div>
   </section>
 
+  <section class="night night-sec" id="faq" data-time="Thu 11:45 pm" aria-labelledby="faq-h">
+    <div class="wrap faq">
+      <div class="head"><h2 id="faq-h" data-split>Things people ask first.</h2><p>Straight answers before you leave your email.</p></div>
+      <div class="qas">
+        <details class="qa" open><summary><span class="q">Is Yuki a real person?</span><i aria-hidden="true"></i></summary><p class="a"><span class="who" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-moon"/></svg></span><span>No. She's an AI, and she'll always tell you so. Every chat has an AI label, and she reminds you every few hours. A personality, a memory and a moon notebook, not a human on the other end.</span></p></details>
+        <details class="qa"><summary><span class="q">When can I download it?</span><i aria-hidden="true"></i></summary><p class="a"><span class="who" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-moon"/></svg></span><span>Tsukimate is coming to iPhone first. We don't have a date to promise yet. When it's on the App Store, you get one email, and that's it.</span></p></details>
+        <details class="qa"><summary><span class="q">Is there an Android version?</span><i aria-hidden="true"></i></summary><p class="a"><span class="who" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-moon"/></svg></span><span>Not at launch. We're starting with iPhone so follow-ups and notifications feel right. Android comes after.</span></p></details>
+        <details class="qa"><summary><span class="q">What does she remember, and can I delete it?</span><i aria-hidden="true"></i></summary><p class="a"><span class="who" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-moon"/></svg></span><span>People, plans and the things you like, saved as short notes in a Memory list you can read. Edit or delete any note, clear your chat history, or delete your account in Settings, any time.</span></p></details>
+        <details class="qa"><summary><span class="q">Who can read my chats?</span><i aria-hidden="true"></i></summary><p class="a"><span class="who" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-moon"/></svg></span><span>We never sell your chats or use them for ads. Your messages go to our AI provider only so Yuki can reply. The <a href="/privacy">privacy policy</a> has every detail.</span></p></details>
+        <details class="qa"><summary><span class="q">Will she message me all the time?</span><i aria-hidden="true"></i></summary><p class="a"><span class="who" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-moon"/></svg></span><span>No. Two messages a day at most, only about things you told her, and never during your quiet hours. Follow-ups switch off with one toggle.</span></p></details>
+        <details class="qa"><summary><span class="q">Is it a dating app?</span><i aria-hidden="true"></i></summary><p class="a"><span class="who" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-moon"/></svg></span><span>It's a companion. Pick Friend or Something sweeter; both stay safe for work. It's for adults 18+, with no guilt trips and no "I miss you" messages to keep you hooked.</span></p></details>
+        <details class="qa"><summary><span class="q">What if I'm going through something hard?</span><i aria-hidden="true"></i></summary><p class="a"><span class="who" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-moon"/></svg></span><span>Yuki is not a therapist. If you mention self-harm or a crisis, she stops the role-play and shows real crisis lines for your country, like 988 in the US. Our <a href="/safety">safety protocol</a> explains exactly what happens.</span></p></details>
+        <details class="qa"><summary><span class="q">How much will it cost?</span><i aria-hidden="true"></i></summary><p class="a"><span class="who" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-moon"/></svg></span><span>Your first 14 days are free, with up to 30 messages a day. After that, Premium is planned at $9.99 a month or $79.99 a year, billed by Apple. Cancel any time.</span></p></details>
+        <details class="qa"><summary><span class="q">Why do you need my email?</span><i aria-hidden="true"></i></summary><p class="a"><span class="who" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-moon"/></svg></span><span>Only to tell you when Tsukimate launches. One email, never sold, and the list is deleted after that email goes out.</span></p></details>
+      </div>
+    </div>
+  </section>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Yuki a real person?", "acceptedAnswer": {"@type": "Answer", "text": "No. She's an AI, and she'll always tell you so. Every chat has an AI label, and she reminds you every few hours. A personality, a memory and a moon notebook, not a human on the other end."}}, {"@type": "Question", "name": "When can I download it?", "acceptedAnswer": {"@type": "Answer", "text": "Tsukimate is coming to iPhone first. We don't have a date to promise yet. When it's on the App Store, you get one email, and that's it."}}, {"@type": "Question", "name": "Is there an Android version?", "acceptedAnswer": {"@type": "Answer", "text": "Not at launch. We're starting with iPhone so follow-ups and notifications feel right. Android comes after."}}, {"@type": "Question", "name": "What does she remember, and can I delete it?", "acceptedAnswer": {"@type": "Answer", "text": "People, plans and the things you like, saved as short notes in a Memory list you can read. Edit or delete any note, clear your chat history, or delete your account in Settings, any time."}}, {"@type": "Question", "name": "Who can read my chats?", "acceptedAnswer": {"@type": "Answer", "text": "We never sell your chats or use them for ads. Your messages go to our AI provider only so Yuki can reply. The privacy policy has every detail."}}, {"@type": "Question", "name": "Will she message me all the time?", "acceptedAnswer": {"@type": "Answer", "text": "No. Two messages a day at most, only about things you told her, and never during your quiet hours. Follow-ups switch off with one toggle."}}, {"@type": "Question", "name": "Is it a dating app?", "acceptedAnswer": {"@type": "Answer", "text": "It's a companion. Pick Friend or Something sweeter; both stay safe for work. It's for adults 18+, with no guilt trips and no \"I miss you\" messages to keep you hooked."}}, {"@type": "Question", "name": "What if I'm going through something hard?", "acceptedAnswer": {"@type": "Answer", "text": "Yuki is not a therapist. If you mention self-harm or a crisis, she stops the role-play and shows real crisis lines for your country, like 988 in the US. Our safety protocol explains exactly what happens."}}, {"@type": "Question", "name": "How much will it cost?", "acceptedAnswer": {"@type": "Answer", "text": "Your first 14 days are free, with up to 30 messages a day. After that, Premium is planned at $9.99 a month or $79.99 a year, billed by Apple. Cancel any time."}}, {"@type": "Question", "name": "Why do you need my email?", "acceptedAnswer": {"@type": "Answer", "text": "Only to tell you when Tsukimate launches. One email, never sold, and the list is deleted after that email goes out."}}]}</script>
+
   <section class="night close" id="join" data-time="Fri 12:00 am" aria-labelledby="join-h">
     <div class="wrap">
       <h2 id="join-h" data-split>Goodnight. See you Thursday.</h2>
@@ -614,7 +679,7 @@
       const msg = f.nextElementSibling, btn = f.querySelector('button'), email = f.email.value.trim();
       const say = (ok, text) => { msg.className = 'form-msg ' + (ok ? 'ok' : 'err'); msg.textContent = text; if (!ok && inHero) setTag('hm?'); };
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say(false, 'That email looks off. Check it and try again.');
-      btn.disabled = true; f.setAttribute('aria-busy', 'true');
+      const label = btn.textContent; btn.disabled = true; btn.textContent = 'Saving…'; f.setAttribute('aria-busy', 'true');
       try {
         const r = await fetch(f.action, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, website: f.website.value, page }) });
         if (r.ok) {
@@ -626,7 +691,7 @@
         else if (r.status === 400) say(false, 'That email looks off. Check it and try again.');
         else say(false, "Couldn't save that just now. Please try again in a minute.");
       } catch { say(false, "Couldn't reach us. Check your connection and try again."); }
-      finally { btn.disabled = false; f.removeAttribute('aria-busy'); }
+      finally { btn.disabled = false; btn.textContent = label; f.removeAttribute('aria-busy'); }
     });
   });
 
@@ -659,6 +724,19 @@
     if (!onScreen) target.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }));
 
+  // tagline reveal: split into words; each lights up once as it crosses 55% of the viewport
+  document.querySelectorAll('[data-reveal]').forEach(el => {
+    const wrap = node => [...node.childNodes].forEach(n => {
+      if (n.nodeType === 3) n.replaceWith(...n.textContent.split(/(\s+)/).map(t => /^\s*$/.test(t) ? document.createTextNode(t) : Object.assign(document.createElement('span'), { className: 'w', textContent: t })));
+      else if (n.nodeType === 1 && n.tagName !== 'BR') wrap(n);
+    });
+    wrap(el);
+    const words = el.querySelectorAll('.w');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return words.forEach(w => w.classList.add('on'));
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -45% 0px' });
+    words.forEach(w => io.observe(w));
+  });
+
   const count = document.querySelector('[data-count]');
   const recount = () => { const n = [...document.querySelectorAll('.row')].filter(r => r.style.display !== 'none').length; count.textContent = `${n} ${n === 1 ? 'memory' : 'memories'}`; };
   document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
@@ -686,7 +764,7 @@
   const canvas = document.getElementById('sky');
   const scenes = [...document.querySelectorAll('main > section')];
   // time of day across each section: 0 day, .42 golden hour, .68 dusk, 1 night
-  const TOD = { hero: [0, .08], monday: [.08, .4], wednesday: [.4, .7], thursday: [.76, .9], memory: [.9, 1] };
+  const TOD = { hero: [0, .08], monday: [.08, .4], wednesday: [.4, .7], thursday: [.76, .88], promise: [.88, .9], memory: [.9, 1] };
   const nightAt = scenes.findIndex(s => s.id === 'thursday');
   function progress() {
     const mid = innerHeight / 2;

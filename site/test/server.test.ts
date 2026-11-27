@@ -19,7 +19,9 @@ test('serves pages, clean URLs and assets', async () => {
     assert.equal(r.status, 200, p);
     assert.match(r.headers.get('content-type') ?? '', new RegExp(type), p);
   }
-  assert.equal((await fetch(base + '/nope')).status, 404);
+  const miss = await fetch(base + '/nope');
+  assert.equal(miss.status, 404);
+  assert.match(await miss.text(), /isn.t in her notebook/);
 });
 
 test('never serves files outside public/', async () => {
